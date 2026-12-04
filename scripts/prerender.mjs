@@ -48,7 +48,7 @@ for (const lang of ["es", "en", "ru", "uk"]) {
   const byProject = new Map(seed.translations.filter(t => t.locale === lang).map(t => [t.projectId, t]));
   const list = seed.projects.filter(p => p.visibility === "published").map(p => {
     const t = byProject.get(p.id);
-    return { ...p, title: t?.title || p.title, category: t?.category || p.category, shortDescription: t?.shortDescription || p.shortDescription, bodyHtml: t?.bodyHtml || p.bodyHtml, status: statusLabels[lang][p.status] ?? p.status };
+    return { ...p, title: t?.title || p.title, category: t?.category || p.category, shortDescription: t?.shortDescription || p.shortDescription, bodyHtml: t?.bodyHtml || p.bodyHtml, status: statusLabels[lang][p.status] ?? p.status, statusKey: p.status };
   });
   await fs.writeFile(path.join(outDir, "data", `projects-${lang}.json`), JSON.stringify(list));
 }
@@ -71,7 +71,7 @@ const plainText = value => String(value).replace(/<[^>]+>/g, " ").replace(/\s+/g
 
 const routes = [
   "/", "/mision", "/ideologia", "/proyectos", "/alianzas", "/colaborar", "/contacto", "/donar",
-  "/noticias", "/laboratorio", "/economia-social", "/ideas", "/altavoz", "/identidad", "/aviso-legal", "/privacidad", "/cookies",
+  "/noticias", "/laboratorio", "/economia-social", "/ideas", "/altavoz", "/convenios", "/transparencia", "/identidad", "/aviso-legal", "/privacidad", "/cookies",
   ...projects.map(p => `/proyectos/${p.slug}`),
 ];
 

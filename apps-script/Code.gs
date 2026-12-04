@@ -200,6 +200,14 @@ function doPost(e) {
       mandate = saveSepaMandate_(data, ref);
       values.mandato = mandate.ref;
     }
+    // Partnership agreement signed online at /convenios: PDF in the agreements folder + register sheet.
+    let convenio = null;
+    if (data.tipo === 'organizacion' && data.convenio === 'si') {
+      const problem = convenioProblem_(data);
+      if (problem) return json_({ ok: false, error: problem });
+      convenio = saveConvenio_(data, ref);
+      values.mensaje = [clean_(data.mensaje), `Convenio ${convenio.ref}: ${convenio.pdfUrl}`].filter(Boolean).join('\n');
+    }
     const columns = unique_(COMMON_START.concat(conf.fields, COMMON_END, EXTRA_END));
     const row = columns.map(column => column === 'fecha' ? values.fecha : clean_(values[column]));
 
@@ -215,6 +223,7 @@ function doPost(e) {
     notifyTeam_(data.tipo, columns, row, ref, mandate);
     if (isOlaCode_(data.ola)) olaAdd_(data.ola, 'unidos');
     if (mandate) sepaReply_(email, clean_(data.nombre), ref, mandate, data.idioma);
+    if (convenio) convenioReply_(email, clean_(data.nombre), ref, convenio);
     else if (conf.program) programReply_(email, clean_(data.nombre), ref);
     else autoReply_(email, clean_(data.nombre), ref, data.idioma);
     return json_({ ok: true, referencia: ref, mandato: mandate ? mandate.ref : undefined });
@@ -607,4 +616,137 @@ function olaRead_(code) {
   if (!found) return { visitas: 0, unidos: 0 };
   const row = olaSheet_().getRange(found.getRow(), 1, 1, 3).getValues()[0];
   return { visitas: Number(row[1]) || 0, unidos: Number(row[2]) || 0 };
+}
+
+
+/* ---------- Partnership agreements signed online (/convenios) ---------- */
+// Binding Spanish clauses. Source of truth: client/src/lib/convenios.ts (CONVENIO_CLAUSES / CONVENIO_COMMON) —
+// change both together in the same pull request.
+const CONVENIO_TEXT = {
+  marco: { title: 'Convenio marco de colaboración', clauses: [
+    'Las partes colaborarán en actividades, proyectos y acciones de interés común relacionados con los fines de ambas entidades, que se concretarán en cada caso por escrito.',
+    'Cada parte podrá difundir la colaboración y usar el nombre y el logotipo de la otra solo para informar de las acciones conjuntas, previa conformidad por escrito (correo electrónico) de la otra parte.',
+    'Este convenio no genera obligaciones económicas ni exclusividad. Cualquier aportación económica se pactará en un documento específico.'] },
+  proyectos: { title: 'Socios en proyectos y convocatorias', clauses: [
+    'Las partes manifiestan su intención de presentarse conjuntamente, como coordinadora o socia, a convocatorias públicas o privadas de financiación cuyo objeto encaje con sus fines.',
+    'La participación en cada convocatoria, el reparto de tareas y de presupuesto y las responsabilidades se acordarán por escrito antes de presentar cada solicitud.',
+    'Las partes podrán emitir cartas de apoyo o de intención para las solicitudes que acuerden.'] },
+  red: { title: 'Red de derivación y apoyo mutuo', clauses: [
+    'Las partes podrán derivarse personas y familias para que reciban la atención que mejor se ajuste a su necesidad, siempre con su consentimiento informado.',
+    'Solo se compartirán los datos personales imprescindibles, de forma segura y conforme al Reglamento (UE) 2016/679 y a la Ley Orgánica 3/2018.',
+    'Cada parte es responsable de la atención que presta y de sus propios tratamientos de datos.'] },
+  voluntariado: { title: 'Voluntariado corporativo', clauses: [
+    'La entidad colaboradora promoverá la participación voluntaria de su personal en actividades de Inicia Foundation, que serán siempre libres, gratuitas y compatibles con su jornada.',
+    'Las personas voluntarias se incorporarán al programa de voluntariado de Inicia Foundation conforme a la Ley 45/2015, de Voluntariado, con sus derechos, deberes y seguro.',
+    'Las actividades, fechas y número de participantes se acordarán por escrito para cada acción.'] },
+  recursos: { title: 'Cesión de espacios y recursos', clauses: [
+    'La entidad colaboradora podrá ceder de forma gratuita y temporal espacios, equipos, vehículos o materiales para actividades concretas de Inicia Foundation.',
+    'Cada cesión (objeto, fechas, condiciones de uso, seguro y devolución) se detallará por escrito antes de su inicio.',
+    'Inicia Foundation hará un uso diligente de lo cedido y lo destinará exclusivamente a la actividad acordada.'] },
+  mecenazgo: { title: 'Patrocinio, mecenazgo y RSC', clauses: [
+    'La entidad colaboradora podrá apoyar proyectos de Inicia Foundation mediante aportaciones económicas o en especie, cuyo importe, destino y plazo se fijarán por escrito.',
+    'Inicia Foundation destinará cada aportación al proyecto acordado, informará de su uso y dará la visibilidad pactada.',
+    'Inicia Foundation ha solicitado la declaración de utilidad pública. Hasta que se resuelva, las aportaciones no generan los beneficios fiscales de la Ley 49/2002; Inicia Foundation lo comunicará en cuanto cambie.'] },
+  practicas: { title: 'Prácticas y formación', clauses: [
+    'Las partes colaborarán para que estudiantes de la entidad formativa realicen prácticas o proyectos de aprendizaje en Inicia Foundation.',
+    'Cada estancia de prácticas se formalizará con el convenio o anexo específico que exija la entidad formativa, con tutor/a designado por cada parte.',
+    'Las prácticas tendrán carácter formativo y no generarán relación laboral.'] },
+};
+const CONVENIO_COMMON = [
+  'Duración: dos años desde la firma de ambas partes, prorrogables tácitamente por periodos anuales.',
+  'Cualquiera de las partes podrá resolverlo comunicándolo por escrito con un mes de antelación, sin perjuicio de terminar las actividades en curso.',
+  'Protección de datos: cada parte tratará los datos personales conforme al RGPD y a la LOPDGDD. Los datos de contacto de este convenio se usarán solo para su gestión.',
+  'El convenio se perfecciona con la firma de ambas partes. Se firma electrónicamente: la entidad colaboradora firma en iniciafoundation.org y Inicia Foundation contrafirma y remite la copia final.'];
+const CONVENIO_INICIA = 'ASOCIACIÓN Inicia Foundation, CIF G05426242, inscrita en el Registro de Asociaciones del Principado de Asturias con el n.º 13148, representada por su Presidente, Oleksii Vdovenko';
+const CONVENIO_COLUMNS = ['fecha_firma', 'convenio', 'estado', 'formas', 'entidad', 'tipo_entidad', 'cif', 'direccion', 'representante', 'cargo', 'email', 'telefono', 'web',
+  'mensaje', 'idioma', 'referencia_solicitud', 'firmado_en_dispositivo', 'dispositivo', 'pdf', 'fecha_contrafirma', 'pdf_final', 'notas'];
+
+function convenioProblem_(data) {
+  if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(String(data.convenio_firma || '')) || String(data.convenio_firma).length > 400000) return 'firma';
+  if (data.convenio_acepto !== 'si') return 'acepto';
+  const forms = String(data.convenio_formas || '').split(',').filter(Boolean);
+  if (!forms.length || forms.some(k => !CONVENIO_TEXT[k])) return 'formas';
+  for (const key of ['entidad', 'convenio_cif', 'convenio_direccion', 'nombre', 'cargo']) if (!String(data[key] || '').trim()) return 'datos';
+  return '';
+}
+
+function convenioStore_() {
+  const props = PropertiesService.getScriptProperties();
+  let folder;
+  const folderId = props.getProperty('CONVENIOS_FOLDER_ID');
+  if (folderId) folder = DriveApp.getFolderById(folderId);
+  else { folder = DriveApp.createFolder('INICIA — Convenios firmados online'); props.setProperty('CONVENIOS_FOLDER_ID', folder.getId()); }
+  let ss;
+  const sheetId = props.getProperty('CONVENIOS_SHEET_ID');
+  if (sheetId) ss = SpreadsheetApp.openById(sheetId);
+  else {
+    ss = SpreadsheetApp.create('INICIA — Registro de convenios');
+    DriveApp.getFileById(ss.getId()).moveTo(folder);
+    props.setProperty('CONVENIOS_SHEET_ID', ss.getId());
+    ss.getSheets()[0].setName('Convenios');
+    ensureSheet_(ss, 'Convenios', CONVENIO_COLUMNS);
+    const sheet = ss.getSheetByName('Convenios');
+    sheet.getRange(2, 3, sheet.getMaxRows() - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['firmado por la entidad', 'contrafirmado', 'rechazado', 'resuelto'], true).build());
+  }
+  return { folder, ss, sheet: ss.getSheetByName('Convenios') };
+}
+
+function buildConvenioHtml_(c) {
+  const row = (label, value) => `<tr><th>${escapeHtml_(label)}</th><td>${escapeHtml_(value)}</td></tr>`;
+  const forms = c.forms.map((k, i) => `<h2>${i + 1}. ${escapeHtml_(CONVENIO_TEXT[k].title)}</h2><ol>${CONVENIO_TEXT[k].clauses.map(x => `<li>${escapeHtml_(x)}</li>`).join('')}</ol>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+    body{font-family:Arial,Helvetica,sans-serif;color:#1b2433;font-size:11px;margin:28px;line-height:1.45}
+    h1{font-size:16px;color:#0b1e3a;margin:0 0 4px} h2{font-size:12px;color:#0b1e3a;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+    table{width:100%;border-collapse:collapse;margin-top:6px} th{width:34%;text-align:left;padding:4px 6px;background:#f2eee4;border:1px solid #d9d2c0} td{padding:4px 6px;border:1px solid #d9d2c0}
+    ol{margin:4px 0 0 18px;padding:0} .sig{margin-top:8px;border:1px solid #d9d2c0;height:110px;text-align:center} .sig img{height:105px} .muted{color:#6b7280;font-size:9px;margin-top:14px}
+  </style></head><body>
+  <h1>Convenio de colaboración</h1><div>Referencia <b>${escapeHtml_(c.ref)}</b></div>
+  <h2>Partes</h2><p>De una parte, ${escapeHtml_(CONVENIO_INICIA)}.</p>
+  <p>De otra parte, ${escapeHtml_(c.entity)} (${escapeHtml_(c.type)}), con CIF/NIF ${escapeHtml_(c.cif)} y domicilio en ${escapeHtml_(c.address)}, representada por ${escapeHtml_(c.rep)}, en calidad de ${escapeHtml_(c.role)}.</p>
+  <p>Ambas partes se reconocen capacidad para suscribir el presente convenio y acuerdan las siguientes formas de colaboración:</p>
+  ${forms}
+  <h2>Cláusulas comunes</h2><ol>${CONVENIO_COMMON.map(x => `<li>${escapeHtml_(x)}</li>`).join('')}</ol>
+  <h2>Firma de la entidad colaboradora</h2>
+  <table>${row('Firmante', c.rep + ' · ' + c.role)}${row('Fecha y hora', c.signedAt)}${row('Correo electrónico', c.email)}</table>
+  <div class="sig"><img src="${c.signature}" alt="Firma"></div>
+  <h2>Firma de Inicia Foundation</h2><p>Pendiente de contrafirma por el Presidente, Oleksii Vdovenko.</p>
+  <p class="muted">Firmado electrónicamente en ${escapeHtml_(CONFIG.SITE_URL)}/convenios (firma manuscrita en pantalla y aceptación expresa del texto). Firma electrónica simple conforme al Reglamento (UE) 910/2014. Solicitud ${escapeHtml_(c.request)}.</p>
+  </body></html>`;
+}
+
+function saveConvenio_(data, requestRef) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const next = Number(props.getProperty('CONVENIO_COUNTER') || 0) + 1;
+    props.setProperty('CONVENIO_COUNTER', String(next));
+    const now = new Date();
+    const ref = 'INI-CONV-' + Utilities.formatDate(now, 'Europe/Madrid', 'yyyy') + '-' + ('000' + next).slice(-4);
+    const store = convenioStore_();
+    const c = {
+      ref, request: requestRef, forms: String(data.convenio_formas).split(',').filter(Boolean), entity: clean_(data.entidad), type: clean_(data.tipo_entidad),
+      cif: clean_(data.convenio_cif), address: clean_(data.convenio_direccion), rep: clean_(data.nombre), role: clean_(data.cargo), email: clean_(data.email),
+      signedAt: Utilities.formatDate(now, 'Europe/Madrid', "dd/MM/yyyy HH:mm:ss 'h' (z)"), signature: String(data.convenio_firma),
+    };
+    const pdf = HtmlService.createHtmlOutput(buildConvenioHtml_(c)).getBlob().getAs('application/pdf').setName(`${ref} - ${c.entity}.pdf`);
+    const file = store.folder.createFile(pdf);
+    const values = {
+      fecha_firma: now, convenio: ref, estado: 'firmado por la entidad', formas: c.forms.map(k => CONVENIO_TEXT[k].title).join('; '), entidad: c.entity, tipo_entidad: c.type,
+      cif: c.cif, direccion: c.address, representante: c.rep, cargo: c.role, email: c.email, telefono: clean_(data.telefono), web: clean_(data.web), mensaje: clean_(data.mensaje),
+      idioma: clean_(data.idioma), referencia_solicitud: requestRef, firmado_en_dispositivo: clean_(data.convenio_firmado_en), dispositivo: clean_(data.convenio_dispositivo),
+      pdf: file.getUrl(), fecha_contrafirma: '', pdf_final: '', notas: '',
+    };
+    syncHeader_(store.sheet, CONVENIO_COLUMNS);
+    store.sheet.appendRow(CONVENIO_COLUMNS.map(column => values[column]));
+    MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, subject: `Convenio firmado online · ${c.entity} · ${ref}`, name: CONFIG.ORG_NAME,
+      body: `${c.entity} (${c.type}) ha firmado online: ${values.formas}.\nFirmante: ${c.rep}, ${c.role} · ${c.email}\n\nPDF: ${file.getUrl()}\nRegistro de convenios: ${store.ss.getUrl()}\n\nPendiente: revisar y contrafirmar (firma del Presidente) y remitir la copia final a la entidad.`,
+      attachments: [file.getBlob()] });
+    return { ref, pdf: file.getBlob(), pdfUrl: file.getUrl() };
+  } finally { lock.releaseLock(); }
+}
+
+function convenioReply_(email, name, requestRef, c) {
+  MailApp.sendEmail({ to: email, subject: `Convenio de colaboración con ${CONFIG.ORG_NAME} · ${c.ref}`, name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL, attachments: [c.pdf],
+    body: `Hola ${name.split(' ')[0] || ''}:\n\nGracias por querer colaborar con ${CONFIG.ORG_NAME}. Adjuntamos el convenio que acabas de firmar en nombre de tu entidad (referencia ${c.ref}).\n\nLo revisaremos y te enviaremos la copia final con nuestra contrafirma. Si necesitas cambiar algo, responde a este correo.\n\nUn saludo,\n${CONFIG.ORG_NAME}\n${CONFIG.SITE_URL}\n\n(${requestRef})` });
 }
