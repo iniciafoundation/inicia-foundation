@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { Locale } from "./i18n";
-import { DEFAULT_SETTINGS, SHEETS_ENDPOINT, SOCIAL_NETWORKS } from "./siteConfig";
+import { BANK_ACCOUNTS, DEFAULT_SETTINGS, SHEETS_ENDPOINT, SOCIAL_NETWORKS } from "./siteConfig";
 import { withSiteNews } from "./siteNews";
 
 export type NewsItem = { id: string; fecha: string; titulo: string; resumen: string; texto: string; imagen: string; enlace: string; proyecto: string; idioma: string };
@@ -55,6 +55,8 @@ export function formatDate(value: string, locale: Locale) {
 const safeUrl = (value?: string) => (value && /^https:\/\/[^\s"'<>]+$/i.test(value.trim()) ? value.trim() : "");
 
 /** Site settings: defaults in siteConfig, overridden by the "Ajustes" tab of the Google Sheet (no republish needed). */
+export type BankAccount = { key: string; name: string; iban: string; bic: string };
+
 export function useSettings() {
   const { data } = useSiteContent();
   const s = { ...DEFAULT_SETTINGS, ...(data?.settings ?? {}) } as Record<string, string>;
@@ -71,6 +73,12 @@ export function useSettings() {
     ga4: /^G-[A-Z0-9]{4,}$/i.test(s.analitica_ga4 || "") ? s.analitica_ga4 : "",
     adsConversion: /^AW-[0-9]+(\/[\w-]+)?$/i.test(s.google_ads_conversion || "") ? s.google_ads_conversion : "",
     banner: (s.aviso_banner || "").slice(0, 180),
+    banks: BANK_ACCOUNTS.map((b): BankAccount | null => {
+      const raw = (s[`banco_${b.key}_iban`] || b.iban || "").replace(/\s/g, "").toUpperCase();
+      if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(raw)) return null;
+      const bic = (s[`banco_${b.key}_bic`] || b.bic || "").replace(/\s/g, "").toUpperCase();
+      return { key: b.key, name: (s[`banco_${b.key}_nombre`] || b.name).slice(0, 60), iban: raw.replace(/(.{4})/g, "$1 ").trim(), bic: /^[A-Z0-9]{8,11}$/.test(bic) ? bic : "" };
+    }).filter((b): b is BankAccount => b !== null),
   };
 }
 

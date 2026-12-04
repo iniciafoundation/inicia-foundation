@@ -40,6 +40,20 @@ export const DONATION = {
   teamingLink: "",
 };
 
+/** Reserved places for every bank account INICIA has or plans. An account appears on /donar only when its IBAN
+ * is set — here (main account) or in the "Ajustes" tab of the Google Sheet: banco_<key>_iban, optional banco_<key>_bic
+ * and banco_<key>_nombre. No republish needed to switch an account on or off. */
+export const BANK_ACCOUNTS = [
+  { key: "caja_rural", name: "Caja Rural de Gijón", iban: DONATION.iban, bic: DONATION.bic },
+  { key: "caja_rural_proyectos", name: "Caja Rural de Gijón · proyectos", iban: "", bic: "" },
+  { key: "triodos", name: "Triodos Bank", iban: "", bic: "" },
+  { key: "fiare", name: "Fiare Banca Etica", iban: "", bic: "" },
+  { key: "ibercaja", name: "Ibercaja", iban: "", bic: "" },
+  { key: "revolut", name: "Revolut Business", iban: "", bic: "" },
+  { key: "qonto", name: "Qonto", iban: "", bic: "" },
+  { key: "wise", name: "Wise", iban: "", bic: "" },
+] as const;
+
 /** Social networks with a reserved place on the site. A network appears only when it has a link
  * (here or in the "Ajustes" tab of the Google Sheet), so there are never empty icons. */
 export const SOCIAL_NETWORKS = [

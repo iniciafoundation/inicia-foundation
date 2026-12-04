@@ -244,6 +244,8 @@ function notifyTeam_(tipo, columns, row, ref, mandate) {
     name: 'Web INICIA',
     attachments: mandate ? [mandate.pdf] : [],
   });
+  // Instant copy to the team's Telegram chat (only when the bot is configured, see Telegram.gs).
+  tgTeam_(`${urgent}🆕 ${TYPE_NAMES[tipo]} · ${ref}\n${lines.slice(0, 3000)}`);
 }
 
 function programReply_(email, name, ref) {

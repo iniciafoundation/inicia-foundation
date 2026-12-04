@@ -140,14 +140,14 @@ export function epcPayload(iban: string, bic: string, holder: string, amount: nu
   return ["BCD", "002", "1", "SCT", bic, holder.slice(0, 70), iban.replace(/\s/g, ""), amount ? `EUR${amount.toFixed(2)}` : "", "", "", reference.slice(0, 140)].join("\n");
 }
 
-function TransferQr({ amount, reference }: { amount?: number; reference: string }) {
+function TransferQr({ amount, reference, iban, bic }: { amount?: number; reference: string; iban: string; bic: string }) {
   const [src, setSrc] = useState<string>();
   useEffect(() => {
-    if (!DONATION.iban) return;
+    if (!iban) return;
     let cancelled = false;
-    import("qrcode").then(({ toDataURL }) => toDataURL(epcPayload(DONATION.iban, DONATION.bic, DONATION.holder, amount, reference), { margin: 1, width: 220, color: { dark: "#0B1E3A", light: "#FFFFFF" } })).then(url => { if (!cancelled) setSrc(url); }).catch(() => undefined);
+    import("qrcode").then(({ toDataURL }) => toDataURL(epcPayload(iban, bic, DONATION.holder, amount, reference), { margin: 1, width: 220, color: { dark: "#0B1E3A", light: "#FFFFFF" } })).then(url => { if (!cancelled) setSrc(url); }).catch(() => undefined);
     return () => { cancelled = true; };
-  }, [amount, reference]);
+  }, [amount, reference, iban, bic]);
   return src ? <img src={src} alt="QR" width={180} height={180} className="rounded-xl border border-[#D6B25E]/20" /> : null;
 }
 
@@ -176,9 +176,11 @@ export default function Donate() {
   const { data: projects } = useProjects(locale);
   const project = projectSlug ? projects?.find(item => item.slug === projectSlug) : undefined;
   const reference = project ? donationReference(project.title) : t.conceptValue;
+  const [bankKey, setBankKey] = useState<string>();
+  const bank = settings.banks.find(b => b.key === bankKey) ?? settings.banks[0];
   const cardLink = cardLinkFor(settings.cardLink, project?.slug);
   const plans = requestCopy[locale].donar.plans;
-  const available: Record<Method, boolean> = { bizum: Boolean(settings.bizumCode), transfer: Boolean(DONATION.iban), card: Boolean(settings.cardLink), paypal: Boolean(settings.paypalLink), other: Boolean(settings.otherLink) };
+  const available: Record<Method, boolean> = { bizum: Boolean(settings.bizumCode), transfer: settings.banks.length > 0, card: Boolean(settings.cardLink), paypal: Boolean(settings.paypalLink), other: Boolean(settings.otherLink) };
   const chosenAmount = custom ? Number(custom) || undefined : amount;
   const small = chosenAmount !== undefined && chosenAmount <= SMALL_MAX;
   // Card, PayPal and other platforms charge a fee per payment: for small amounts only Bizum and transfer are offered.
@@ -213,7 +215,7 @@ export default function Donate() {
           <div role="tablist" className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(methods.length, 3)}, minmax(0, 1fr))` }}>{methods.map(key => { const Icon = key === "bizum" ? Smartphone : key === "transfer" ? Landmark : key === "card" ? CreditCard : key === "paypal" ? Wallet : Globe; return <button key={key} role="tab" type="button" aria-selected={method === key} onClick={() => setMethod(key)} className={`flex min-h-12 items-center justify-center gap-2 rounded-full text-sm font-bold transition ${method === key ? "bg-[#D6B25E] text-[#120D05]" : "bg-[#060A12] text-[#EEE7D7] hover:bg-[#1A2436]"}`}><Icon className="h-4 w-4" />{key === "other" && settings.otherName ? settings.otherName : t.methods[key]}</button>; })}</div>
           <div className="mt-6 space-y-4" role="tabpanel">
             {method === "bizum" && <>{project && <p className="rounded-xl border border-[#D6B25E]/30 bg-[#D6B25E]/10 p-3 text-sm leading-6 text-[#F0D893]">{t.bizumProject}</p>}{settings.bizumCode ? <><ol className="space-y-2">{t.bizumSteps.map((line, index) => <li key={line} className="flex gap-3 text-sm leading-6"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D6B25E] text-xs font-bold text-[#120D05]">{index + 1}</span>{line}</li>)}</ol><CopyRow label={t.bizumCode} value={settings.bizumCode} copyLabel={t.copy} copiedLabel={t.copied} />{finalAmount && <p className="text-sm text-slate-300">{finalAmount} €</p>}</> : <Soon text={t.soon} cta={t.soonCta} />}</>}
-            {method === "transfer" && <>{DONATION.iban ? <><ol className="space-y-2">{t.transferSteps.map((line, index) => <li key={line} className="flex gap-3 text-sm leading-6"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D6B25E] text-xs font-bold text-[#120D05]">{index + 1}</span>{line}</li>)}</ol><CopyRow label={t.iban} value={DONATION.iban} copyLabel={t.copy} copiedLabel={t.copied} onCopy={() => track("donate_intent", { method: "transfer" })} /><CopyRow label={t.holder} value={DONATION.holder} copyLabel={t.copy} copiedLabel={t.copied} />{DONATION.bank && <p className="px-1 text-sm text-slate-300">{DONATION.bank}</p>}<CopyRow label={t.concept} value={reference} copyLabel={t.copy} copiedLabel={t.copied} /><div className="hidden items-center gap-4 sm:flex"><TransferQr amount={finalAmount} reference={reference} /><p className="text-sm text-slate-300">{t.qr}</p></div></> : <Soon text={t.soon} cta={t.soonCta} />}</>}
+            {method === "transfer" && <>{bank ? <>{settings.banks.length > 1 && <div role="radiogroup" aria-label="Banco" className="flex flex-wrap gap-2">{settings.banks.map(b => <button key={b.key} type="button" role="radio" aria-checked={bank.key === b.key} onClick={() => setBankKey(b.key)} className={`min-h-10 rounded-full px-4 text-xs font-bold transition ${bank.key === b.key ? "bg-[#D6B25E] text-[#120D05]" : "bg-[#060A12] text-[#EEE7D7] ring-1 ring-[#D6B25E]/25 hover:ring-[#D6B25E]"}`}>{b.name}</button>)}</div>}<ol className="space-y-2">{t.transferSteps.map((line, index) => <li key={line} className="flex gap-3 text-sm leading-6"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D6B25E] text-xs font-bold text-[#120D05]">{index + 1}</span>{line}</li>)}</ol><CopyRow label={t.iban} value={bank.iban} copyLabel={t.copy} copiedLabel={t.copied} onCopy={() => track("donate_intent", { method: "transfer" })} /><CopyRow label={t.holder} value={DONATION.holder} copyLabel={t.copy} copiedLabel={t.copied} />{bank.bic && <CopyRow label={t.bic} value={bank.bic} copyLabel={t.copy} copiedLabel={t.copied} />}<p className="px-1 text-sm text-slate-300">{bank.name}</p><CopyRow label={t.concept} value={reference} copyLabel={t.copy} copiedLabel={t.copied} /><div className="hidden items-center gap-4 sm:flex"><TransferQr amount={finalAmount} reference={reference} iban={bank.iban} bic={bank.bic} /><p className="text-sm text-slate-300">{t.qr}</p></div></> : <Soon text={t.soon} cta={t.soonCta} />}</>}
             {method === "card" && <LinkMethod text={t.card} cta={t.cardCta} href={cardLink} qr={t.linkQr} method="card" fee={t.feeNote} />}
             {method === "paypal" && <LinkMethod text={t.paypal} cta={t.paypalCta} href={settings.paypalLink} qr={t.linkQr} method="paypal" fee={t.feeNote} />}
             {method === "other" && <LinkMethod text={t.otherText} cta={settings.otherName || t.otherCta} href={settings.otherLink} qr={t.linkQr} method="other" fee={t.feeNote} />}
