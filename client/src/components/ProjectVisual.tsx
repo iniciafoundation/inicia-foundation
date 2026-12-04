@@ -8,6 +8,7 @@ const projectAssets: Record<string, string> = {
   "coopastur-agrosocial": publicAssets.coopAsturIllustration,
   "rural futures": publicAssets.ruralFuturesIllustration,
   neara: "/assets/photos/earth-960.webp",
+  "juventud-europea": "/assets/photos/bansko-taller-960.webp",
 };
 
 const pickVisual = (category: string) => {
