@@ -10,8 +10,7 @@
  *  5. In the sheet tab «Ajustes»: social_telegram = https://t.me/iniciafoundation (and telegram_grupo_<slug> per project).
  *
  * What it does:
- *  - Publishes to the channel every news item of the tab «Noticias» with publicar = TRUE dated from the setup day on
- *    (one source → website + Telegram; Buffer covers FB/IG/LinkedIn).
+ *  - News of the tab «Noticias» reach the channel through the social hub (Social.gs), together with every other network.
  *  - Bot menu in ES / EN / UK / RU: projects, join, donate, agreements, ask a question.
  *  - Any free text written to the bot reaches the team group; replying to that message in the group answers the person.
  *  - Every web form (volunteering, donations, signed agreements…) is copied to the team group (see notifyTeam_ in Code.gs).
@@ -60,9 +59,9 @@ function tgSetup() {
   if (!props.getProperty('TG_NEWS_FROM')) props.setProperty('TG_NEWS_FROM', Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd'));
   Object.keys(TG_TEXT).forEach(lang => tgApi_('setMyCommands', { language_code: lang === 'es' ? '' : lang, commands: [
     { command: 'start', description: TG_TEXT[lang].hello.slice(0, 60) }, { command: 'proyectos', description: TG_TEXT[lang].projects }, { command: 'donar', description: TG_TEXT[lang].donate }, { command: 'pregunta', description: TG_TEXT[lang].ask }] }));
-  ScriptApp.getProjectTriggers().filter(t => ['tgPoll', 'tgPublishNews'].includes(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'tgPoll').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('tgPoll').timeBased().everyMinutes(1).create();
-  ScriptApp.newTrigger('tgPublishNews').timeBased().everyMinutes(15).create();
+  socialSetup(); // news → channel and every other network (Social.gs)
   tgTeam_('✅ Bot de Inicia Foundation conectado a este grupo: aquí llegarán las solicitudes de la web y las preguntas del bot. Para contestar a una persona, responde a su mensaje.');
   return 'OK · grupo del equipo: ' + (props.getProperty('TELEGRAM_TEAM_CHAT') || 'no encontrado: escribe un mensaje en el grupo y vuelve a ejecutar tgSetup()');
 }
@@ -122,27 +121,5 @@ function tgPoll() {
   } finally { lock.releaseLock(); }
 }
 
-/** Runs every 15 minutes: posts new published news (tab «Noticias») to the channel, once each. */
-function tgPublishNews() {
-  const props = tgProps_(), channel = props.getProperty('TELEGRAM_CHANNEL');
-  if (!channel || !tgToken_()) return;
-  const sheet = sheet_().getSheetByName('Noticias');
-  if (!sheet || sheet.getLastRow() < 2) return;
-  const from = props.getProperty('TG_NEWS_FROM') || '9999';
-  const sent = JSON.parse(props.getProperty('TG_NEWS_SENT') || '[]');
-  const [headers, ...rows] = sheet.getDataRange().getValues();
-  const col = name => headers.indexOf(name);
-  const esc = v => String(v || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  rows.forEach(r => {
-    if (r[col('publicar')] !== true || !r[col('titulo')]) return;
-    const date = r[col('fecha')] instanceof Date ? Utilities.formatDate(r[col('fecha')], 'Europe/Madrid', 'yyyy-MM-dd') : String(r[col('fecha')] || '');
-    const id = date + '|' + String(r[col('titulo')]).slice(0, 80);
-    if (date < from || sent.includes(id)) return;
-    const link = String(r[col('enlace')] || '') || `${TG_SITE}/noticias`;
-    const caption = `<b>${esc(r[col('titulo')])}</b>\n\n${esc(r[col('resumen')] || String(r[col('texto')] || '').slice(0, 600))}\n\n<a href="${esc(link)}">${link.includes('iniciafoundation.org') ? 'Leer más' : 'Más información'}</a>`;
-    const image = driveImage_(r[col('imagen')]);
-    const ok = image ? tgApi_('sendPhoto', { chat_id: channel, photo: image, caption: caption.slice(0, 1024), parse_mode: 'HTML' }) : tgApi_('sendMessage', { chat_id: channel, text: caption, parse_mode: 'HTML' });
-    if (ok && ok.ok) sent.push(id);
-  });
-  props.setProperty('TG_NEWS_SENT', JSON.stringify(sent.slice(-300)));
-}
+/** Kept for old triggers: news posting now lives in the social hub (Social.gs). */
+function tgPublishNews() { socialPublish(); }
