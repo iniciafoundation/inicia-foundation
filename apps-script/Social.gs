@@ -20,6 +20,12 @@
 
 const SOCIAL_LOG_COLUMNS = ['fecha_envio', 'id', 'titulo', 'telegram', 'bluesky', 'mastodon', 'webhook', 'manual'];
 
+/** Adds UTM tags to our own links so Google Analytics shows which network brings visitors, donors and volunteers. */
+function socialUtm_(url, network) {
+  if (!/iniciafoundation\.org/.test(url)) return url;
+  return url + (url.includes('?') ? '&' : '?') + `utm_source=${network}&utm_medium=social&utm_campaign=noticias`;
+}
+
 function socialProps_() { return PropertiesService.getScriptProperties(); }
 
 function socialSetup() {
@@ -93,7 +99,8 @@ function socialPublish() {
 function socialTelegram_(n) {
   const channel = socialProps_().getProperty('TELEGRAM_CHANNEL');
   const esc = v => String(v || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  const caption = `<b>${esc(n.titulo)}</b>\n\n${esc(n.resumen)}\n\n<a href="${esc(n.enlace)}">👉 ${n.enlace.includes('iniciafoundation.org') ? 'Leer más' : 'Más información'}</a>\n${esc(n.hashtags)}`;
+  const link = socialUtm_(n.enlace, 'telegram');
+  const caption = `<b>${esc(n.titulo)}</b>\n\n${esc(n.resumen)}\n\n<a href="${esc(link)}">👉 ${n.enlace.includes('iniciafoundation.org') ? 'Leer más' : 'Más información'}</a>\n${esc(n.hashtags)}`;
   const res = n.imagen ? tgApi_('sendPhoto', { chat_id: channel, photo: n.imagen, caption: caption.slice(0, 1024), parse_mode: 'HTML' }) : tgApi_('sendMessage', { chat_id: channel, text: caption, parse_mode: 'HTML' });
   return res && res.ok;
 }
@@ -104,7 +111,7 @@ function socialBluesky_(n) {
     payload: JSON.stringify({ identifier: p.getProperty('BLUESKY_HANDLE'), password: p.getProperty('BLUESKY_APP_PASSWORD') }) }).getContentText());
   const text = (n.titulo + '\n\n' + n.resumen).slice(0, 280).replace(/\s+\S*$/, '…');
   const record = { $type: 'app.bsky.feed.post', text, createdAt: new Date().toISOString(), langs: [n.idioma.slice(0, 2)],
-    embed: { $type: 'app.bsky.embed.external', external: { uri: n.enlace, title: n.titulo.slice(0, 200), description: n.resumen.slice(0, 300) } } };
+    embed: { $type: 'app.bsky.embed.external', external: { uri: socialUtm_(n.enlace, 'bluesky'), title: n.titulo.slice(0, 200), description: n.resumen.slice(0, 300) } } };
   const res = UrlFetchApp.fetch('https://bsky.social/xrpc/com.atproto.repo.createRecord', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { Authorization: 'Bearer ' + session.accessJwt }, payload: JSON.stringify({ repo: session.did, collection: 'app.bsky.feed.post', record }) });
   return res.getResponseCode() === 200;
@@ -113,7 +120,7 @@ function socialBluesky_(n) {
 function socialMastodon_(n) {
   const p = socialProps_();
   const res = UrlFetchApp.fetch(p.getProperty('MASTODON_URL').replace(/\/$/, '') + '/api/v1/statuses', { method: 'post', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + p.getProperty('MASTODON_TOKEN') }, payload: { status: n.texto_largo.slice(0, 500), language: n.idioma.slice(0, 2) } });
+    headers: { Authorization: 'Bearer ' + p.getProperty('MASTODON_TOKEN') }, payload: { status: n.texto_largo.replace(n.enlace, socialUtm_(n.enlace, 'mastodon')).slice(0, 500), language: n.idioma.slice(0, 2) } });
   return res.getResponseCode() === 200;
 }
 
@@ -121,13 +128,13 @@ function socialMastodon_(n) {
 function socialWebhook_(n) {
   const urls = String(socialProps_().getProperty('SOCIAL_WEBHOOKS') || '').split(/\s+/).filter(u => /^https:\/\//.test(u));
   let ok = urls.length > 0;
-  urls.forEach(url => { const res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify(n), muteHttpExceptions: true }); ok = ok && res.getResponseCode() < 300; });
+  urls.forEach(url => { const res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify(Object.assign({}, n, { enlaces: { facebook: socialUtm_(n.enlace, 'facebook'), instagram: socialUtm_(n.enlace, 'instagram'), linkedin: socialUtm_(n.enlace, 'linkedin'), threads: socialUtm_(n.enlace, 'threads'), x: socialUtm_(n.enlace, 'x') } })), muteHttpExceptions: true }); ok = ok && res.getResponseCode() < 300; });
   return ok;
 }
 
 /** Networks without a public API: ready-to-paste text for the team (Telegram group + email). */
 function socialManual_(n) {
-  const text = `📣 Para publicar a mano (Canal de WhatsApp, TikTok, comunidad de YouTube):\n\n${n.texto_largo}${n.imagen ? '\n\nImagen: ' + n.imagen : ''}`;
+  const text = `📣 Para publicar a mano (Canal de WhatsApp, TikTok, comunidad de YouTube):\n\n${n.texto_largo.replace(n.enlace, socialUtm_(n.enlace, 'whatsapp'))}${n.imagen ? '\n\nImagen: ' + n.imagen : ''}`;
   tgTeam_(text);
   MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, subject: `Noticia lista para redes sin API · ${n.titulo.slice(0, 60)}`, body: text, name: 'Web INICIA' });
   return true;
