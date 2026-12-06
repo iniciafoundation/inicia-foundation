@@ -1,3 +1,5 @@
+import { areaBySlug } from "./areas";
+
 export type SiteMetadata = {
   title: string;
   description: string;
@@ -72,6 +74,14 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
     title: `Aviso legal | ${brand}`,
     description: "Datos identificativos y condiciones de uso del sitio web de la Asociación Inicia Foundation.",
   },
+  "/convenios": {
+    title: `Convenios y acuerdos de colaboración | ${brand}`,
+    description: "Convenios de colaboración de INICIA Foundation con entidades, centros educativos y empresas: firma online y acuerdos vigentes.",
+  },
+  "/transparencia": {
+    title: `Transparencia: cuentas, actividades y gobierno | ${brand}`,
+    description: "Transparencia de la Asociación INICIA Foundation: datos legales, órganos de gobierno, actividades, financiación y entidades contactadas.",
+  },
   "/identidad": {
     title: `Identidad legal | ${brand}`,
     description: "Datos de identidad, registro y contacto de la Asociación INICIA Foundation en Asturias.",
@@ -87,6 +97,10 @@ export function getSiteMetadata(pathname: string): SiteMetadata {
   }
   if (pathname.startsWith("/solicitud/")) {
     return { title: `Socios y voluntariado | ${brand}`, description: "Solicitud de participación en INICIA Foundation sujeta a documentos jurídicos y consentimientos activados.", robots: "noindex,follow" };
+  }
+  if (pathname.startsWith("/areas/")) {
+    const area = areaBySlug.get(pathname.slice("/areas/".length));
+    if (area) return { title: area.seoTitle, description: area.seoDescription, robots: "index,follow" };
   }
   if (pathname.startsWith("/proyectos/")) {
     return { title: `Proyecto social | ${brand}`, description: "Información verificada sobre un proyecto de INICIA Foundation, su finalidad, territorio y estado declarado.", robots: "index,follow" };

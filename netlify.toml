@@ -1,5 +1,5 @@
 [build]
-  command = "pnpm exec vite build && node scripts/prerender.mjs"
+  command = "pnpm exec vite build && node scripts/prerender.mjs && node scripts/seo-guard.mjs"
   publish = "dist/public"
   functions = "netlify/functions"
 
