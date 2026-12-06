@@ -1,0 +1,28 @@
+# SEO guardian — runs on every pull request and push to main.
+# Builds the site exactly like Netlify and blocks changes that would lose search positions
+# (lost URLs without 301, missing title/description/canonical/H1, accidental noindex, broken robots/sitemap/JSON-LD).
+name: seo-guard
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run
+      - run: pnpm exec vite build
+        env:
+          VITE_DEPLOY_TARGET: netlify
+      - run: node scripts/prerender.mjs
+      - run: node scripts/seo-guard.mjs

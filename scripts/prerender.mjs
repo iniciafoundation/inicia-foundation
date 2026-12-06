@@ -23,7 +23,7 @@ await build({
   ssr: { noExternal: true },
 });
 
-const { render, getSiteMetadata, SHEETS_ENDPOINT } = await import(pathToFileURL(path.join(serverDir, "entry-server.mjs")).href);
+const { render, getSiteMetadata, SHEETS_ENDPOINT, AREA_ROUTES } = await import(pathToFileURL(path.join(serverDir, "entry-server.mjs")).href);
 
 // 2) Public project catalogue (same fallback the Netlify function serves), in Spanish.
 const seed = JSON.parse(await fs.readFile(path.resolve(root, "netlify/database/seed/public-catalog.json"), "utf8"));
@@ -73,6 +73,7 @@ const routes = [
   "/", "/mision", "/ideologia", "/proyectos", "/alianzas", "/colaborar", "/contacto", "/donar",
   "/noticias", "/laboratorio", "/economia-social", "/ideas", "/altavoz", "/convenios", "/transparencia", "/identidad", "/aviso-legal", "/privacidad", "/cookies",
   ...projects.map(p => `/proyectos/${p.slug}`),
+  ...AREA_ROUTES,
 ];
 
 // 3) Keep the empty app shell for routes that are not prerendered (login, admin, 404).

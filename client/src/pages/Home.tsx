@@ -8,6 +8,8 @@ import { SocialLinks } from "@/components/SocialLinks";
 import { SpiralMark } from "@/components/SpiralMark";
 import { forLocale, formatDate, useSettings, useSiteContent } from "@/lib/content";
 import { YouTubeLite } from "@/components/YouTubeLite";
+import { AREAS } from "@/lib/areas";
+const AREAS_HEADING: Record<Locale, string> = {"es": "Todas nuestras áreas de trabajo", "en": "All our areas of work", "ru": "Все направления нашей работы", "uk": "Усі напрями нашої роботи", "ast": "Toles nueses árees de trabayu"};
 import { type Locale, useLocale, contentLocale } from "@/lib/i18n";
 import { publicAssets } from "@/lib/publicAssets";
 import { type PhotoName, photo } from "@/lib/photos";
@@ -182,6 +184,9 @@ export default function Home() {
 
     <section className="mx-auto max-w-7xl px-5 py-24"><p className="text-[11px] font-semibold uppercase tracking-[.3em] text-[#D6B25E]">INICIA</p><h2 className="mt-3 font-serif text-5xl md:text-6xl">{t.routeTitle}</h2>
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{t.routes.map(([title, text, href], index) => { const Icon = ROUTE_ICONS[index]; const img = photo(ROUTE_PHOTOS[index]); return <Link key={href} href={href} className="group relative isolate flex min-h-[340px] flex-col justify-end overflow-hidden rounded-3xl border border-[#D6B25E]/20 p-6 transition duration-300 hover:-translate-y-1 hover:border-[#D6B25E]/60 hover:shadow-[0_20px_60px_rgba(0,0,0,.55)]"><img src={img.src} srcSet={img.srcSet} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" alt={title} loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-105" /><div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#060A12] via-[#060A12]/70 to-[#060A12]/10" /><Icon className="h-8 w-8 text-[#D6B25E]" /><span className="mt-4 font-serif text-3xl leading-tight text-white">{title}</span><span className="mt-2 text-sm leading-6 text-slate-200">{text}</span><span className="mt-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D6B25E]/50 text-[#F0D893] transition group-hover:bg-[#D6B25E] group-hover:text-[#120D05]"><ArrowRight className="h-4 w-4" /></span></Link>; })}</div>
+    </section>
+    <section aria-labelledby="areas-title" className="mx-auto max-w-7xl px-5 pb-24"><h2 id="areas-title" className="font-serif text-4xl md:text-5xl">{AREAS_HEADING[locale]}</h2>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{AREAS.map(area => { const [name, line] = area.card[locale]; return <Link key={area.slug} href={`/areas/${area.slug}`} className="group flex flex-col rounded-3xl bg-[#0C1320] p-6 ring-1 ring-[#D6B25E]/20 transition hover:-translate-y-0.5 hover:ring-[#D6B25E]/60"><h3 className="font-serif text-2xl text-[#F0D893]">{name}</h3><p className="mt-2 flex-1 leading-7 text-slate-300">{line}</p><ArrowRight className="mt-4 h-5 w-5 text-[#D6B25E] transition group-hover:translate-x-1" /></Link>; })}</div>
     </section>
 
     {settings.homeVideo && <section className="mx-auto max-w-5xl px-5 pb-24"><YouTubeLite id={settings.homeVideo} title="INICIA Foundation" /></section>}
