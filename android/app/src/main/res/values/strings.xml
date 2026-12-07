@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">INICIA Foundation</string>
+    <string name="title_activity_main">INICIA Foundation</string>
+    <string name="package_name">org.iniciafoundation.app</string>
+    <string name="custom_url_scheme">org.iniciafoundation.app</string>
+</resources>
