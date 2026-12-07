@@ -31,3 +31,10 @@ if (prerendered && container.hasChildNodes() && getLocale() === "es" && !changes
   container.textContent = "";
   createRoot(container).render(app);
 }
+
+// Installable app (PWA): register the service worker in production only.
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  });
+}
