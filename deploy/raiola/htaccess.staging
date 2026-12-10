@@ -1,0 +1,71 @@
+# INICIA Foundation — Apache/LiteSpeed config (Raiola). Equivalent of netlify.toml.
+# STAGING COPY: the X-Robots-Tag noindex line below must be REMOVED on the real domain.
+
+Options -Indexes -MultiViews
+DirectorySlash Off
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+AddType application/manifest+json .webmanifest
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com; frame-src https://www.youtube-nocookie.com https://www.google.com https://maps.google.com; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self' mailto:; upgrade-insecure-requests"
+  <FilesMatch "\.(html|webmanifest|xml|txt|json)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml text/xml application/xml text/plain application/manifest+json
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # Long cache for hashed assets and fonts
+  <IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/assets/#">
+      Header set Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+    </If>
+    <If "%{REQUEST_URI} =~ m#^/fonts/#">
+      Header set Cache-Control "public, max-age=2592000"
+    </If>
+  </IfModule>
+
+  # Established public paths (from netlify.toml)
+  RewriteRule ^galeria/?$ /alianzas [R=301,L]
+  RewriteRule ^quienes-somos/?$ /#quienes-somos [R=308,NE,L]
+  RewriteRule ^proyectos/coopastur/?$ /proyectos/coopastur-agrosocial [R=308,L]
+  RewriteRule ^presentation/conecta\.html$ /proyectos/conecta-asturias [R=308,L]
+  RewriteRule ^presentation/coopastur\.html$ /proyectos/coopastur-agrosocial [R=308,L]
+  RewriteRule ^presentation/nucleo\.html$ /proyectos/reutiliza-y-forma [R=308,L]
+  RewriteRule ^index_congreso\.html$ - [G,L]
+  RewriteRule ^presentation/index(\ copia)?\.html$ - [G,L]
+  RewriteRule ^legal/ - [G,L]
+  RewriteRule ^solicitud/socio/?$ /contacto?tipo=donar&modo=socio [R=301,L]
+  RewriteRule ^solicitud/voluntariado/?$ /contacto?tipo=voluntariado [R=301,L]
+
+  # Private app routes -> app shell
+  RewriteRule ^(admin(/.*)?|login)$ /spa.html [L]
+
+  # Trailing slash -> canonical URL without slash
+  RewriteCond %{REQUEST_URI} !^/$
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # /proyectos and /proyectos/x -> prerendered .html
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
