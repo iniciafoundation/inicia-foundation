@@ -1,0 +1,45 @@
+# Build the site and publish the static output to branch "deploy-raiola".
+# The Raiola server (cron, every 5 min) pulls that branch with a read-only
+# deploy key and syncs it into the web folder. No Netlify credits used.
+name: Build for Raiola
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-raiola
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build + prerender + SEO guard
+        env:
+          VITE_DEPLOY_TARGET: netlify
+        run: pnpm exec vite build && node scripts/prerender.mjs && node scripts/seo-guard.mjs
+      - name: Add server config
+        run: |
+          mkdir -p dist/public/_raiola
+          cp deploy/raiola/htaccess.* deploy/raiola/deploy.sh dist/public/_raiola/
+      - name: Publish to branch deploy-raiola
+        run: |
+          cd dist/public
+          git init -q -b deploy-raiola
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Build ${GITHUB_SHA::7} ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" deploy-raiola
