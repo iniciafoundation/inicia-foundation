@@ -15,6 +15,6 @@ Public site works fully (forms and content go to Google Apps Script).
 
 ## Automatic publishing (since 10.12.2026)
 1. Push/merge to `main` → GitHub Action `.github/workflows/deploy-raiola.yml` builds and force-pushes the static output to branch `deploy-raiola` (with `_raiola/` = htaccess variants + deploy.sh).
-2. Raiola cron (every 5 min) runs `$HOME/deploy/deploy.sh`: pulls `deploy-raiola` with read-only deploy key `~/.ssh/inicia_deploy` (GitHub › Settings › Deploy keys «Raiola cPanel (solo lectura)»), checks the build (index.html, ≥40 pages) and rsyncs it to TARGET.
+2. Raiola cron (every 5 min) runs `$HOME/deploy/deploy.sh`: pulls `deploy-raiola` over HTTPS (public repo, no key), checks the build (index.html, ≥40 pages) and rsyncs it to TARGET.
 3. Where to publish: `$HOME/deploy/target.conf` (TARGET=…, MODE=staging|production). Log: `$HOME/deploy/deploy.log`. Force a redeploy: create empty file `$HOME/deploy/FORCE`.
 After the domain move: set TARGET to the iniciafoundation.org folder and MODE=production.

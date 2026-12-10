@@ -11,7 +11,7 @@ TARGET=${TARGET:-$HOME/prueba.iniciaworld.com}
 MODE=${MODE:-staging}
 REPO=$HOME/deploy/site
 LOG=$HOME/deploy/deploy.log
-export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/inicia_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+URL=https://github.com/iniciafoundation/inicia-foundation.git   # public repo: no key needed
 
 mkdir -p "$HOME/deploy"
 exec 9>"$HOME/deploy/.lock"
@@ -19,7 +19,7 @@ flock -n 9 || exit 0
 
 FORCE=""
 if [ ! -d "$REPO/.git" ]; then
-  git clone -q --depth 1 -b deploy-raiola git@github.com:iniciafoundation/inicia-foundation.git "$REPO" \
+  git clone -q --depth 1 -b deploy-raiola "$URL" "$REPO" \
     || { echo "$(date '+%F %T') ERROR clone failed" >>"$LOG"; exit 1; }
   FORCE=1
 fi
