@@ -11,6 +11,7 @@ import { useSiteContent } from "@/lib/content";
 import { SEPA_CREDITOR, compactIban, formatIban, isValidIban, membershipCharge, sepaCopy } from "@/lib/sepa";
 import { SignaturePad } from "./SignaturePad";
 import { AltavozInvite } from "./Share";
+import { FollowUs } from "./FollowUs";
 
 type Values = Record<string, string | string[] | boolean>;
 
@@ -190,6 +191,7 @@ export function RequestForm({ initialType, project, compact = false }: { initial
     <p className="mx-auto mt-4 max-w-md leading-7 text-slate-300">{t.done.next}</p>
     {sepaActive && <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#F0D893]">{sc.doneNote}</p>}
     <div className="mt-7 flex flex-wrap justify-center gap-3"><button type="button" onClick={reset} className="min-h-11 rounded-full border border-[#D6B25E]/20 px-5 py-2 text-sm font-bold text-[#EEE7D7]">{t.done.again}</button><Link href="/" className="inline-flex min-h-11 items-center rounded-full bg-[#D6B25E] px-5 py-2 text-sm font-bold text-[#120D05]">{t.done.home}</Link></div>
+    <FollowUs compact source={`form_${type ?? "otro"}`} />
     <AltavozInvite />
   </div>;
 

@@ -58,6 +58,10 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
     title: `Sé nuestro altavoz | ${brand}`,
     description: "Comparte Inicia Foundation con tu gente: cada mensaje puede acercar ayuda, formación o empleo a alguien en Asturias.",
   },
+  "/redes": {
+    title: `Síguenos en redes | ${brand}`,
+    description: "Todas las redes oficiales de Inicia Foundation en un solo lugar: Instagram, Facebook, LinkedIn, YouTube, TikTok, X, Telegram, Threads y Bluesky.",
+  },
   "/noticias": {
     title: `Noticias | ${brand}`,
     description: "Novedades de INICIA Foundation: actividades, proyectos, convocatorias y resultados.",

@@ -248,13 +248,25 @@ function notifyTeam_(tipo, columns, row, ref, mandate) {
   tgTeam_(`${urgent}🆕 ${TYPE_NAMES[tipo]} · ${ref}\n${lines.slice(0, 3000)}`);
 }
 
+/** One line at the end of every confirmation e-mail: the shortest way to follow all our networks (page /redes). */
+const FOLLOW_LINE = {
+  es: 'Síguenos en todas nuestras redes',
+  en: 'Follow us on all our networks',
+  ru: 'Подписывайтесь на нас во всех соцсетях',
+  uk: 'Підписуйтеся на нас в усіх соцмережах',
+  ast: 'Síguinos en toles nueses redes',
+};
+function followLine_(lang) {
+  return `\n\n${FOLLOW_LINE[lang] || FOLLOW_LINE.es}: ${CONFIG.SITE_URL}/redes?utm_source=email&utm_medium=confirmacion&utm_campaign=siguenos`;
+}
+
 function programReply_(email, name, ref) {
-  MailApp.sendEmail({ to: email, subject: `${PROGRAM_REPLY.subject} · ${ref}`, body: PROGRAM_REPLY.body(name.split(' ')[0] || '', ref), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
+  MailApp.sendEmail({ to: email, subject: `${PROGRAM_REPLY.subject} · ${ref}`, body: PROGRAM_REPLY.body(name.split(' ')[0] || '', ref) + followLine_('es'), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
 }
 
 function autoReply_(email, name, ref, lang) {
   const text = AUTOREPLY[lang] || AUTOREPLY.es;
-  MailApp.sendEmail({ to: email, subject: `${text.subject} · ${ref}`, body: text.body(name.split(' ')[0] || '', ref), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
+  MailApp.sendEmail({ to: email, subject: `${text.subject} · ${ref}`, body: text.body(name.split(' ')[0] || '', ref) + followLine_(lang), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
 }
 
 /** Stops formulas being injected through form fields and trims long text. */
@@ -467,7 +479,7 @@ function saveSepaMandate_(data, requestRef) {
 
 function sepaReply_(email, name, requestRef, mandate, lang) {
   const text = SEPA_REPLY[lang] || SEPA_REPLY.es;
-  MailApp.sendEmail({ to: email, subject: `${text.subject} · ${mandate.ref}`, body: text.body(name.split(' ')[0] || '', mandate) + `\n\n(${requestRef})`, name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL, attachments: [mandate.pdf] });
+  MailApp.sendEmail({ to: email, subject: `${text.subject} · ${mandate.ref}`, body: text.body(name.split(' ')[0] || '', mandate) + followLine_(lang) + `\n\n(${requestRef})`, name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL, attachments: [mandate.pdf] });
 }
 
 /* ---------- Monthly SEPA file (remesa) for the bank ---------- */
@@ -750,5 +762,5 @@ function saveConvenio_(data, requestRef) {
 
 function convenioReply_(email, name, requestRef, c) {
   MailApp.sendEmail({ to: email, subject: `Convenio de colaboración con ${CONFIG.ORG_NAME} · ${c.ref}`, name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL, attachments: [c.pdf],
-    body: `Hola ${name.split(' ')[0] || ''}:\n\nGracias por querer colaborar con ${CONFIG.ORG_NAME}. Adjuntamos el convenio que acabas de firmar en nombre de tu entidad (referencia ${c.ref}).\n\nLo revisaremos y te enviaremos la copia final con nuestra contrafirma. Si necesitas cambiar algo, responde a este correo.\n\nUn saludo,\n${CONFIG.ORG_NAME}\n${CONFIG.SITE_URL}\n\n(${requestRef})` });
+    body: `Hola ${name.split(' ')[0] || ''}:\n\nGracias por querer colaborar con ${CONFIG.ORG_NAME}. Adjuntamos el convenio que acabas de firmar en nombre de tu entidad (referencia ${c.ref}).\n\nLo revisaremos y te enviaremos la copia final con nuestra contrafirma. Si necesitas cambiar algo, responde a este correo.\n\nUn saludo,\n${CONFIG.ORG_NAME}\n${CONFIG.SITE_URL}\n\n(${requestRef})` + followLine_('es') });
 }

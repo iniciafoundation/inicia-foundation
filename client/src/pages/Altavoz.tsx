@@ -1,3 +1,4 @@
+import { FollowUs } from "@/components/FollowUs";
 import { OriginalSiteNavigation } from "@/components/OriginalSiteNavigation";
 import { PageHero } from "@/components/PageHero";
 import { CommunityCounter, ShareBlock, ShareCard, TuOla } from "@/components/Share";
@@ -17,6 +18,7 @@ export default function Altavoz() {
   return <main className="min-h-screen bg-[#060A12] text-[#EEE7D7]"><OriginalSiteNavigation dark />
     <PageHero photo="community" alt={t.alt} eyebrow={t.eyebrow} title={t.title} accent={t.accent} intro={t.intro} />
     <div className="relative z-10 mx-auto -mt-10 max-w-5xl space-y-8 px-5 pb-20">
+      <FollowUs source="altavoz" />
       <ShareBlock tag="altavoz" />
       <TuOla />
       <ShareCard />
