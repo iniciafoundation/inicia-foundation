@@ -23,6 +23,10 @@ try {
     case 'export':  action_export(); break;
     case 'delete':  action_delete(); break;
     case 'logout':  action_logout(); break;
+    case 'config':  out(['ok' => true, 'google_client_id' => GOOGLE_CLIENT_ID]);
+    case 'google':  action_google(); break;
+    case 'sso':     action_sso(); break;
+    case 'sso_exchange': action_sso_exchange(); break;
     default:        out(['ok' => false, 'error' => 'unknown_action'], 404);
   }
 } catch (Throwable $e) {
@@ -34,7 +38,7 @@ function action_link(): void {
   $in = body();
   $email = strtolower(trim((string)($in['email'] ?? '')));
   $lang = lang($in['lang'] ?? 'es');
-  $next = preg_match('#^/[a-z0-9/_\-?=&.]{0,120}$#i', (string)($in['next'] ?? '')) ? (string)$in['next'] : '';
+  $next = preg_match('#^/cuenta\?[A-Za-z0-9_\-=&.%]{0,400}$#', (string)($in['next'] ?? '')) ? (string)$in['next'] : '';
   if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) out(['ok' => false, 'error' => 'email'], 400);
   if (!rate_ok('link_ip_' . client_ip(), 10, 3600) || !rate_ok('link_em_' . $email, 3, 900)) out(['ok' => false, 'error' => 'rate'], 429);
   $token = rand_token();
@@ -77,26 +81,33 @@ function action_save(): void {
   $u = current_user();
   $in = body();
   $first = !$u['adult_confirmed_at'];
+  // Age: 18+ or 14–17. In Spain people aged 14+ may consent to their own data (art. 7 LOPDGDD); under 14 needs the family → not offered here.
+  $band = $u['adult_confirmed_at'] ? $u['age_band'] : (($in['age'] ?? (!empty($in['adult']) ? '18plus' : '')) ?: '');
   if ($first) {
-    if (empty($in['adult'])) out(['ok' => false, 'error' => 'adult'], 400);
+    if (!in_array($band, ['18plus', '14_17'], true)) out(['ok' => false, 'error' => 'adult'], 400);
     if (empty($in['terms'])) out(['ok' => false, 'error' => 'terms'], 400);
   }
+  $minor = $band === '14_17';
   $set = [];
   foreach (TEXT_FIELDS as $f => $max) if (array_key_exists($f, $in)) $set[$f] = mb_substr(trim(strip_tags((string)$in[$f])), 0, $max);
   foreach (LIST_FIELDS as $f => $allowed) if (array_key_exists($f, $in) && is_array($in[$f])) $set[$f] = implode(',', array_values(array_intersect($allowed, $in[$f])));
-  if (isset($in['birth_year'])) { $y = (int)$in['birth_year']; $set['birth_year'] = ($y >= 1900 && $y <= (int)date('Y') - 18) ? $y : null; }
+  if (isset($in['birth_year'])) {
+    $y = (int)$in['birth_year']; $now = (int)date('Y');
+    $set['birth_year'] = $minor ? (($y >= $now - 18 && $y <= $now - 14) ? $y : null) : (($y >= 1900 && $y <= $now - 18) ? $y : null);
+  }
   if (isset($in['lang'])) $set['lang'] = lang($in['lang']);
   if (($set['display_name'] ?? $u['display_name']) === '') out(['ok' => false, 'error' => 'name'], 400);
-  if ($first) { $set['adult_confirmed_at'] = time(); $set['member_no'] = next_member_no(); }
+  if ($first) { $set['adult_confirmed_at'] = time(); $set['member_no'] = next_member_no(); $set['age_band'] = $band; }
   $set['updated_at'] = time();
   $cols = implode(', ', array_map(fn($k) => "$k = ?", array_keys($set)));
   db()->prepare("UPDATE users SET $cols WHERE id = ?")->execute([...array_values($set), $u['id']]);
   if ($first) {
     record_consent((int)$u['id'], 'terms', true);
     record_consent((int)$u['id'], 'privacy', true);
-    record_consent((int)$u['id'], 'adult_18', true);
+    record_consent((int)$u['id'], $minor ? 'age_14_17' : 'adult_18', true);
   }
-  foreach (['newsletter', 'photo_publish', 'share_with_partners', 'map_point'] as $c) if (array_key_exists('c_' . $c, $in)) record_consent((int)$u['id'], $c, (bool)$in['c_' . $c]);
+  // Minors: no photos, no sharing with partners, no map point (protection by default).
+  foreach (['newsletter', 'photo_publish', 'share_with_partners', 'map_point'] as $c) if (array_key_exists('c_' . $c, $in)) record_consent((int)$u['id'], $c, $minor && $c !== 'newsletter' ? false : (bool)$in['c_' . $c]);
   $user = load_user((int)$u['id']);
   audit((int)$u['id'], $first ? 'register' : 'update', '');
   queue_sync($user, $first ? 'alta' : 'actualizada');
@@ -109,6 +120,7 @@ function action_consent(): void {
   $in = body();
   $type = (string)($in['type'] ?? '');
   if (!in_array($type, ['newsletter', 'photo_publish', 'share_with_partners', 'map_point'], true)) out(['ok' => false, 'error' => 'type'], 400);
+  if ($u['age_band'] === '14_17' && $type !== 'newsletter' && !empty($in['granted'])) out(['ok' => false, 'error' => 'minor'], 400);
   record_consent((int)$u['id'], $type, !empty($in['granted']));
   queue_sync(load_user((int)$u['id']), 'consentimiento');
   out(['ok' => true, 'user' => public_user(load_user((int)$u['id']))]);
@@ -175,4 +187,67 @@ function action_health(): void {
   foreach ($errs as &$e) $e['last_error'] = preg_replace('/[^\s@]+@[^\s@]+/', '***', (string)$e['last_error']);
   out(['ok' => true, 'php' => PHP_VERSION, 'pending' => $pending, 'errors' => $errs,
     'finish_request' => function_exists('litespeed_finish_request') || function_exists('fastcgi_finish_request'), 'curl' => function_exists('curl_init')]);
+}
+
+/** «Entrar con Google»: the browser gets a Google ID token; we check it with Google and open (or create) the account of that verified e-mail. */
+function action_google(): void {
+  if (GOOGLE_CLIENT_ID === '') out(['ok' => false, 'error' => 'google_off'], 400);
+  if (!rate_ok('google_ip_' . client_ip(), 30, 3600)) out(['ok' => false, 'error' => 'rate'], 429);
+  $cred = (string)(body()['credential'] ?? '');
+  if (strlen($cred) < 100 || strlen($cred) > 5000) out(['ok' => false, 'error' => 'token'], 400);
+  $ch = curl_init('https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($cred));
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+  $info = json_decode((string)curl_exec($ch), true) ?: [];
+  curl_close($ch);
+  $ok = ($info['aud'] ?? '') === GOOGLE_CLIENT_ID && in_array($info['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'], true)
+    && ($info['email_verified'] ?? '') === 'true' && (int)($info['exp'] ?? 0) > time() && !empty($info['sub']) && filter_var($info['email'] ?? '', FILTER_VALIDATE_EMAIL);
+  if (!$ok) out(['ok' => false, 'error' => 'token'], 400);
+  $email = strtolower((string)$info['email']);
+  $db = db();
+  $st = $db->prepare('SELECT * FROM users WHERE google_sub = ? OR email = ? ORDER BY google_sub IS NULL LIMIT 1');
+  $st->execute([$info['sub'], $email]);
+  $user = $st->fetch();
+  if (!$user) {
+    $db->prepare('INSERT INTO users (email, display_name, google_sub, created_at, updated_at) VALUES (?,?,?,?,?)')
+       ->execute([$email, mb_substr((string)($info['name'] ?? ''), 0, 80), $info['sub'], time(), time()]);
+    $id = (int)$db->lastInsertId();
+  } else {
+    $id = (int)$user['id'];
+    $db->prepare('UPDATE users SET google_sub = ?, deleted_at = NULL, updated_at = ? WHERE id = ?')->execute([$info['sub'], time(), $id]);
+  }
+  start_session($id);
+  audit($id, 'login', 'google');
+  out(['ok' => true, 'user' => public_user(load_user($id))]);
+}
+
+/** «Entrar con Inicia» for the organisation's own sites only. The site sends the person to /cuenta?sso=<site>&return=<url>;
+ *  once signed in, we send them back with a one-time code (2 minutes) that the site exchanges server-to-server for basic data. */
+function action_sso(): void {
+  $u = current_user();
+  if (!$u['adult_confirmed_at']) out(['ok' => false, 'error' => 'incomplete'], 400);
+  $return = (string)(body()['return'] ?? '');
+  $host = strtolower((string)parse_url($return, PHP_URL_HOST));
+  if (parse_url($return, PHP_URL_SCHEME) !== 'https' || !in_array($host, SSO_SITES, true)) out(['ok' => false, 'error' => 'site'], 400);
+  $code = rand_token();
+  db()->prepare('INSERT INTO login_tokens (hash, email, next, expires_at, created_at, ip) VALUES (?,?,?,?,?,?)')
+     ->execute([hash('sha256', 'sso:' . $code), $u['email'], $host, time() + 120, time(), client_ip()]);
+  audit((int)$u['id'], 'sso', $host);
+  out(['ok' => true, 'redirect' => $return . (str_contains($return, '?') ? '&' : '?') . 'inicia_code=' . $code]);
+}
+function action_sso_exchange(): void {
+  $code = (string)($_GET['code'] ?? '');
+  if (!preg_match('/^[A-Za-z0-9_-]{40,60}$/', $code)) out(['ok' => false], 400);
+  $db = db();
+  $st = $db->prepare('SELECT * FROM login_tokens WHERE hash = ?');
+  $st->execute([hash('sha256', 'sso:' . $code)]);
+  $t = $st->fetch();
+  if (!$t || $t['used_at'] || $t['expires_at'] < time()) out(['ok' => false, 'error' => 'expired'], 400);
+  $db->prepare('UPDATE login_tokens SET used_at = ? WHERE hash = ?')->execute([time(), $t['hash']]);
+  $st = $db->prepare('SELECT * FROM users WHERE email = ? AND deleted_at IS NULL');
+  $st->execute([$t['email']]);
+  $u = $st->fetch();
+  if (!$u) out(['ok' => false, 'error' => 'gone'], 404);
+  // Only what a partner site of ours needs: no phone, CV, motivations or other profile data.
+  out(['ok' => true, 'site' => $t['next'], 'user' => ['id' => 'inicia-' . $u['id'], 'email' => $u['email'], 'name' => $u['display_name'], 'member_no' => $u['member_no'],
+    'age_band' => $u['age_band'], 'lang' => $u['lang'], 'map_point' => !empty(consents_of((int)$u['id'])['map_point'])]]);
 }

@@ -814,7 +814,7 @@ function convenioReply_(email, name, requestRef, c) {
 const CUENTA_OUTBOX = CONFIG.SITE_URL + '/api/cuenta-outbox.php';
 const CUENTA_COLUMNS = ['id', 'n_miembro', 'alta', 'actualizada', 'estado', 'nombre', 'email', 'telefono', 'ciudad', 'pais', 'idioma_web', 'idiomas',
   'roles', 'areas', 'habilidades', 'intereses', 'disponibilidad', 'experiencia', 'motivacion', 'enlaces', 'sobre_mi', 'redes', 'usuario_redes',
-  'newsletter', 'fotos', 'compartir_socios', 'cv'];
+  'newsletter', 'fotos', 'compartir_socios', 'cv', 'edad'];
 
 function cuentaPull_(id) {
   id = String(id || '');
@@ -853,7 +853,8 @@ function cuentaPull_(id) {
 /** One row per account in the private tab «Cuentas» of the requests sheet (updated in place, never duplicated). */
 function cuentaSync_(p) {
   const ss = sheet_();
-  const tab = ensureSheet_(ss, 'Cuentas', CUENTA_COLUMNS);
+  const tab = ss.getSheetByName('Cuentas') ? ss.getSheetByName('Cuentas') : ensureSheet_(ss, 'Cuentas', CUENTA_COLUMNS);
+  syncHeader_(tab, CUENTA_COLUMNS);
   const ids = tab.getLastRow() > 1 ? tab.getRange(2, 1, tab.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : [];
   const at = ids.indexOf(String(p.id));
   const now = Utilities.formatDate(new Date(), 'Europe/Madrid', 'dd/MM/yyyy HH:mm');
@@ -871,7 +872,7 @@ function cuentaSync_(p) {
     const v = { id: p.id, n_miembro: p.member_no || '', alta: old[2] || now, actualizada: now, estado: p.estado, nombre: p.display_name, email: p.email, telefono: p.phone,
       ciudad: p.city, pais: p.country, idioma_web: p.lang, idiomas: p.languages, roles: list(p.roles), areas: list(p.areas), habilidades: p.skills,
       intereses: p.interests, disponibilidad: p.availability, experiencia: p.experience, motivacion: p.motivation, enlaces: p.links, sobre_mi: p.bio,
-      redes: list(p.networks), usuario_redes: p.social_handle, newsletter: yes(p.newsletter), fotos: yes(p.fotos), compartir_socios: yes(p.compartir_socios), cv: old[CUENTA_COLUMNS.indexOf('cv')] || '' };
+      redes: list(p.networks), usuario_redes: p.social_handle, newsletter: yes(p.newsletter), fotos: yes(p.fotos), compartir_socios: yes(p.compartir_socios), cv: old[CUENTA_COLUMNS.indexOf('cv')] || '', edad: p.age_band === '14_17' ? '14–17 (menor)' : '18+' };
     row = CUENTA_COLUMNS.map(c => clean_(v[c] === undefined ? '' : String(v[c])));
   }
   tab.getRange(rowNum, 1, 1, CUENTA_COLUMNS.length).setValues([row]);
@@ -880,7 +881,7 @@ function cuentaSync_(p) {
     let copies = [];
     try { copies = routingEmails_(tipo); } catch (e) { console.error('Avisos: ' + e); }
     const lines = CUENTA_COLUMNS.map((c, i) => row[i] ? c + ': ' + row[i] : '').filter(Boolean).join('\n');
-    MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, cc: copies.join(','), subject: 'Nueva cuenta Inicia · nº ' + (p.member_no || '') + ' · ' + (p.display_name || ''),
+    MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, cc: copies.join(','), subject: (p.age_band === '14_17' ? '[MENOR 14–17] ' : '') + 'Nueva cuenta Inicia · nº ' + (p.member_no || '') + ' · ' + (p.display_name || ''),
       body: lines + '\n\nPestaña «Cuentas»: ' + ss.getUrl(), name: 'Web INICIA' });
     tgTeam_('👤 Nueva cuenta Inicia nº ' + (p.member_no || '') + ' · ' + (p.display_name || '') + ' · ' + list(p.roles));
   }

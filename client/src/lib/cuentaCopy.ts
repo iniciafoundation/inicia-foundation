@@ -16,6 +16,7 @@ export type CuentaCopy = {
   save: string; saved: string; create: string;
   profile: string; dataTitle: string; dataText: string; export: string; del: string; delConfirm: string; deleted: string; logout: string;
   followTitle: string;
+  age: string; age18: string; age1417: string; minorNote: string; orGoogle: string; ssoBack: string; ssoNeedsProfile: string;
 };
 
 const roleNamesEs = { voluntariado: "Voluntariado", socio: "Hacerme socio/a", donante: "Donar", organizacion: "Represento a una entidad o empresa", participante: "Participar en actividades o recibir apoyo", profesional: "Colaborar como profesional", prensa: "Prensa y difusión" };
@@ -28,7 +29,7 @@ const es: CuentaCopy = {
   emailLabel: "Tu correo electrónico", emailHelp: "Te enviaremos un enlace para entrar o crear tu cuenta. No necesitas contraseña.", send: "Enviarme el enlace",
   sent: "Revisa tu correo.", sentHelp: "Si no lo ves en unos minutos, mira en spam o promociones. El enlace caduca en 30 minutos.", again: "Usar otro correo",
   verifying: "Abriendo tu cuenta…", expired: "Este enlace ya se ha usado o ha caducado. Pide uno nuevo.",
-  errors: { email: "Revisa la dirección de correo.", rate: "Demasiados intentos. Espera unos minutos.", adult: "Confirma que tienes 18 años o más.", terms: "Para crear la cuenta hay que aceptar las condiciones y la política de privacidad.", name: "Escribe tu nombre.", size: "El archivo pesa más de 5 MB.", type: "Sube un PDF o un documento de Word.", upload: "No se ha podido subir el archivo.", server: "Algo ha fallado. Inténtalo de nuevo en un momento.", auth: "Tu sesión ha terminado. Vuelve a entrar." },
+  errors: { email: "Revisa la dirección de correo.", rate: "Demasiados intentos. Espera unos minutos.", adult: "Indica tu edad.", terms: "Para crear la cuenta hay que aceptar las condiciones y la política de privacidad.", name: "Escribe tu nombre.", size: "El archivo pesa más de 5 MB.", type: "Sube un PDF o un documento de Word.", upload: "No se ha podido subir el archivo.", server: "Algo ha fallado. Inténtalo de nuevo en un momento.", auth: "Tu sesión ha terminado. Vuelve a entrar." },
   welcomeTitle: "Completa tu cuenta", welcomeIntro: "Solo son obligatorios tu nombre y la confirmación de edad. Todo lo demás es opcional y nos ayuda a proponerte lo que mejor encaja contigo.", member: "Miembro fundador/a nº",
   required: "obligatorio", optional: "opcional", name: "Nombre con el que quieres aparecer", adult: "Confirmo que tengo 18 años o más.", under18: "Si tienes menos de 18 años, escríbenos desde el formulario de contacto: estamos preparando un espacio para jóvenes con permiso de su familia.",
   terms: "He leído y acepto la política de privacidad y que Inicia Foundation trate mis datos para gestionar mi cuenta y mi colaboración.", termsLink: "Política de privacidad",
@@ -41,6 +42,7 @@ const es: CuentaCopy = {
   save: "Guardar cambios", saved: "Cambios guardados.", create: "Crear mi cuenta",
   profile: "Mi perfil", dataTitle: "Tus datos", dataText: "Puedes descargar todo lo que guardamos sobre ti o borrar tu cuenta. El borrado es definitivo a los 30 días; si vuelves a entrar antes, se cancela.", export: "Descargar mis datos", del: "Borrar mi cuenta", delConfirm: "¿Seguro que quieres borrar tu cuenta? Se eliminará definitivamente en 30 días.", deleted: "Tu cuenta se borrará en 30 días. Si cambias de idea, vuelve a entrar antes.", logout: "Cerrar sesión",
   followTitle: "Síguenos en todas nuestras redes",
+  age: "Tu edad", age18: "Tengo 18 años o más", age1417: "Tengo entre 14 y 17 años", minorNote: "Si tienes entre 14 y 17 años puedes crear tu cuenta (la ley lo permite desde los 14). Tu perfil será privado y no publicaremos fotos tuyas ni compartiremos tus datos con otras entidades. Te recomendamos contárselo a tu familia. Si tienes menos de 14 años, pide a tu familia que nos escriba desde el formulario de contacto.", orGoogle: "o entra con Google", ssoBack: "Continuar en", ssoNeedsProfile: "Completa tu cuenta para continuar.",
 };
 
 const en: CuentaCopy = {
@@ -51,7 +53,7 @@ const en: CuentaCopy = {
   emailLabel: "Your e-mail", emailHelp: "We will send you a link to sign in or create your account. No password needed.", send: "Send me the link",
   sent: "Check your e-mail.", sentHelp: "If you do not see it within a few minutes, check spam or promotions. The link expires in 30 minutes.", again: "Use another e-mail",
   verifying: "Opening your account…", expired: "This link has already been used or has expired. Ask for a new one.",
-  errors: { email: "Check the e-mail address.", rate: "Too many attempts. Wait a few minutes.", adult: "Confirm that you are 18 or over.", terms: "To create the account you need to accept the terms and the privacy policy.", name: "Write your name.", size: "The file is larger than 5 MB.", type: "Upload a PDF or a Word document.", upload: "The file could not be uploaded.", server: "Something went wrong. Try again in a moment.", auth: "Your session has ended. Sign in again." },
+  errors: { email: "Check the e-mail address.", rate: "Too many attempts. Wait a few minutes.", adult: "Tell us your age.", terms: "To create the account you need to accept the terms and the privacy policy.", name: "Write your name.", size: "The file is larger than 5 MB.", type: "Upload a PDF or a Word document.", upload: "The file could not be uploaded.", server: "Something went wrong. Try again in a moment.", auth: "Your session has ended. Sign in again." },
   welcomeTitle: "Complete your account", welcomeIntro: "Only your name and the age confirmation are required. Everything else is optional and helps us suggest what suits you best.", member: "Founding member no.",
   required: "required", optional: "optional", name: "Name you want to appear with", adult: "I confirm that I am 18 or over.", under18: "If you are under 18, write to us through the contact form: we are preparing a space for young people with their family's permission.",
   terms: "I have read and accept the privacy policy and that Inicia Foundation processes my data to manage my account and my collaboration.", termsLink: "Privacy policy",
@@ -64,6 +66,7 @@ const en: CuentaCopy = {
   save: "Save changes", saved: "Changes saved.", create: "Create my account",
   profile: "My profile", dataTitle: "Your data", dataText: "You can download everything we keep about you or delete your account. Deletion becomes final after 30 days; signing in again before then cancels it.", export: "Download my data", del: "Delete my account", delConfirm: "Are you sure you want to delete your account? It will be erased for good in 30 days.", deleted: "Your account will be deleted in 30 days. If you change your mind, sign in again before then.", logout: "Sign out",
   followTitle: "Follow us on all our networks",
+  age: "Your age", age18: "I am 18 or over", age1417: "I am between 14 and 17", minorNote: "If you are 14 to 17 you can create your account (Spanish law allows it from 14). Your profile will be private, we will not publish photos of you or share your data with other organisations. We recommend telling your family. If you are under 14, ask your family to write to us through the contact form.", orGoogle: "or sign in with Google", ssoBack: "Continue to", ssoNeedsProfile: "Complete your account to continue.",
 };
 
 const ru: CuentaCopy = {
@@ -74,7 +77,7 @@ const ru: CuentaCopy = {
   emailLabel: "Ваша электронная почта", emailHelp: "Мы пришлём ссылку для входа или создания аккаунта. Пароль не нужен.", send: "Прислать ссылку",
   sent: "Проверьте почту.", sentHelp: "Если письма нет через несколько минут, загляните в «Спам» или «Промоакции». Ссылка действует 30 минут.", again: "Указать другую почту",
   verifying: "Открываем ваш аккаунт…", expired: "Эта ссылка уже использована или устарела. Запросите новую.",
-  errors: { email: "Проверьте адрес почты.", rate: "Слишком много попыток. Подождите несколько минут.", adult: "Подтвердите, что вам 18 лет или больше.", terms: "Чтобы создать аккаунт, нужно принять условия и политику конфиденциальности.", name: "Укажите имя.", size: "Файл больше 5 МБ.", type: "Загрузите PDF или документ Word.", upload: "Не удалось загрузить файл.", server: "Что-то пошло не так. Попробуйте ещё раз чуть позже.", auth: "Сеанс завершён. Войдите снова." },
+  errors: { email: "Проверьте адрес почты.", rate: "Слишком много попыток. Подождите несколько минут.", adult: "Укажите ваш возраст.", terms: "Чтобы создать аккаунт, нужно принять условия и политику конфиденциальности.", name: "Укажите имя.", size: "Файл больше 5 МБ.", type: "Загрузите PDF или документ Word.", upload: "Не удалось загрузить файл.", server: "Что-то пошло не так. Попробуйте ещё раз чуть позже.", auth: "Сеанс завершён. Войдите снова." },
   welcomeTitle: "Заполните аккаунт", welcomeIntro: "Обязательны только имя и подтверждение возраста. Всё остальное по желанию и помогает предложить вам то, что подходит лучше всего.", member: "Участник-основатель №",
   required: "обязательно", optional: "по желанию", name: "Имя, под которым вы хотите отображаться", adult: "Подтверждаю, что мне 18 лет или больше.", under18: "Если вам меньше 18, напишите нам через форму контакта: мы готовим пространство для молодёжи с разрешения семьи.",
   terms: "Я прочитал(а) и принимаю политику конфиденциальности и согласен(на), чтобы Inicia Foundation обрабатывала мои данные для ведения аккаунта и сотрудничества.", termsLink: "Политика конфиденциальности",
@@ -87,6 +90,7 @@ const ru: CuentaCopy = {
   save: "Сохранить", saved: "Изменения сохранены.", create: "Создать аккаунт",
   profile: "Мой профиль", dataTitle: "Ваши данные", export: "Скачать мои данные", del: "Удалить аккаунт", delConfirm: "Точно удалить аккаунт? Он будет окончательно удалён через 30 дней.", deleted: "Аккаунт будет удалён через 30 дней. Если передумаете, просто войдите раньше.", logout: "Выйти",
   followTitle: "Подписывайтесь на все наши соцсети",
+  age: "Ваш возраст", age18: "Мне 18 лет или больше", age1417: "Мне от 14 до 17 лет", minorNote: "Если вам от 14 до 17 лет, вы можете создать аккаунт (закон Испании разрешает с 14 лет). Профиль будет закрытым, мы не будем публиковать ваши фото и передавать данные другим организациям. Советуем рассказать об этом семье. Если вам меньше 14, попросите родителей написать нам через форму контакта.", orGoogle: "или войдите через Google", ssoBack: "Продолжить в", ssoNeedsProfile: "Заполните аккаунт, чтобы продолжить.",
 };
 ru.dataText = "Вы можете скачать всё, что мы о вас храним, или удалить аккаунт. Удаление становится окончательным через 30 дней; если войти раньше, оно отменяется.";
 
@@ -98,7 +102,7 @@ const uk: CuentaCopy = {
   emailLabel: "Ваша електронна пошта", emailHelp: "Ми надішлемо посилання для входу або створення акаунта. Пароль не потрібен.", send: "Надіслати посилання",
   sent: "Перевірте пошту.", sentHelp: "Якщо листа немає за кілька хвилин, перегляньте «Спам» або «Промоакції». Посилання діє 30 хвилин.", again: "Вказати іншу пошту",
   verifying: "Відкриваємо ваш акаунт…", expired: "Це посилання вже використане або застаріло. Запросіть нове.",
-  errors: { email: "Перевірте адресу пошти.", rate: "Забагато спроб. Зачекайте кілька хвилин.", adult: "Підтвердьте, що вам 18 років або більше.", terms: "Щоб створити акаунт, потрібно прийняти умови та політику конфіденційності.", name: "Вкажіть ім’я.", size: "Файл більший за 5 МБ.", type: "Завантажте PDF або документ Word.", upload: "Не вдалося завантажити файл.", server: "Щось пішло не так. Спробуйте ще раз трохи згодом.", auth: "Сеанс завершено. Увійдіть знову." },
+  errors: { email: "Перевірте адресу пошти.", rate: "Забагато спроб. Зачекайте кілька хвилин.", adult: "Вкажіть ваш вік.", terms: "Щоб створити акаунт, потрібно прийняти умови та політику конфіденційності.", name: "Вкажіть ім’я.", size: "Файл більший за 5 МБ.", type: "Завантажте PDF або документ Word.", upload: "Не вдалося завантажити файл.", server: "Щось пішло не так. Спробуйте ще раз трохи згодом.", auth: "Сеанс завершено. Увійдіть знову." },
   welcomeTitle: "Заповніть акаунт", welcomeIntro: "Обов’язкові лише ім’я та підтвердження віку. Усе інше за бажанням і допомагає запропонувати вам те, що підходить найкраще.", member: "Учасник-засновник №",
   required: "обов’язково", optional: "за бажанням", name: "Ім’я, під яким ви хочете відображатися", adult: "Підтверджую, що мені 18 років або більше.", under18: "Якщо вам менше 18, напишіть нам через форму контакту: ми готуємо простір для молоді з дозволу родини.",
   terms: "Я прочитав(ла) і приймаю політику конфіденційності та погоджуюся, щоб Inicia Foundation обробляла мої дані для ведення акаунта й співпраці.", termsLink: "Політика конфіденційності",
@@ -111,6 +115,7 @@ const uk: CuentaCopy = {
   save: "Зберегти", saved: "Зміни збережено.", create: "Створити акаунт",
   profile: "Мій профіль", dataTitle: "Ваші дані", dataText: "Ви можете завантажити все, що ми про вас зберігаємо, або видалити акаунт. Видалення стає остаточним через 30 днів; якщо увійти раніше, воно скасовується.", export: "Завантажити мої дані", del: "Видалити акаунт", delConfirm: "Точно видалити акаунт? Його буде остаточно видалено через 30 днів.", deleted: "Акаунт буде видалено через 30 днів. Якщо передумаєте, просто увійдіть раніше.", logout: "Вийти",
   followTitle: "Підписуйтеся на всі наші соцмережі",
+  age: "Ваш вік", age18: "Мені 18 років або більше", age1417: "Мені від 14 до 17 років", minorNote: "Якщо вам від 14 до 17 років, ви можете створити акаунт (закон Іспанії дозволяє з 14 років). Профіль буде закритим, ми не публікуватимемо ваші фото й не передаватимемо дані іншим організаціям. Радимо розповісти про це родині. Якщо вам менше 14, попросіть батьків написати нам через форму контакту.", orGoogle: "або увійдіть через Google", ssoBack: "Продовжити в", ssoNeedsProfile: "Заповніть акаунт, щоб продовжити.",
 };
 
 export const CUENTA_COPY: Record<Locale, CuentaCopy> = { es, en, ru, uk, ast: es };

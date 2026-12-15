@@ -13,6 +13,11 @@ const LIST_FIELDS = ['roles' => ['voluntariado', 'socio', 'donante', 'organizaci
   'areas' => ['inclusion', 'juventud', 'empleo', 'rural', 'digital', 'derechos', 'cooperacion', 'lab', 'comunicacion', 'traduccion', 'transporte', 'eventos', 'otro'],
   'networks' => ['telegram', 'whatsapp', 'instagram', 'facebook', 'linkedin', 'youtube', 'tiktok', 'x', 'threads', 'bluesky', 'newsletter']];
 
+/** Public OAuth client id of the free Google Cloud project «INICIA Cuenta» (empty = Google button hidden). Not a secret. */
+const GOOGLE_CLIENT_ID = '';
+/** Own sites allowed to use «Entrar con Inicia». */
+const SSO_SITES = ['iniciaworld.com', 'www.iniciaworld.com', 'iniciajoven.org', 'www.iniciajoven.org'];
+
 const MAIL_ENDPOINT = 'https://script.google.com/macros/s/AKfycby8-zwlvbK6Zv56Bqh-oWsL9DFCNMc0xCVoHJBG8oTBzjs1Q5FBLBc0N5Bv5JjbLWls/exec';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -146,7 +151,7 @@ function public_user(array $u): array {
     'country' => $u['country'], 'birth_year' => $u['birth_year'], 'languages' => $u['languages'], 'roles' => $split($u['roles']), 'areas' => $split($u['areas']),
     'skills' => $u['skills'], 'interests' => $u['interests'], 'availability' => $u['availability'], 'experience' => $u['experience'],
     'motivation' => $u['motivation'], 'links' => $u['links'], 'bio' => $u['bio'], 'networks' => $split($u['networks']), 'social_handle' => $u['social_handle'],
-    'cv_name' => $u['cv_name'], 'cv_status' => $u['cv_status'], 'member_no' => $u['member_no'], 'registered' => (bool)$u['adult_confirmed_at'],
+    'cv_name' => $u['cv_name'], 'cv_status' => $u['cv_status'], 'member_no' => $u['member_no'], 'registered' => (bool)$u['adult_confirmed_at'], 'age_band' => $u['age_band'],
     'created_at' => date('c', (int)$u['created_at']), 'consents' => consents_of((int)$u['id'])];
 }
 

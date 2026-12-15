@@ -12,9 +12,9 @@ import { contentLocale, useLocale } from "@/lib/i18n";
 type User = {
   email: string; display_name: string; lang: string; phone: string; city: string; country: string; birth_year: number | null; languages: string;
   roles: string[]; areas: string[]; skills: string; interests: string; availability: string; experience: string; motivation: string; links: string; bio: string;
-  networks: string[]; social_handle: string; cv_name: string; cv_status: string; member_no: number | null; registered: boolean; consents: Record<string, boolean>;
+  networks: string[]; social_handle: string; cv_name: string; cv_status: string; member_no: number | null; registered: boolean; age_band: string; consents: Record<string, boolean>;
 };
-type Form = Omit<User, "email" | "lang" | "cv_name" | "cv_status" | "member_no" | "registered" | "consents" | "birth_year"> & { birth_year: string; adult: boolean; terms: boolean; c_newsletter: boolean; c_photo_publish: boolean; c_share_with_partners: boolean; c_map_point: boolean };
+type Form = Omit<User, "email" | "lang" | "cv_name" | "cv_status" | "member_no" | "registered" | "consents" | "birth_year" | "age_band"> & { birth_year: string; age: "" | "18plus" | "14_17"; terms: boolean; c_newsletter: boolean; c_photo_publish: boolean; c_share_with_partners: boolean; c_map_point: boolean };
 
 const NETWORK_NAMES: Record<string, string> = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", youtube: "YouTube", tiktok: "TikTok", x: "X", threads: "Threads", bluesky: "Bluesky" };
 
@@ -32,7 +32,7 @@ async function api<T = any>(action: string, body?: unknown, file?: File): Promis
 function toForm(u: User): Form {
   return { display_name: u.display_name, phone: u.phone, city: u.city, country: u.country, birth_year: u.birth_year ? String(u.birth_year) : "", languages: u.languages,
     roles: u.roles, areas: u.areas, skills: u.skills, interests: u.interests, availability: u.availability, experience: u.experience, motivation: u.motivation, links: u.links, bio: u.bio,
-    networks: u.networks, social_handle: u.social_handle, adult: u.registered, terms: u.registered,
+    networks: u.networks, social_handle: u.social_handle, age: u.registered ? (u.age_band === "14_17" ? "14_17" : "18plus") : "", terms: u.registered,
     c_newsletter: !!u.consents.newsletter, c_photo_publish: !!u.consents.photo_publish, c_share_with_partners: !!u.consents.share_with_partners, c_map_point: !!u.consents.map_point };
 }
 
@@ -49,6 +49,13 @@ function Tick({ checked, onChange, children }: { checked: boolean; onChange: (v:
   return <label className="flex cursor-pointer gap-3 leading-6 text-slate-200"><input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#D6B25E]" /><span>{children}</span></label>;
 }
 
+/** «Entrar con Inicia»: only our own sites (same list as the server). */
+const SSO_HOSTS = ["iniciaworld.com", "www.iniciaworld.com", "iniciajoven.org", "www.iniciajoven.org"];
+function ssoTarget(search: string): string | null {
+  const ret = new URLSearchParams(search).get("return");
+  try { const u = new URL(ret ?? ""); return u.protocol === "https:" && SSO_HOSTS.includes(u.hostname) ? u.toString() : null; } catch { return null; }
+}
+
 export default function Cuenta() {
   const [locale] = useLocale();
   const t = CUENTA_COPY[locale];
@@ -61,6 +68,9 @@ export default function Cuenta() {
   const [busy, setBusy] = useState(false);
   const [showFollow, setShowFollow] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const googleRef = useRef<HTMLDivElement>(null);
+  const [sso, setSso] = useState<string | null>(null);
+  const [googleId, setGoogleId] = useState("");
   const err = (code?: string) => setMsg({ ok: false, text: t.errors[code ?? "server"] ?? t.errors.server });
 
   useEffect(() => {
@@ -68,11 +78,19 @@ export default function Cuenta() {
     const token = params.get("t");
     const prefill = params.get("email");
     if (prefill) setEmail(prefill);
+    const target = ssoTarget(window.location.search);
+    if (target) { setSso(target); try { sessionStorage.setItem("inicia_sso", target); } catch { /* private mode */ } }
+    api<{ google_client_id: string }>("config").then(r => { if (r.data.ok && r.data.google_client_id) setGoogleId(r.data.google_client_id); });
     (async () => {
       if (token) {
         window.history.replaceState(null, "", "/cuenta"); // the one-time link never stays in the address bar or history
         const r = await api<{ user: User; next: string }>("verify", { token });
-        if (r.data.ok && r.data.user) { setUser(r.data.user); setForm(toForm(r.data.user)); setPhase("in"); return; }
+        if (r.data.ok && r.data.user) {
+          const nextTarget = r.data.next ? ssoTarget(r.data.next.slice(r.data.next.indexOf("?"))) : null;
+          let stored: string | null = null; try { stored = sessionStorage.getItem("inicia_sso"); } catch { /* ignore */ }
+          if (nextTarget || stored) setSso(nextTarget || stored);
+          setUser(r.data.user); setForm(toForm(r.data.user)); setPhase("in"); return;
+        }
         setMsg({ ok: false, text: r.data.error === "rate" ? t.errors.rate : t.expired });
         setPhase("out"); return;
       }
@@ -84,7 +102,7 @@ export default function Cuenta() {
 
   async function sendLink(e: FormEvent) {
     e.preventDefault(); setBusy(true); setMsg(null);
-    const r = await api("link", { email, lang });
+    const r = await api("link", { email, lang, next: sso ? `/cuenta?sso=1&return=${encodeURIComponent(sso)}` : "" });
     setBusy(false);
     if (r.data.ok) setPhase("sent"); else err(r.data.error);
   }
@@ -92,7 +110,7 @@ export default function Cuenta() {
   async function save(e: FormEvent) {
     e.preventDefault(); if (!form) return;
     const first = !user?.registered;
-    if (first && !form.adult) return err("adult");
+    if (first && !form.age) return err("adult");
     if (first && !form.terms) return err("terms");
     if (!form.display_name.trim()) return err("name");
     setBusy(true); setMsg(null);
@@ -103,6 +121,33 @@ export default function Cuenta() {
     setUser(r.data.user); setForm(toForm(r.data.user)); setMsg({ ok: true, text: t.saved });
     if (r.data.user.networks.length || first) setShowFollow(true);
     try { (window as any).gtag?.("event", first ? "sign_up" : "profile_update", { method: "email_link" }); } catch { /* analytics optional */ }
+  }
+
+  // Google button (only when the organisation has configured its free Google client id).
+  useEffect(() => {
+    if (!googleId || phase !== "out" || !googleRef.current) return;
+    const render = () => {
+      const g = (window as any).google?.accounts?.id;
+      if (!g || !googleRef.current) return;
+      g.initialize({ client_id: googleId, callback: async (resp: { credential: string }) => {
+        setBusy(true); setMsg(null);
+        const r = await api<{ user: User }>("google", { credential: resp.credential });
+        setBusy(false);
+        if (r.data.ok && r.data.user) { setUser(r.data.user); setForm(toForm(r.data.user)); setPhase("in"); } else err(r.data.error);
+      } });
+      g.renderButton(googleRef.current, { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", locale: lang });
+    };
+    if ((window as any).google?.accounts?.id) { render(); return; }
+    const sc = document.createElement("script");
+    sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = render;
+    document.head.appendChild(sc);
+  }, [googleId, phase, lang]);
+
+  async function goSso() {
+    if (!sso) return;
+    const r = await api<{ redirect: string }>("sso", { return: sso });
+    if (r.data.ok && r.data.redirect) { try { sessionStorage.removeItem("inicia_sso"); } catch { /* ignore */ } window.location.href = r.data.redirect; }
+    else err(r.data.error === "incomplete" ? undefined : r.data.error);
   }
 
   async function uploadCv(file?: File) {
@@ -139,6 +184,7 @@ export default function Cuenta() {
           {message}
           <button disabled={busy} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D6B25E] px-6 font-bold text-[#120D05] disabled:opacity-60"><Mail className="h-4 w-4" />{t.send}</button>
         </form>
+        {googleId && <div className="mt-6 border-t border-[#D6B25E]/15 pt-6"><p className="mb-3 text-sm text-slate-400">{t.orGoogle}</p><div ref={googleRef} /></div>}
       </div>}
 
       {phase === "sent" && <div className={card}><h2 className="font-serif text-3xl text-[#F0D893]">{t.sent}</h2><p className="mt-3 text-slate-200">{t.sentHelp}</p><p className="mt-2 font-semibold">{email}</p><button onClick={() => { setPhase("out"); setMsg(null); }} className="mt-6 text-sm font-semibold text-[#F0D893] underline">{t.again}</button></div>}
@@ -149,13 +195,17 @@ export default function Cuenta() {
           <button onClick={logout} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-slate-300 ring-1 ring-[#D6B25E]/30"><LogOut className="h-4 w-4" />{t.logout}</button>
         </div>
         {!user.registered && <p className="text-slate-300">{t.welcomeIntro}</p>}
+        {sso && <div className="rounded-2xl border border-[#D6B25E]/40 bg-[#0A1424] p-5">{user.registered
+          ? <button onClick={goSso} className="inline-flex min-h-12 items-center rounded-full bg-[#D6B25E] px-6 font-bold text-[#120D05]">{t.ssoBack} {new URL(sso).hostname.replace(/^www\./, "")}</button>
+          : <p className="text-sm text-slate-200">{t.ssoNeedsProfile}</p>}</div>}
 
         <form onSubmit={save} className="space-y-8">
           <div className={`${card} space-y-5`}>
             <Field label={t.name} hint={t.required}><input required maxLength={80} value={form.display_name} onChange={e => set("display_name", e.target.value)} className={input} autoComplete="name" /></Field>
             {!user.registered && <div className="space-y-3">
-              <Tick checked={form.adult} onChange={v => set("adult", v)}>{t.adult}</Tick>
-              <p className="pl-8 text-xs text-slate-400">{t.under18}</p>
+              <p className="text-sm font-semibold text-slate-200">{t.age} <span className="text-xs font-normal text-slate-400">({t.required})</span></p>
+              <div className="flex flex-wrap gap-4">{(["18plus", "14_17"] as const).map(a => <label key={a} className="flex cursor-pointer items-center gap-2 text-slate-200"><input type="radio" name="age" checked={form.age === a} onChange={() => set("age", a)} className="h-5 w-5 accent-[#D6B25E]" />{a === "18plus" ? t.age18 : t.age1417}</label>)}</div>
+              <p className="text-xs leading-5 text-slate-400">{t.minorNote}</p>
               <Tick checked={form.terms} onChange={v => set("terms", v)}>{t.terms} <Link href="/privacidad" className="text-[#F0D893] underline">{t.termsLink}</Link></Tick>
             </div>}
           </div>
@@ -192,9 +242,11 @@ export default function Cuenta() {
           <div className={`${card} space-y-3`}>
             <p className="text-sm font-semibold text-slate-200">{t.consents}</p>
             <Tick checked={form.c_newsletter} onChange={v => set("c_newsletter", v)}>{t.cNewsletter}</Tick>
-            <Tick checked={form.c_photo_publish} onChange={v => set("c_photo_publish", v)}>{t.cPhoto}</Tick>
-            <Tick checked={form.c_share_with_partners} onChange={v => set("c_share_with_partners", v)}>{t.cPartners}</Tick>
-            <Tick checked={form.c_map_point} onChange={v => set("c_map_point", v)}>{t.cMap}</Tick>
+            {form.age !== "14_17" && <>
+              <Tick checked={form.c_photo_publish} onChange={v => set("c_photo_publish", v)}>{t.cPhoto}</Tick>
+              <Tick checked={form.c_share_with_partners} onChange={v => set("c_share_with_partners", v)}>{t.cPartners}</Tick>
+              <Tick checked={form.c_map_point} onChange={v => set("c_map_point", v)}>{t.cMap}</Tick>
+            </>}
           </div>
 
           {message}
