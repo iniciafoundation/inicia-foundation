@@ -147,8 +147,18 @@ export const SITE_NEWS: NewsItem[] = stories.flatMap(story =>
   })),
 );
 
-/** Sheet news and built-in stories together, newest first (stable for equal dates). */
+/** Dates typed by hand in the sheet («04/12/2026», «4-12-2026») become ISO (2026-12-04): day first, as in Spain. */
+export function isoDate(value: string): string {
+  const v = String(value || "").trim();
+  const m = v.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : v;
+}
+
+/** Sheet news and built-in stories together, newest first (stable for equal dates).
+ *  A sheet item on the same day as a built-in story is the same event: the built-in one (translated, with photo) is kept. */
 export function withSiteNews(news: NewsItem[]): NewsItem[] {
-  const ids = new Set(news.map(item => item.id));
-  return [...news, ...SITE_NEWS.filter(item => !ids.has(item.id))].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+  const builtInDays = new Set(SITE_NEWS.map(item => item.fecha));
+  const sheet = news.map(item => ({ ...item, fecha: isoDate(item.fecha) })).filter(item => !builtInDays.has(item.fecha));
+  const ids = new Set(sheet.map(item => item.id));
+  return [...sheet, ...SITE_NEWS.filter(item => !ids.has(item.id))].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
 }

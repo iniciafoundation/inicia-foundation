@@ -57,12 +57,15 @@ function socialPending_() {
   if (!sheet || sheet.getLastRow() < 2) return [];
   const from = socialProps_().getProperty('SOCIAL_FROM') || '9999';
   const today = Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd');
+  const recent = Utilities.formatDate(new Date(Date.now() - 3 * 86400000), 'Europe/Madrid', 'yyyy-MM-dd');
   const log = sheet_().getSheetByName('Publicaciones');
   const done = log && log.getLastRow() > 1 ? log.getRange(2, 2, log.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : [];
   const [headers, ...rows] = sheet.getDataRange().getValues();
   const get = (r, k) => { const i = headers.indexOf(k); return i < 0 ? '' : r[i]; };
   return rows.filter(r => get(r, 'publicar') === true && get(r, 'titulo')).map(r => {
-    const fecha = get(r, 'fecha') instanceof Date ? Utilities.formatDate(get(r, 'fecha'), 'Europe/Madrid', 'yyyy-MM-dd') : String(get(r, 'fecha') || '');
+    const raw = get(r, 'fecha');
+    const dmy = String(raw || '').trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/); // text dates are day-first («04/12/2026»)
+    const fecha = raw instanceof Date ? Utilities.formatDate(raw, 'Europe/Madrid', 'yyyy-MM-dd') : dmy ? `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}` : String(raw || '');
     const titulo = String(get(r, 'titulo')).trim();
     const resumen = String(get(r, 'resumen') || '').trim() || String(get(r, 'texto') || '').trim().slice(0, 400);
     const enlace = String(get(r, 'enlace') || '').trim() || 'https://iniciafoundation.org/noticias';
@@ -75,7 +78,7 @@ function socialPending_() {
       texto_corto: `${short}\n${enlace}\n${tags}`,
       texto_largo: `${titulo}\n\n${resumen}\n\n👉 ${enlace}\n\n${tags}`,
     };
-  }).filter(n => n.fecha >= from && n.fecha <= today && !done.includes(n.id)); // future-dated news wait for their day
+  }).filter(n => n.fecha >= from && n.fecha <= today && n.fecha >= recent && !done.includes(n.id)); // future-dated news wait for their day; old ones are never posted late
 }
 
 /** Every 15 minutes (trigger from socialSetup / tgSetup). */

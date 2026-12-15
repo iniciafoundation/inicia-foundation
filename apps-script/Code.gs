@@ -425,7 +425,8 @@ function readContent_() {
     const [headers, ...data] = sheet.getDataRange().getValues();
     return data.map(r => Object.fromEntries(headers.map((h, i) => [h, r[i]])));
   };
-  const iso = d => d instanceof Date ? Utilities.formatDate(d, 'Europe/Madrid', 'yyyy-MM-dd') : String(d || '');
+  // Dates typed as text («04/12/2026») are read day-first, as in Spain, so they never become 12 April.
+  const iso = d => { if (d instanceof Date) return Utilities.formatDate(d, 'Europe/Madrid', 'yyyy-MM-dd'); const m = String(d || '').trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : String(d || ''); };
   const today = iso(new Date());
 
   const news = rows('Noticias').filter(r => r.publicar === true && r.titulo)

@@ -231,13 +231,14 @@ export default function Cuenta() {
   const message = msg && <p role="status" className={`rounded-xl px-4 py-3 text-sm ${msg.ok ? "bg-emerald-900/40 text-emerald-200" : "bg-red-900/40 text-red-200"}`}>{msg.text}</p>;
 
   return <main className="min-h-screen bg-[#060A12] text-[#EEE7D7]"><OriginalSiteNavigation dark />
-    <PageHero photo="community" alt={t.eyebrow} eyebrow={t.eyebrow} title={t.title} accent={t.accent} intro={t.intro} />
-    <section className="mx-auto max-w-4xl space-y-8 px-5 py-14">
+    {/* Signed in: full hero. Not signed in: short heading and the form right away, visible without scrolling. */}
+    {phase === "in" ? <PageHero photo="community" alt={t.eyebrow} eyebrow={t.eyebrow} title={t.title} accent={t.accent} intro={t.intro} />
+      : <header className="mx-auto max-w-4xl px-5 pt-8 md:pt-12"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#D6B25E]">{t.eyebrow}</p><h1 className="mt-2 font-serif text-4xl md:text-5xl">{t.title} <span className="italic text-[#F0D893]">{t.accent}</span></h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300 md:text-base">{t.intro}</p></header>}
+    <section className={`mx-auto max-w-4xl space-y-8 px-5 ${phase === "in" ? "py-14" : "pb-14 pt-6"}`}>
       {phase === "loading" && <p className="text-slate-300">{t.verifying}</p>}
 
       {(phase === "out" || phase === "deleted") && <div className={card}>
         {phase === "deleted" && <p className="mb-6 rounded-xl bg-[#0A1424] px-4 py-3 text-sm text-slate-200">{t.deleted}</p>}
-        <ul className="mb-6 space-y-2">{t.benefits.map(b => <li key={b} className="flex gap-3 text-slate-200"><Check className="mt-1 h-4 w-4 shrink-0 text-[#D6B25E]" />{b}</li>)}</ul>
         <div role="tablist" className="mb-6 flex gap-2">{([["login", p.tabLogin, LogIn], ["create", p.tabCreate, UserPlus]] as const).map(([k, label, Icon]) => <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setMsg(null); }} className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-bold ring-1 ${mode === k ? "bg-[#D6B25E] text-[#120D05] ring-[#D6B25E]" : "text-slate-200 ring-[#D6B25E]/35 hover:ring-[#D6B25E]"}`}><Icon className="h-4 w-4" />{label}</button>)}</div>
         {mode === "link" ? <form onSubmit={sendLink} className="space-y-4">
           <Field label={t.emailLabel}><input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className={input} placeholder="nombre@correo.com" /></Field>
@@ -262,6 +263,7 @@ export default function Cuenta() {
         {mode !== "link" && <button type="button" onClick={() => { setMode("link"); setMsg(null); }} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-300 underline"><Mail className="h-4 w-4" />{p.noPw}</button>}
         {mode === "link" && <button type="button" onClick={() => { setMode("login"); setMsg(null); }} className="mt-5 text-sm font-semibold text-slate-300 underline">{p.back}</button>}
         {googleId && <div className="mt-6 border-t border-[#D6B25E]/15 pt-6"><p className="mb-3 text-sm text-slate-400">{t.orGoogle}</p><div ref={googleRef} /></div>}
+        <ul className="mt-6 space-y-2 border-t border-[#D6B25E]/15 pt-6">{t.benefits.map(b => <li key={b} className="flex gap-3 text-sm text-slate-300"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#D6B25E]" />{b}</li>)}</ul>
       </div>}
 
       {phase === "pwsent" && <div className={card}><h2 className="font-serif text-3xl text-[#F0D893]">{p.sentTitle}</h2><p className="mt-3 text-slate-200">{p.sentHelp}</p><p className="mt-2 font-semibold">{email}</p><button onClick={() => { setPhase(user ? "in" : "out"); setMode("login"); setMsg(null); }} className="mt-6 text-sm font-semibold text-[#F0D893] underline">{p.back}</button></div>}
