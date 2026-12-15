@@ -33,6 +33,11 @@ AddType application/manifest+json .webmanifest
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # One canonical host: www / cPanel alias hosts -> https://iniciafoundation.org (certificate checks under /.well-known stay reachable)
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP_HOST} !^iniciafoundation\.org$ [NC]
+  RewriteRule ^ https://iniciafoundation.org%{REQUEST_URI} [R=301,L]
+
   # Force HTTPS
   RewriteCond %{HTTPS} !=on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
