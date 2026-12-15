@@ -73,10 +73,10 @@ const privacyCopy: Record<Locale, PageCopy> = {
   es: {
     eyebrow: "Protección de datos",
     title: "Política de privacidad",
-    intro: "Explicamos cómo la Asociación Inicia Foundation trata los datos personales que recibe a través de este sitio web, de acuerdo con el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD).",
+    intro: "Explicamos cómo Inicia Foundation trata los datos personales que recibe a través de este sitio web, de acuerdo con el Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD).",
     sections: [
       { h: "1. Responsable del tratamiento", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, inscrita en el Registro de Asociaciones del Principado de Asturias con el nº 13148.",
+        "Inicia Foundation, NIF G05426242, inscrita en el Registro de Asociaciones del Principado de Asturias con el nº 13148.",
         "Domicilio: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Contacto para protección de datos y ejercicio de derechos: direccion@iniciafoundation.org. Contacto general: info@iniciafoundation.org. Teléfono: +34 624 865 051. Sitio web: iniciafoundation.org.",
       ] },
@@ -119,10 +119,10 @@ const privacyCopy: Record<Locale, PageCopy> = {
   en: {
     eyebrow: "Data protection",
     title: "Privacy policy",
-    intro: "This policy explains how Asociación Inicia Foundation processes the personal data it receives through this website, in accordance with Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law 3/2018 on the Protection of Personal Data and Guarantee of Digital Rights (LOPDGDD).",
+    intro: "This policy explains how Inicia Foundation processes the personal data it receives through this website, in accordance with Regulation (EU) 2016/679 (GDPR) and Spanish Organic Law 3/2018 on the Protection of Personal Data and Guarantee of Digital Rights (LOPDGDD).",
     sections: [
       { h: "1. Data controller", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, registered in the Registro de Asociaciones del Principado de Asturias under no. 13148.",
+        "Inicia Foundation, NIF G05426242, registered in the Registro de Asociaciones del Principado de Asturias under no. 13148.",
         "Address: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Contact for data protection and exercising your rights: direccion@iniciafoundation.org. General contact: info@iniciafoundation.org. Phone: +34 624 865 051. Website: iniciafoundation.org.",
       ] },
@@ -165,10 +165,10 @@ const privacyCopy: Record<Locale, PageCopy> = {
   ru: {
     eyebrow: "Защита данных",
     title: "Политика конфиденциальности",
-    intro: "Здесь описано, как Asociación Inicia Foundation обрабатывает персональные данные, полученные через этот сайт, в соответствии с Регламентом (ЕС) 2016/679 (GDPR) и Органическим законом Испании 3/2018 о защите персональных данных и гарантиях цифровых прав (LOPDGDD).",
+    intro: "Здесь описано, как Inicia Foundation обрабатывает персональные данные, полученные через этот сайт, в соответствии с Регламентом (ЕС) 2016/679 (GDPR) и Органическим законом Испании 3/2018 о защите персональных данных и гарантиях цифровых прав (LOPDGDD).",
     sections: [
       { h: "1. Оператор данных", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, зарегистрирована в Registro de Asociaciones del Principado de Asturias под № 13148.",
+        "Inicia Foundation, NIF G05426242, зарегистрирована в Registro de Asociaciones del Principado de Asturias под № 13148.",
         "Адрес: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Контакт по вопросам защиты данных и реализации прав: direccion@iniciafoundation.org. Общий контакт: info@iniciafoundation.org. Телефон: +34 624 865 051. Сайт: iniciafoundation.org.",
       ] },
@@ -211,10 +211,10 @@ const privacyCopy: Record<Locale, PageCopy> = {
   uk: {
     eyebrow: "Захист даних",
     title: "Політика конфіденційності",
-    intro: "Тут описано, як Asociación Inicia Foundation обробляє персональні дані, отримані через цей сайт, відповідно до Регламенту (ЄС) 2016/679 (GDPR) та Органічного закону Іспанії 3/2018 про захист персональних даних і гарантії цифрових прав (LOPDGDD).",
+    intro: "Тут описано, як Inicia Foundation обробляє персональні дані, отримані через цей сайт, відповідно до Регламенту (ЄС) 2016/679 (GDPR) та Органічного закону Іспанії 3/2018 про захист персональних даних і гарантії цифрових прав (LOPDGDD).",
     sections: [
       { h: "1. Володілець даних", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, зареєстрована в Registro de Asociaciones del Principado de Asturias за № 13148.",
+        "Inicia Foundation, NIF G05426242, зареєстрована в Registro de Asociaciones del Principado de Asturias за № 13148.",
         "Адреса: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Контакт з питань захисту даних і реалізації прав: direccion@iniciafoundation.org. Загальний контакт: info@iniciafoundation.org. Телефон: +34 624 865 051. Сайт: iniciafoundation.org.",
       ] },
@@ -257,10 +257,10 @@ const privacyCopy: Record<Locale, PageCopy> = {
   ast: {
     eyebrow: "Proteición de datos",
     title: "Política de privacidá",
-    intro: "Esplicamos cómo la Asociación Inicia Foundation trata los datos personales que recibe per esti sitiu web, d'alcuerdu col Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD).",
+    intro: "Esplicamos cómo Inicia Foundation trata los datos personales que recibe per esti sitiu web, d'alcuerdu col Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD).",
     sections: [
       { h: "1. Responsable del tratamientu", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, inscrita nel Registro de Asociaciones del Principado de Asturias col nº 13148.",
+        "Inicia Foundation, NIF G05426242, inscrita nel Registro de Asociaciones del Principado de Asturias col nº 13148.",
         "Domiciliu: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Contautu pa proteición de datos y exerciciu de derechos: direccion@iniciafoundation.org. Contautu xeneral: info@iniciafoundation.org. Teléfonu: +34 624 865 051. Sitiu web: iniciafoundation.org.",
       ] },
@@ -310,7 +310,7 @@ const cookieCopy: Record<Locale, CookieCopy> = {
   es: {
     eyebrow: "Cookies",
     title: "Política de cookies",
-    intro: "Esta página explica qué cookies y tecnologías de almacenamiento similares utiliza el sitio web de la Asociación Inicia Foundation y cómo puede decidir sobre su uso.",
+    intro: "Esta página explica qué cookies y tecnologías de almacenamiento similares utiliza el sitio web de Inicia Foundation y cómo puede decidir sobre su uso.",
     sections: [
       { h: "1. Qué son las cookies", paragraphs: [
         "Las cookies y tecnologías similares, como el almacenamiento local del navegador (localStorage), permiten guardar pequeñas cantidades de información en el dispositivo de la persona que visita el sitio.",
@@ -344,7 +344,7 @@ const cookieCopy: Record<Locale, CookieCopy> = {
   en: {
     eyebrow: "Cookies",
     title: "Cookie policy",
-    intro: "This page explains which cookies and similar storage technologies the website of Asociación Inicia Foundation uses and how you can decide on their use.",
+    intro: "This page explains which cookies and similar storage technologies the website of Inicia Foundation uses and how you can decide on their use.",
     sections: [
       { h: "1. What cookies are", paragraphs: [
         "Cookies and similar technologies, such as the browser's local storage (localStorage), make it possible to save small amounts of information on the visitor's device.",
@@ -378,7 +378,7 @@ const cookieCopy: Record<Locale, CookieCopy> = {
   ru: {
     eyebrow: "Cookies",
     title: "Политика использования cookies",
-    intro: "На этой странице описано, какие файлы cookie и аналогичные технологии хранения использует сайт Asociación Inicia Foundation и как вы можете управлять их использованием.",
+    intro: "На этой странице описано, какие файлы cookie и аналогичные технологии хранения использует сайт Inicia Foundation и как вы можете управлять их использованием.",
     sections: [
       { h: "1. Что такое cookies", paragraphs: [
         "Файлы cookie и аналогичные технологии, например локальное хранилище браузера (localStorage), позволяют сохранять небольшие объёмы информации на устройстве посетителя сайта.",
@@ -412,7 +412,7 @@ const cookieCopy: Record<Locale, CookieCopy> = {
   uk: {
     eyebrow: "Cookies",
     title: "Політика використання cookies",
-    intro: "На цій сторінці описано, які файли cookie та подібні технології зберігання використовує сайт Asociación Inicia Foundation і як ви можете керувати їх використанням.",
+    intro: "На цій сторінці описано, які файли cookie та подібні технології зберігання використовує сайт Inicia Foundation і як ви можете керувати їх використанням.",
     sections: [
       { h: "1. Що таке cookies", paragraphs: [
         "Файли cookie та подібні технології, наприклад локальне сховище браузера (localStorage), дають змогу зберігати невеликі обсяги інформації на пристрої відвідувача сайту.",
@@ -446,7 +446,7 @@ const cookieCopy: Record<Locale, CookieCopy> = {
   ast: {
     eyebrow: "Cookies",
     title: "Política de cookies",
-    intro: "Esta páxina esplica qué cookies y teunoloxíes d'almacenamientu asemeyaes usa'l sitiu web de la Asociación Inicia Foundation y cómo pue decidir sobre'l so usu.",
+    intro: "Esta páxina esplica qué cookies y teunoloxíes d'almacenamientu asemeyaes usa'l sitiu web de Inicia Foundation y cómo pue decidir sobre'l so usu.",
     sections: [
       { h: "1. Qué son les cookies", paragraphs: [
         "Les cookies y teunoloxíes asemeyaes, como l'almacenamientu llocal del navegador (localStorage), permiten guardar pequeñes cantidaes d'información nel preséu de la persona que visita'l sitiu.",
@@ -490,7 +490,7 @@ const legalCopy: Record<Locale, PageCopy> = {
     intro: "En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), se facilitan los datos del titular de este sitio web y las condiciones que regulan su uso.",
     sections: [
       { h: "1. Titular del sitio web", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, inscrita en el Registro de Asociaciones del Principado de Asturias con el nº 13148.",
+        "Inicia Foundation, NIF G05426242, inscrita en el Registro de Asociaciones del Principado de Asturias con el nº 13148.",
         "Domicilio: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Correo electrónico: info@iniciafoundation.org. Teléfono: +34 624 865 051. Sitio web: iniciafoundation.org.",
       ] },
@@ -498,7 +498,7 @@ const legalCopy: Record<Locale, PageCopy> = {
         "Este sitio web ofrece información sobre la asociación, sus proyectos y las formas de colaborar con ella. El acceso es gratuito y no exige registro; el envío de formularios se rige por nuestra Política de privacidad.",
       ] },
       { h: "3. Propiedad intelectual e industrial", paragraphs: [
-        "Salvo que se indique lo contrario, los textos, imágenes, logotipos y demás contenidos de este sitio pertenecen a la Asociación Inicia Foundation. Algunas imágenes tienen carácter meramente ilustrativo.",
+        "Salvo que se indique lo contrario, los textos, imágenes, logotipos y demás contenidos de este sitio pertenecen a Inicia Foundation. Algunas imágenes tienen carácter meramente ilustrativo.",
         "No está permitida la reproducción, distribución o transformación de los contenidos con fines comerciales sin autorización previa y por escrito de la asociación.",
       ] },
       { h: "4. Enlaces externos", paragraphs: [
@@ -518,7 +518,7 @@ const legalCopy: Record<Locale, PageCopy> = {
     intro: "In compliance with Article 10 of Spanish Law 34/2002 of 11 July on Information Society Services and Electronic Commerce (LSSI-CE), we provide the details of the owner of this website and the conditions governing its use.",
     sections: [
       { h: "1. Website owner", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, registered in the Registro de Asociaciones del Principado de Asturias under no. 13148.",
+        "Inicia Foundation, NIF G05426242, registered in the Registro de Asociaciones del Principado de Asturias under no. 13148.",
         "Address: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Email: info@iniciafoundation.org. Phone: +34 624 865 051. Website: iniciafoundation.org.",
       ] },
@@ -526,7 +526,7 @@ const legalCopy: Record<Locale, PageCopy> = {
         "This website provides information about the association, its projects and the ways to collaborate with it. Access is free and requires no registration; submitting forms is governed by our Privacy policy.",
       ] },
       { h: "3. Intellectual and industrial property", paragraphs: [
-        "Unless otherwise stated, the texts, images, logos and other content of this website belong to Asociación Inicia Foundation. Some images are for illustrative purposes only.",
+        "Unless otherwise stated, the texts, images, logos and other content of this website belong to Inicia Foundation. Some images are for illustrative purposes only.",
         "Reproduction, distribution or modification of the content for commercial purposes is not permitted without the association's prior written authorisation.",
       ] },
       { h: "4. External links", paragraphs: [
@@ -546,7 +546,7 @@ const legalCopy: Record<Locale, PageCopy> = {
     intro: "В соответствии со статьёй 10 Закона Испании 34/2002 от 11 июля об услугах информационного общества и электронной торговле (LSSI-CE) приводим данные владельца этого сайта и условия его использования.",
     sections: [
       { h: "1. Владелец сайта", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, зарегистрирована в Registro de Asociaciones del Principado de Asturias под № 13148.",
+        "Inicia Foundation, NIF G05426242, зарегистрирована в Registro de Asociaciones del Principado de Asturias под № 13148.",
         "Адрес: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Электронная почта: info@iniciafoundation.org. Телефон: +34 624 865 051. Сайт: iniciafoundation.org.",
       ] },
@@ -554,7 +554,7 @@ const legalCopy: Record<Locale, PageCopy> = {
         "Сайт содержит информацию об ассоциации, её проектах и способах сотрудничества с ней. Доступ бесплатный и не требует регистрации; отправка форм регулируется нашей Политикой конфиденциальности.",
       ] },
       { h: "3. Интеллектуальная и промышленная собственность", paragraphs: [
-        "Если не указано иное, тексты, изображения, логотипы и другие материалы сайта принадлежат Asociación Inicia Foundation. Некоторые изображения носят исключительно иллюстративный характер.",
+        "Если не указано иное, тексты, изображения, логотипы и другие материалы сайта принадлежат Inicia Foundation. Некоторые изображения носят исключительно иллюстративный характер.",
         "Воспроизведение, распространение или переработка материалов в коммерческих целях без предварительного письменного разрешения ассоциации не допускается.",
       ] },
       { h: "4. Внешние ссылки", paragraphs: [
@@ -574,7 +574,7 @@ const legalCopy: Record<Locale, PageCopy> = {
     intro: "Відповідно до статті 10 Закону Іспанії 34/2002 від 11 липня про послуги інформаційного суспільства та електронну комерцію (LSSI-CE) наводимо дані власника цього сайту та умови його використання.",
     sections: [
       { h: "1. Власник сайту", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, зареєстрована в Registro de Asociaciones del Principado de Asturias за № 13148.",
+        "Inicia Foundation, NIF G05426242, зареєстрована в Registro de Asociaciones del Principado de Asturias за № 13148.",
         "Адреса: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Електронна пошта: info@iniciafoundation.org. Телефон: +34 624 865 051. Сайт: iniciafoundation.org.",
       ] },
@@ -582,7 +582,7 @@ const legalCopy: Record<Locale, PageCopy> = {
         "Сайт містить інформацію про асоціацію, її проєкти та способи співпраці з нею. Доступ безкоштовний і не потребує реєстрації; надсилання форм регулюється нашою Політикою конфіденційності.",
       ] },
       { h: "3. Інтелектуальна та промислова власність", paragraphs: [
-        "Якщо не зазначено інше, тексти, зображення, логотипи та інші матеріали сайту належать Asociación Inicia Foundation. Деякі зображення мають суто ілюстративний характер.",
+        "Якщо не зазначено інше, тексти, зображення, логотипи та інші матеріали сайту належать Inicia Foundation. Деякі зображення мають суто ілюстративний характер.",
         "Відтворення, поширення або перероблення матеріалів у комерційних цілях без попереднього письмового дозволу асоціації не допускається.",
       ] },
       { h: "4. Зовнішні посилання", paragraphs: [
@@ -602,7 +602,7 @@ const legalCopy: Record<Locale, PageCopy> = {
     intro: "En cumplimientu del artículu 10 de la Ley 34/2002, de 11 de julio, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), apúrrense los datos del titular d'esti sitiu web y les condiciones que regulen el so usu.",
     sections: [
       { h: "1. Titular del sitiu web", paragraphs: [
-        "Asociación Inicia Foundation, NIF G05426242, inscrita nel Registro de Asociaciones del Principado de Asturias col nº 13148.",
+        "Inicia Foundation, NIF G05426242, inscrita nel Registro de Asociaciones del Principado de Asturias col nº 13148.",
         "Domiciliu: Avenida Manuel Llaneza, 68, 33208 Gijón (Asturias), España.",
         "Corréu electrónicu: info@iniciafoundation.org. Teléfonu: +34 624 865 051. Sitiu web: iniciafoundation.org.",
       ] },
@@ -610,7 +610,7 @@ const legalCopy: Record<Locale, PageCopy> = {
         "Esti sitiu web ufre información sobre l'asociación, los sos proyeutos y les formes de collaborar con ella. L'accesu ye de baldre y nun esixe rexistru; l'unviu de formularios ríxese pola nuestra Política de privacidá.",
       ] },
       { h: "3. Propiedá intelectual ya industrial", paragraphs: [
-        "Sacante que s'indique lo contrario, los testos, imáxenes, logotipos y demás conteníos d'esti sitiu pertenecen a la Asociación Inicia Foundation. Delles imáxenes tienen calter meramente ilustrativu.",
+        "Sacante que s'indique lo contrario, los testos, imáxenes, logotipos y demás conteníos d'esti sitiu pertenecen a Inicia Foundation. Delles imáxenes tienen calter meramente ilustrativu.",
         "Nun ta permitida la reproducción, distribución o tresformación de los conteníos con fines comerciales ensin autorización previa y per escritu de l'asociación.",
       ] },
       { h: "4. Enllaces esternos", paragraphs: [

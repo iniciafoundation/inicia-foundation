@@ -76,7 +76,7 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
   },
   "/aviso-legal": {
     title: `Aviso legal | ${brand}`,
-    description: "Datos identificativos y condiciones de uso del sitio web de la Asociación Inicia Foundation.",
+    description: "Datos identificativos y condiciones de uso del sitio web de Inicia Foundation.",
   },
   "/convenios": {
     title: `Convenios y acuerdos de colaboración | ${brand}`,
@@ -84,11 +84,11 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
   },
   "/transparencia": {
     title: `Transparencia: cuentas, actividades y gobierno | ${brand}`,
-    description: "Transparencia de la Asociación INICIA Foundation: datos legales, órganos de gobierno, actividades, financiación y entidades contactadas.",
+    description: "Transparencia de INICIA Foundation: datos legales, órganos de gobierno, actividades, financiación y entidades contactadas.",
   },
   "/identidad": {
     title: `Identidad legal | ${brand}`,
-    description: "Datos de identidad, registro y contacto de la Asociación INICIA Foundation en Asturias.",
+    description: "Datos de identidad, registro y contacto de INICIA Foundation en Asturias.",
   },
 };
 
