@@ -20,18 +20,18 @@ const CONFIG = {
   REPLY_DELAY_MIN: 15,
   /** One address per direction (Google Groups of the domain, decided 15.12.2026). Each request also goes to its direction's
    *  address, so every area has its own mailbox; the President (NOTIFY_EMAIL) keeps receiving everything.
-   *  DIRECTIONS_ON stays false until the groups exist in the Admin console (otherwise the copies would bounce). */
-  DIRECTIONS_ON: false,
+   *  All these mailboxes exist in Workspace (checked 15.12.2026); archivo@ keeps its copy of all domain mail. */
+  DIRECTIONS_ON: true,
   DIRECTIONS: {
     voluntariado: 'voluntarios@iniciafoundation.org',
     organizacion: 'partnerships@iniciafoundation.org',
     donar: 'fundraising@iniciafoundation.org',
     ayuda: 'ayuda@iniciafoundation.org',
-    aprender: 'proyectos@iniciafoundation.org',
-    ensenar: 'proyectos@iniciafoundation.org',
-    colabora_lab: 'proyectos@iniciafoundation.org',
-    economia: 'proyectos@iniciafoundation.org',
-    idea: 'proyectos@iniciafoundation.org',
+    aprender: 'projects@iniciafoundation.org',
+    ensenar: 'projects@iniciafoundation.org',
+    colabora_lab: 'projects@iniciafoundation.org',
+    economia: 'projects@iniciafoundation.org',
+    idea: 'projects@iniciafoundation.org',
     otro: 'contacto@iniciafoundation.org',
   },
   /** SEPA Core direct debit for membership fees. */
