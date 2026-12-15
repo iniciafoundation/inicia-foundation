@@ -61,6 +61,7 @@ export function RequestForm({ initialType, project, compact = false }: { initial
     const modo = params.get("modo"); if (modo && ["dinero", "especie", "socio"].includes(modo)) start.modo = modo;
     const plan = params.get("plan"); if (plan && ["pleno", "colaborador", "reducida", "empresa"].includes(plan)) { start.modo = "socio"; start.plan = plan; }
     const zona = params.get("zona"); if (zona && (ZONES as readonly string[]).includes(zona)) start.zona = [zona];
+    const area = params.get("area"); if (area && /^[a-z_]{3,30}$/.test(area)) start.areas = [area];
     return start;
   });
   const [state, setState] = useState<"idle" | "sending" | "error">("idle");

@@ -43,11 +43,11 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
     description: "Apoya a INICIA Foundation con Bizum, transferencia bancaria, material o alimentos. Cada aportación sostiene el acompañamiento a familias en Asturias.",
   },
   "/laboratorio": {
-    title: `Laboratorio de Innovación Social: empleo y formación en Asturias | ${brand}`,
+    title: `Laboratorio de empleo y formación en Asturias | ${brand}`,
     description: "Nuevos caminos hacia el empleo en Asturias: acompañamiento, competencias digitales y mentoría. Participa como alumno/a, mentor/a o empresa colaboradora.",
   },
   "/economia-social": {
-    title: `Economía social: cooperativa, empresa de inserción y tiendas de segunda mano | ${brand}`,
+    title: `Economía social y empresa de inserción en Asturias | ${brand}`,
     description: "Inicia Foundation prepara una cooperativa, una empresa de inserción y tiendas solidarias de segunda mano en Asturias. Súmate desde el principio.",
   },
   "/ideas": {
@@ -111,4 +111,15 @@ export function getSiteMetadata(pathname: string): SiteMetadata {
   }
   if (publicPages[pathname]) return { ...publicPages[pathname], robots: "index,follow" };
   return { title: `${brand} | ${publicSuffix}`, description: "INICIA Foundation, ONG en Asturias dedicada a proyectos sociales, inclusión y desarrollo comunitario.", robots: "noindex,follow" };
+}
+
+/** Page title within Google's ~70-character display limit: "Name | brand" when it fits; otherwise the
+ * name alone, cut at its first natural break (":" or " — ") or at a word boundary. */
+export function fitTitle(name: string, max = 70): string {
+  const full = `${name} | ${brand}`;
+  if (full.length <= max) return full;
+  if (name.length <= max) return name;
+  const head = name.split(/:\s| — | - /)[0].trim();
+  if (head.length >= 20 && head.length <= max) return head.length + brand.length + 3 <= max ? `${head} | ${brand}` : head;
+  return name.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
 }

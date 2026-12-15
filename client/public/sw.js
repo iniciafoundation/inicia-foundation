@@ -1,7 +1,7 @@
 // INICIA service worker: installable app + basic offline support.
 // Strategy: pages = network first (always fresh content), fallback to cached copy;
 // static files (/assets, /fonts) = cache first. Never touches API / form / other-origin requests.
-const VERSION = "inicia-v1";
+const VERSION = "inicia-v2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 
@@ -29,8 +29,10 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          const copy = response.clone();
-          caches.open(PAGES).then(cache => cache.put(request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(PAGES).then(cache => cache.put(request, copy));
+          }
           return response;
         })
         .catch(() => caches.match(request).then(hit => hit || caches.match("/"))),
@@ -38,7 +40,10 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/fonts/")) {
+  // Cache-first only for files whose name never changes content (hashed build files, fonts).
+  // Photos and other assets keep their names when replaced, so they always come from the network.
+  const immutable = /-[A-Za-z0-9_-]{8,}\.(js|css)$/.test(url.pathname) || url.pathname.startsWith("/fonts/");
+  if (immutable) {
     event.respondWith(
       caches.match(request).then(
         hit =>

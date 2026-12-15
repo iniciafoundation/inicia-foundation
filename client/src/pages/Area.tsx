@@ -3,12 +3,23 @@ import { Link, useRoute } from "wouter";
 import { OriginalSiteNavigation } from "@/components/OriginalSiteNavigation";
 import { PageHero } from "@/components/PageHero";
 import { SiteFooter } from "@/components/SiteFooter";
-import { AREAS, areaBySlug } from "@/lib/areas";
+import { AREAS, type Area, areaBySlug } from "@/lib/areas";
 import { useProjects } from "@/lib/projects";
 import NotFound from "./NotFound";
 
 const SITE = "https://iniciafoundation.org";
 const plain = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+function AreaBlock({ b }: { b: NonNullable<Area["blocks"]>[number] }) {
+  return <div className="rounded-3xl bg-[#0A1424] p-7 ring-1 ring-[#D6B25E]/20">
+    <h2 className="font-serif text-3xl">{b.title}</h2>
+    {b.text && <p className="mt-4 leading-7 text-slate-200">{b.text}</p>}
+    {b.items && <ul className="mt-4 grid gap-2 sm:grid-cols-2">{b.items.map(i => <li key={i} className="flex gap-3 leading-7 text-slate-200"><Check className="mt-1 h-5 w-5 shrink-0 text-[#D6B25E]" />{i}</li>)}</ul>}
+    {b.points && <ul className="mt-4 space-y-3">{b.points.map(([t, d]) => <li key={t} className="leading-7 text-slate-200"><strong className="text-[#F0D893]">{t}</strong> {d}</li>)}</ul>}
+    {b.note && <p className="mt-4 text-sm leading-6 text-slate-400">{b.note}</p>}
+    {b.cta && <Link href={b.cta.href} className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[#D6B25E] px-5 text-sm font-bold text-[#120D05]">{b.cta.label}</Link>}
+  </div>;
+}
 
 /** Pillar page for one area of work (/areas/:slug). Spanish only, like the other participation pages.
  *  Doubles as a landing page for search ads: one clear intent, concrete content, two calls to action. */
@@ -50,6 +61,8 @@ export default function AreaPage() {
       <div className="rounded-3xl bg-[#0A1424] p-7 ring-1 ring-[#D6B25E]/20"><h2 className="font-serif text-3xl">Para quién</h2><ul className="mt-5 space-y-3">{area.forWhom.map(line => <li key={line} className="flex gap-3 leading-7 text-slate-200"><span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-[#D6B25E]" />{line}</li>)}</ul></div>
     </section>
 
+    {area.blocks?.some(b => b.position !== "before-projects") && <section className="mx-auto max-w-6xl space-y-6 px-5 pb-16">{area.blocks.filter(b => b.position !== "before-projects").map(b => <AreaBlock key={b.title} b={b} />)}</section>}
+    {area.blocks?.some(b => b.position === "before-projects") && <section className="mx-auto max-w-6xl space-y-6 px-5 pb-16">{area.blocks.filter(b => b.position === "before-projects").map(b => <AreaBlock key={b.title} b={b} />)}</section>}
     {areaProjects.length > 0 && <section className="bg-[#0C1320] py-16"><div className="mx-auto max-w-6xl px-5">
       <h2 className="font-serif text-4xl">Proyectos de {area.eyebrow.toLowerCase()}</h2>
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{areaProjects.map(p => <Link key={p.slug} href={`/proyectos/${p.slug}`} className="group flex flex-col rounded-3xl bg-[#060A12] p-6 ring-1 ring-[#D6B25E]/20 transition hover:ring-[#D6B25E]/60">

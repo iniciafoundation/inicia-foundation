@@ -73,7 +73,7 @@ export const SOCIAL_NETWORKS = [
 export const DEFAULT_SETTINGS: Record<string, string> = {
   social_facebook: "https://www.facebook.com/iniciafoundation/",
   social_instagram: "https://www.instagram.com/inicia_found",
-  social_linkedin: "https://www.linkedin.com/in/iniciafoundation",
+  social_linkedin: "https://www.linkedin.com/company/iniciafoundation",
   social_youtube: "https://www.youtube.com/@IniciaFoundation",
   pago_bizum_codigo: DONATION.bizumCode,
   pago_tarjeta_enlace: DONATION.cardLink,

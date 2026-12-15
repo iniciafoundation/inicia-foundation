@@ -236,10 +236,12 @@ function doPost(e) {
 function notifyTeam_(tipo, columns, row, ref, mandate) {
   const lines = columns.map((column, i) => row[i] ? `${column}: ${row[i]}` : '').filter(Boolean).join('\n');
   const urgent = row[columns.indexOf('urgente')] === 'sí' ? '[URGENTE] ' : '';
+  // Derechos y Justicia volunteers are tagged so the area's coordination sees them first.
+  const dj = tipo === 'voluntariado' && String(row[columns.indexOf('areas')] || '').indexOf('derechos') !== -1 ? '[DJ] ' : '';
   const sepa = mandate ? `\n\nMandato SEPA firmado: ${mandate.ref} · ${mandate.amount} € ${mandate.period}\nPDF: ${mandate.pdfUrl}\nRegistro de socios SEPA (confidencial): ${mandate.sheetUrl}` : '';
   MailApp.sendEmail({
     to: CONFIG.NOTIFY_EMAIL,
-    subject: `${urgent}Nueva solicitud web · ${TYPE_NAMES[tipo]}${mandate ? ' · SEPA' : ''} · ${ref}`,
+    subject: `${urgent}${dj}Nueva solicitud web · ${TYPE_NAMES[tipo]}${mandate ? ' · SEPA' : ''} · ${ref}`,
     body: `${lines}${sepa}\n\nHoja de solicitudes: ${sheet_().getUrl()}`,
     name: 'Web INICIA',
     attachments: mandate ? [mandate.pdf] : [],

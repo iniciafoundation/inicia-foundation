@@ -30,6 +30,8 @@ export type Area = {
   cta: { href: string; label: string };
   secondaryCta: { href: string; label: string };
   faq: { q: string; a: string }[];
+  /** Extra content blocks shown after «Qué hacemos» (optional; position "before-projects" puts it above the project list) */
+  blocks?: { title: string; text?: string; items?: string[]; points?: [string, string][]; note?: string; cta?: { href: string; label: string }; position?: "after-what" | "before-projects" }[];
   /** Home block: name + one-liner per locale */
   card: Record<Locale, [string, string]>;
 };
@@ -208,12 +210,44 @@ export const AREAS: Area[] = [
       "Red internacional de justicia cívica y apoyo a quien defiende derechos.",
     ],
     forWhom: ["Personas cuyos derechos están en riesgo", "Entidades de derechos humanos", "Juristas, investigadores y periodistas"],
-    projects: ["inicia-global-justice", "before-harm-europe", "derechos-movilizacion-ucrania", "iniciativa-internacional-anticorrupcion", "red-internacional-justicia-civica"],
+    projects: ["punto-derechos-red-civica", "inicia-global-justice", "before-harm-europe", "derechos-movilizacion-ucrania", "iniciativa-internacional-anticorrupcion", "red-internacional-justicia-civica"],
     related: [{ href: "/transparencia", label: "Transparencia de INICIA Foundation" }],
     cta: { href: "/contacto?tipo=organizacion", label: "Colaborar con nosotros" },
     secondaryCta: { href: "/contacto?tipo=voluntariado", label: "Ser voluntario/a" },
+    blocks: [
+      {
+        title: "Únete a la Red Cívica INICIA",
+        text: "Muchas personas pierden derechos no porque no los tengan, sino porque nadie documenta lo que les pasa, nadie verifica los hechos y nadie las acompaña hasta el final. La Red Cívica INICIA es la comunidad de voluntariado de nuestra área de Derechos y Justicia. Puedes sumarte en:",
+        items: ["Investigación y documentación de hechos", "Orientación sobre derechos y trámites", "Juristas pro bono", "Transparencia y datos públicos", "Acompañamiento e idiomas", "Comunicación e incidencia"],
+        note: "Formación inicial en línea y mentoría. Desde 2 horas a la semana, en línea o en tu ciudad.",
+        cta: { href: "/contacto?tipo=voluntariado&area=derechos", label: "Quiero unirme" },
+      },
+      {
+        title: "Cómo trabajamos",
+        points: [
+          ["Hechos, no acusaciones.", "Documentamos lo que pasó, cuándo y dónde, con pruebas. Señalar responsabilidades corresponde a los tribunales y a las autoridades."],
+          ["Verificamos antes de hablar.", "Cada dato pasa por niveles de verificación; solo publicamos lo documentado."],
+          ["Protegemos a las personas.", "Consentimiento informado, confidencialidad y cumplimiento del RGPD."],
+          ["Llevamos cada caso a quien puede resolverlo.", "Servicios de orientación jurídica, abogacía, Defensor del Pueblo e instituciones. No sustituimos a la abogacía: la complementamos."],
+          ["Independencia.", "Sin afiliación partidista; criterios técnicos y públicos."],
+        ],
+      },
+      {
+        title: "Punto de Derechos — en preparación",
+        text: "Estamos preparando un servicio gratuito de orientación y acompañamiento para personas que necesitan entender sus derechos, preparar un trámite ante la administración o llegar al servicio jurídico que les corresponde.",
+        note: "Inicia Foundation no presta defensa letrada ni representa en juicio. Si necesitas abogado, te orientamos para solicitar la asistencia jurídica gratuita en el Colegio de la Abogacía que te corresponda.",
+        cta: { href: "/contacto?tipo=ayuda", label: "Necesito ayuda" },
+        position: "before-projects",
+      },
+    ],
     faq: [
       { q: "¿En qué territorio trabajan estas iniciativas?", a: "En España y en red con entidades europeas e internacionales." },
+      { q: "¿Qué es la Red Cívica INICIA?", a: "La comunidad de personas voluntarias del área de Derechos y Justicia de Inicia Foundation: investigan y documentan hechos, orientan sobre derechos, analizan datos públicos y acompañan a personas." },
+      { q: "¿Necesito ser jurista para participar?", a: "No. Buscamos también perfiles de periodismo, trabajo social, datos, idiomas y comunicación. Los juristas colegiados pueden colaborar pro bono revisando casos." },
+      { q: "¿Ofrecéis asesoramiento legal o abogado?", a: "No prestamos defensa letrada ni representamos en juicio. Orientamos, ayudamos con trámites administrativos y derivamos al servicio de orientación jurídica y a la asistencia jurídica gratuita." },
+      { q: "¿Cómo tratáis la información que nos dais?", a: "Con consentimiento informado, confidencialidad y conforme al RGPD. No publicamos datos personales; los informes usan datos agregados y verificados." },
+      { q: "¿Puedo participar desde fuera de España?", a: "Sí, la mayoría de tareas son en línea. Las actividades presenciales se organizan por ciudades." },
+      { q: "¿Qué formación recibe el voluntariado?", a: "Formación inicial en línea sobre ética, protección de datos, documentación de derechos y verificación de información, con mentoría. Según la participación, puede acreditarse con un certificado." },
     ],
     card: {
       es: ["Derechos y justicia", "Derechos humanos y prevención de la violencia."],

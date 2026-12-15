@@ -98,22 +98,7 @@
   force = true
 
 # Public pages are prerendered to their own .html files (scripts/prerender.mjs) and
-# are served directly. Only the private app routes get the empty app shell.
-[[redirects]]
-  from = "/admin"
-  to = "/spa.html"
-  status = 200
-
-[[redirects]]
-  from = "/admin/*"
-  to = "/spa.html"
-  status = 200
-
-[[redirects]]
-  from = "/login"
-  to = "/spa.html"
-  status = 200
-
+# are served directly. (The private /admin portal was retired on 15.12.2026: never connected.)
 # Anything else is a real "page not found": Netlify serves 404.html with status 404.
 
 # Hashed JS/CSS and images: let browsers keep them; HTML always revalidates.
@@ -140,3 +125,9 @@
 
 # Variant 2 scaffold only. Runtime secrets must be set in a separate Netlify
 # project's Functions environment; never put values in this file.
+
+[[headers]]
+  for = "/.well-known/atproto-did"
+  [headers.values]
+    Content-Type = "text/plain"
+    Access-Control-Allow-Origin = "*"

@@ -37,6 +37,6 @@ export async function render(url: string, data: PrerenderData): Promise<string> 
   return Buffer.concat(chunks).toString("utf8");
 }
 
-export { getSiteMetadata } from "./lib/seo";
+export { getSiteMetadata, fitTitle } from "./lib/seo";
 export { SHEETS_ENDPOINT };
 export { AREA_ROUTES } from "./lib/areas";

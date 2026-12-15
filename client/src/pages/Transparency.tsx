@@ -43,9 +43,20 @@ const copy: Record<Locale, Copy> = {
     docsTitle: "Документи на запит", docs: ["Статут", "Звіти про діяльність за 2024 і 2025 роки", "Річна звітність за 2024 і 2025 роки", "Довідки про відсутність заборгованостей (податки й соцстрах)"], docsCta: "Запросити документ", agreementsCta: "Співпрацювати за угодою" },
 };
 
+/** «Puertas abiertas» block — text approved by the President (draft 11.12.2026, Phase 0 approval 15.12.2026).
+ *  Questions and criticism are welcome; only false statements and unfounded accusations lead to legal action. */
+const openDoors: Record<Locale, { title: string; body: string[]; join: string; ask: string }> = {
+  es: { title: "Puertas abiertas: compruébalo desde dentro", body: ["En Inicia Foundation no tenemos nada que esconder. Si tienes dudas sobre cómo trabajamos, la mejor forma de resolverlas es participar: únete como socio/a o voluntario/a, asiste a nuestras actividades y forma parte de todo el proceso, desde la idea hasta los resultados.", "Las preguntas y las críticas constructivas son bienvenidas. Escríbenos a info@iniciafoundation.org y te responderemos por escrito.", "La confianza es la base de nuestro trabajo y nuestra reputación es uno de nuestros principales activos. Por ello, ante la difusión de afirmaciones falsas, acusaciones sin fundamento o cualquier otro ataque a nuestro honor y buen nombre, Inicia Foundation ejercerá todas las acciones legales que le correspondan."], join: "Quiero participar", ask: "Hacer una pregunta" },
+  en: { title: "Open doors: see it from the inside", body: ["At Inicia Foundation we have nothing to hide. If you have doubts about how we work, the best way to clear them is to take part: join us as a member or volunteer, come to our activities and be part of the whole process, from the idea to the results.", "Questions and constructive criticism are welcome. Write to info@iniciafoundation.org and we will answer in writing.", "Trust is the foundation of our work and our reputation is one of our main assets. Therefore, in the face of false statements, unfounded accusations or any other attack on our honour and good name, Inicia Foundation will take all legal action available to it."], join: "I want to take part", ask: "Ask a question" },
+  ru: { title: "Открытые двери: убедитесь изнутри", body: ["Inicia Foundation нечего скрывать. Если у вас есть сомнения в том, как мы работаем, лучший способ их развеять — участвовать: присоединяйтесь как член организации или волонтёр, приходите на наши мероприятия и пройдите весь путь — от идеи до результата.", "Вопросы и конструктивная критика приветствуются. Напишите на info@iniciafoundation.org, и мы ответим письменно.", "Доверие — основа нашей работы, а репутация — один из главных наших активов. Поэтому в ответ на распространение ложных утверждений, необоснованных обвинений или иных посягательств на нашу честь и доброе имя Inicia Foundation воспользуется всеми доступными ей правовыми средствами."], join: "Хочу участвовать", ask: "Задать вопрос" },
+  uk: { title: "Відкриті двері: переконайтеся зсередини", body: ["Inicia Foundation нічого приховувати. Якщо у вас є сумніви щодо того, як ми працюємо, найкращий спосіб їх розвіяти — долучитися: приєднуйтеся як член організації або волонтер, приходьте на наші заходи й пройдіть увесь шлях — від ідеї до результату.", "Запитання та конструктивна критика вітаються. Напишіть на info@iniciafoundation.org, і ми відповімо письмово.", "Довіра — основа нашої роботи, а репутація — один з головних наших активів. Тому у відповідь на поширення неправдивих тверджень, безпідставних звинувачень чи інших посягань на нашу честь і добре ім'я Inicia Foundation скористається всіма доступними їй правовими засобами."], join: "Хочу долучитися", ask: "Поставити запитання" },
+  ast: { title: "Puertes abiertes: compruébalo dende dientro", body: ["N'Inicia Foundation nun tenemos nada qu'esconder. Si tienes duldes sobre cómo trabayamos, la meyor forma de resolveles ye participar: xúntate como sociu/a o voluntariu/a, vieni a les nueses actividaes y forma parte de tol procesu, dende la idea hasta los resultaos.", "Les entrugues y les crítiques constructives son bienveníes. Escríbinos a info@iniciafoundation.org y vamos responder per escrito.", "La confianza ye la base del nuesu trabayu y la nuesa reputación ye ún de los nuesos principales activos. Por ello, énte l'espardimientu d'afirmaciones falses, acusaciones ensin fundamentu o cualquier otru ataque al nuesu honor y bon nome, Inicia Foundation va exercer toles aiciones llegales que-y correspuendan."], join: "Quiero participar", ask: "Facer una entruga" },
+};
+
 export default function Transparency() {
   const [locale, setLocale] = useLocale();
   const t = copy[locale];
+  const od = openDoors[locale];
   const max = Math.max(...YEARS.map(y => y.total));
   const fmt = (n: number) => n.toLocaleString(locale === "en" ? "en-GB" : locale === "ru" ? "ru-RU" : locale === "uk" ? "uk-UA" : "es-ES");
   return <main className="min-h-screen bg-[#060A12] text-[#EEE7D7]">
@@ -55,6 +66,12 @@ export default function Transparency() {
       <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight md:text-5xl">{t.title}</h1>
       <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-300">{t.intro}</p>
       <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{t.highlights.map(([n, l]) => <div key={l} className="rounded-2xl bg-[#0C1320] p-5 ring-1 ring-[#D6B25E]/20"><dd className="font-serif text-4xl text-[#F0D893]">{n}</dd><dt className="mt-1 text-sm leading-5 text-slate-300">{l}</dt></div>)}</dl>
+    </div></section>
+
+    <section className="mx-auto max-w-5xl px-5 pt-14"><div className="rounded-3xl bg-[#0A1424] p-7 ring-1 ring-[#D6B25E]/30">
+      <h2 className="font-serif text-3xl">{od.title}</h2>
+      {od.body.map(p => <p key={p} className="mt-4 leading-7 text-slate-200">{p}</p>)}
+      <div className="mt-6 flex flex-wrap gap-3"><Link href="/contacto?tipo=voluntariado" className="inline-flex min-h-11 items-center rounded-full bg-[#D6B25E] px-5 text-sm font-bold text-[#120D05]">{od.join}</Link><a href="mailto:info@iniciafoundation.org" className="inline-flex min-h-11 items-center rounded-full border border-[#D6B25E]/50 px-5 text-sm font-bold text-[#F0D893]">{od.ask}</a></div>
     </div></section>
 
     <section className="mx-auto max-w-5xl px-5 py-14">

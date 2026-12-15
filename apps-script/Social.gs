@@ -56,6 +56,7 @@ function socialPending_() {
   const sheet = sheet_().getSheetByName('Noticias');
   if (!sheet || sheet.getLastRow() < 2) return [];
   const from = socialProps_().getProperty('SOCIAL_FROM') || '9999';
+  const today = Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd');
   const log = sheet_().getSheetByName('Publicaciones');
   const done = log && log.getLastRow() > 1 ? log.getRange(2, 2, log.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : [];
   const [headers, ...rows] = sheet.getDataRange().getValues();
@@ -74,7 +75,7 @@ function socialPending_() {
       texto_corto: `${short}\n${enlace}\n${tags}`,
       texto_largo: `${titulo}\n\n${resumen}\n\n👉 ${enlace}\n\n${tags}`,
     };
-  }).filter(n => n.fecha >= from && !done.includes(n.id));
+  }).filter(n => n.fecha >= from && n.fecha <= today && !done.includes(n.id)); // future-dated news wait for their day
 }
 
 /** Every 15 minutes (trigger from socialSetup / tgSetup). */

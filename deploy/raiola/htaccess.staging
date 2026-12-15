@@ -7,6 +7,9 @@ DirectoryIndex index.html
 ErrorDocument 404 /404.html
 AddDefaultCharset utf-8
 AddType application/manifest+json .webmanifest
+<Files "atproto-did">
+  ForceType text/plain
+</Files>
 
 <IfModule mod_headers.c>
   Header always set X-Robots-Tag "noindex, nofollow"
@@ -57,9 +60,6 @@ AddType application/manifest+json .webmanifest
   RewriteRule ^legal/ - [G,L]
   RewriteRule ^solicitud/socio/?$ /contacto?tipo=donar&modo=socio [R=301,L]
   RewriteRule ^solicitud/voluntariado/?$ /contacto?tipo=voluntariado [R=301,L]
-
-  # Private app routes -> app shell
-  RewriteRule ^(admin(/.*)?|login)$ /spa.html [L]
 
   # Trailing slash -> canonical URL without slash
   RewriteCond %{REQUEST_URI} !^/$

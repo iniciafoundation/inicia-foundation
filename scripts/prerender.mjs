@@ -23,7 +23,7 @@ await build({
   ssr: { noExternal: true },
 });
 
-const { render, getSiteMetadata, SHEETS_ENDPOINT, AREA_ROUTES } = await import(pathToFileURL(path.join(serverDir, "entry-server.mjs")).href);
+const { render, getSiteMetadata, fitTitle, SHEETS_ENDPOINT, AREA_ROUTES } = await import(pathToFileURL(path.join(serverDir, "entry-server.mjs")).href);
 
 // 2) Public project catalogue (same fallback the Netlify function serves), in Spanish.
 const seed = JSON.parse(await fs.readFile(path.resolve(root, "netlify/database/seed/public-catalog.json"), "utf8"));
@@ -100,7 +100,7 @@ for (const route of routes) {
   const meta = { ...getSiteMetadata(route) };
   const project = route.startsWith("/proyectos/") ? projectBySlug.get(route.slice("/proyectos/".length)) : undefined;
   if (project) {
-    meta.title = `${project.title} | INICIA Foundation`;
+    meta.title = fitTitle(project.title);
     meta.description = plainText(project.shortDescription).slice(0, 300);
   }
   const canonical = `https://iniciafoundation.org${route}`;
