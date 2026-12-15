@@ -68,7 +68,18 @@ function housekeeping(PDO $pdo): void {
   foreach ($retry->fetchAll() as $r) ping($r['id']);
 }
 
-function out(array $data, int $code = 200): never { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
+/** Send the answer, close the connection, THEN ping Apps Script — the person never waits for Google. */
+function out(array $data, int $code = 200): never {
+  http_response_code($code);
+  echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  if (!empty($GLOBALS['INICIA_PINGS'])) {
+    if (function_exists('litespeed_finish_request')) litespeed_finish_request();
+    elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    ignore_user_abort(true);
+    foreach (array_unique($GLOBALS['INICIA_PINGS']) as $id) ping_now($id);
+  }
+  exit;
+}
 function body(): array { $raw = file_get_contents('php://input', false, null, 0, 200000); $d = json_decode((string)$raw, true); return is_array($d) ? $d : []; }
 function rand_token(): string { return rtrim(strtr(base64_encode(random_bytes(33)), '+/', '-_'), '='); }
 function client_ip(): string { return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45); }
@@ -155,7 +166,8 @@ function queue_sync(array $u, string $estado): void {
   ping(queue_item('sync', $row));
 }
 /** Ask Apps Script to pull an item now. Never blocks the user for long; a missed ping is retried by housekeeping(). */
-function ping(string $id): void {
+function ping(string $id): void { $GLOBALS['INICIA_PINGS'][] = $id; }
+function ping_now(string $id): void {
   db()->prepare('UPDATE outbox SET tries = tries + 1 WHERE id = ?')->execute([$id]);
   if (!function_exists('curl_init')) return;
   $ch = curl_init(MAIL_ENDPOINT . '?action=cuentaPull&id=' . rawurlencode($id));
