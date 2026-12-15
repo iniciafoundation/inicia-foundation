@@ -81,7 +81,7 @@ export default function Transparency() {
         <div><div className="h-8 overflow-hidden rounded-full bg-white/5"><div className="flex h-full items-center rounded-full bg-gradient-to-r from-[#D6B25E] to-[#F0D893] px-3 text-sm font-bold text-[#120D05]" style={{ width: `${Math.max(12, (y.total / max) * 100)}%` }}>{fmt(y.total)}</div></div>
           {y.ua > 0 && <p className="mt-1 text-xs text-slate-400">{fmt(y.ua)} {t.ukr}</p>}</div>
       </div>)}</div>
-      <p className="mt-4 text-xs text-slate-500">{t.estimate}</p>
+      <p className="mt-4 text-xs text-slate-400">{t.estimate}</p>
     </section>
 
     <section className="mx-auto grid max-w-5xl gap-6 px-5 pb-14 md:grid-cols-2">

@@ -174,7 +174,7 @@ export function MiEspacio({ user, locale, onUser, telegram }: { user: U; locale:
         </div>
       </div>
       <p className="mt-6 text-xs font-bold uppercase tracking-[.16em] text-[#D6B25E]">{t.badges}</p>
-      <ul className="mt-3 flex flex-wrap gap-2">{badges.map(([k, on, Icon]) => <li key={k} title={on ? t.badgeNames[k] : `${t.badgeNames[k]} · ${t.locked}`} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${on ? "bg-[#D6B25E]/15 text-[#F0D893] ring-[#D6B25E]/60" : "text-slate-500 ring-slate-700 grayscale"}`}><Icon className="h-3.5 w-3.5" />{t.badgeNames[k]}</li>)}</ul>
+      <ul className="mt-3 flex flex-wrap gap-2">{badges.map(([k, on, Icon]) => <li key={k} title={on ? t.badgeNames[k] : `${t.badgeNames[k]} · ${t.locked}`} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${on ? "bg-[#D6B25E]/15 text-[#F0D893] ring-[#D6B25E]/60" : "text-slate-400 ring-slate-700 grayscale"}`}><Icon className="h-3.5 w-3.5" />{t.badgeNames[k]}</li>)}</ul>
     </div>
 
     <div role="tablist" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -191,7 +191,7 @@ export function MiEspacio({ user, locale, onUser, telegram }: { user: U; locale:
       <p className="mb-4 text-xs text-slate-400">{dash?.refreshing ? t.updating : dash?.status_at ? `${t.updated}: ${new Date(dash.status_at).toLocaleString(lang)}` : ""}</p>
       {requests.length === 0 ? <p className="text-slate-300">{t.reqEmpty}</p> : <ul className="space-y-4">{requests.map(r => { const i = stepIndex(r.estado); return <li key={r.ref + r.fecha} className="rounded-2xl bg-[#0A1424] p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="font-semibold">{t.tipos[r.tipo] ?? r.tipo}{r.proyecto ? ` · ${r.proyecto}` : ""}</p><p className="text-xs text-slate-400">{r.ref} · {r.fecha}</p></div>
-        <ol className="mt-3 grid grid-cols-3 gap-2">{t.steps.map((s, k) => <li key={s} className="text-center"><div className={`h-1.5 rounded-full ${k <= i ? "bg-[#D6B25E]" : "bg-slate-700"}`} /><p className={`mt-1 text-[11px] font-semibold ${k <= i ? "text-[#F0D893]" : "text-slate-500"}`}>{s}</p></li>)}</ol>
+        <ol className="mt-3 grid grid-cols-3 gap-2">{t.steps.map((s, k) => <li key={s} className="text-center"><div className={`h-1.5 rounded-full ${k <= i ? "bg-[#D6B25E]" : "bg-slate-700"}`} /><p className={`mt-1 text-[11px] font-semibold ${k <= i ? "text-[#F0D893]" : "text-slate-400"}`}>{s}</p></li>)}</ol>
       </li>; })}</ul>}
     </div>}
 
@@ -222,7 +222,7 @@ export function MiEspacio({ user, locale, onUser, telegram }: { user: U; locale:
       {(dash?.hours ?? []).length === 0 ? <p className="mt-4 text-sm text-slate-400">{t.hoursEmpty}</p> : <ul className="mt-4 divide-y divide-[#D6B25E]/10">{dash!.hours.map(x => <li key={x.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
         <span className="text-slate-400">{x.day}</span><span className="flex-1 text-slate-200">{x.activity}</span><span className="font-semibold">{Number(x.hours)} h</span>
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${x.status === "validada" ? "bg-emerald-900/50 text-emerald-200" : x.status === "rechazada" ? "bg-red-900/40 text-red-200" : "bg-slate-800 text-slate-300"}`}>{t.status[x.status] ?? x.status}</span>
-        {x.status === "pendiente" && <button type="button" onClick={() => delHours(x.id)} aria-label="×" className="text-slate-500 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>}
+        {x.status === "pendiente" && <button type="button" onClick={() => delHours(x.id)} aria-label="×" className="text-slate-400 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>}
       </li>)}</ul>}
     </div>}
 

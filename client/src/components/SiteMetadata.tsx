@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { getSiteMetadata } from "@/lib/seo";
-import { getLocale } from "@/lib/i18n";
+import { getLocale, stripLocale } from "@/lib/i18n";
 
 const publicOrigin = "https://iniciafoundation.org";
 
@@ -28,12 +28,14 @@ export function SiteMetadata() {
   const [pathname] = useLocation();
 
   useEffect(() => {
-    const metadata = getSiteMetadata(pathname);
+    // /en/…, /ru/…, /uk/… are the same public pages: look them up without the language prefix.
+    const route = stripLocale(pathname);
+    const metadata = getSiteMetadata(route);
     const canonical = `${publicOrigin}${pathname === "/" ? "/" : pathname.replace(/\/$/, "")}`;
     // A prerendered page already carries its exact title and description
     // (e.g. each project's own name), so keep them on the first load.
     const existing = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (existing?.getAttribute("href") === canonical && pathname.startsWith("/proyectos/")) {
+    if (existing?.getAttribute("href") === canonical && (route !== pathname || route.startsWith("/proyectos/"))) {
       document.documentElement.lang = getLocale();
       return;
     }

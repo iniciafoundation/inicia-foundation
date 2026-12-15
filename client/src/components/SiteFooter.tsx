@@ -29,7 +29,7 @@ export function SiteFooter() {
     <nav aria-label={AREAS_LABEL[locale]} className="mx-auto mt-10 max-w-7xl px-5"><p className="font-bold text-[#D6B25E]">{AREAS_LABEL[locale]}</p><div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">{AREAS.map(area => <Link key={area.slug} href={`/areas/${area.slug}`} className="text-sm hover:text-[#F0D893]">{area.card[locale][0]}</Link>)}</div></nav>
     <div className="mx-auto mt-10 max-w-7xl border-t border-white/15 px-5 pt-5 text-xs leading-6 text-slate-400">
       <p>Inicia Foundation · NIF G05426242 · Registro de Asociaciones del Principado de Asturias nº 13148 · Erasmus+ / Cuerpo Europeo de Solidaridad OID E10445982 · PIC UE 861942292 · Av. Manuel Llaneza, 68, 33208 Gijón (Asturias), España</p>
-      <p className="mt-2 text-[11px] leading-5 text-slate-500">{t.aiImages}</p>
+      <p className="mt-2 text-[11px] leading-5 text-slate-400">{t.aiImages}</p>
       <div className="mt-2 flex flex-wrap justify-between gap-3"><span>© {new Date().getFullYear()} Inicia Foundation. {t.rights}</span><span className="flex flex-wrap gap-x-4 gap-y-1"><Link href="/aviso-legal" className="hover:text-[#F0D893]">{t.legal}</Link><Link href="/privacidad" className="hover:text-[#F0D893]">{t.privacy}</Link><Link href="/cookies" className="hover:text-[#F0D893]">{t.cookies}</Link><button type="button" onClick={openConsentSettings} className="hover:text-[#F0D893]">{t.cookieSettings}</button><Link href="/identidad" className="hover:text-[#F0D893]">NIF / Registro</Link><InstallButton className="hover:text-[#F0D893]" /></span></div>
     </div>
   </footer>;

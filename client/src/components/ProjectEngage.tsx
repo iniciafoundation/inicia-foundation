@@ -135,8 +135,8 @@ export function ProjectEngage({ slug, title, statusKey }: { slug: string; title:
         {t.stages.map((label, i) => {
           const done = i < stage, current = i === stage;
           return <li key={label} className="flex flex-col items-center text-center">
-            <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-bold ${current ? "bg-[#D6B25E] text-[#120D05] ring-4 ring-[#D6B25E]/25" : done ? "bg-[#D6B25E]/30 text-[#F0D893]" : "border border-white/15 text-slate-500"}`}>{done ? <Check className="h-4 w-4" /> : i + 1}</span>
-            <span className={`mt-2 text-xs sm:text-sm ${current ? "font-bold text-[#F0D893]" : done ? "text-slate-300" : "text-slate-500"}`}>{label}{current && <span className="block text-[10px] uppercase tracking-wider text-[#D6B25E]">{t.now}</span>}</span>
+            <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-bold ${current ? "bg-[#D6B25E] text-[#120D05] ring-4 ring-[#D6B25E]/25" : done ? "bg-[#D6B25E]/30 text-[#F0D893]" : "border border-white/15 text-slate-400"}`}>{done ? <Check className="h-4 w-4" /> : i + 1}</span>
+            <span className={`mt-2 text-xs sm:text-sm ${current ? "font-bold text-[#F0D893]" : done ? "text-slate-300" : "text-slate-400"}`}>{label}{current && <span className="block text-[10px] uppercase tracking-wider text-[#D6B25E]">{t.now}</span>}</span>
           </li>;
         })}
       </ol>

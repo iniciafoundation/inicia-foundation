@@ -121,7 +121,7 @@ export default function Agreements() {
         <div className="mt-4 rounded-2xl bg-[#0C1320] p-5 ring-1 ring-[#D6B25E]/20">
           <button type="button" onClick={() => setOpen(open === "common" ? null : "common")} className="inline-flex items-center gap-1 font-bold text-[#F0D893]"><ShieldCheck className="h-4 w-4" />{t.common}<ChevronDown className={`h-4 w-4 transition ${open === "common" ? "rotate-180" : ""}`} /></button>
           {open === "common" && <div lang="es"><p className="mt-3 text-sm leading-6 text-slate-300">{t.parties}: {INICIA_PARTY}; y la entidad colaboradora identificada en este formulario.</p><ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-300">{CONVENIO_COMMON.map(c => <li key={c}>{c}</li>)}</ol></div>}
-          <p className="mt-2 text-xs text-slate-500">{t.binding}</p>
+          <p className="mt-2 text-xs text-slate-400">{t.binding}</p>
         </div>
       </section>
 
@@ -144,7 +144,7 @@ export default function Agreements() {
         {error && <p role="alert" className="mt-4 rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">{error}</p>}
         <button type="submit" disabled={state === "sending"} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D6B25E] px-7 font-bold text-[#120D05] disabled:opacity-60">{state === "sending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSignature className="h-4 w-4" />}{state === "sending" ? t.sending : t.send}</button>
         <p className="mt-6 text-sm leading-6 text-slate-400">{t.publicNote} <a className="font-semibold text-[#F0D893] underline" href={`mailto:${mail}?subject=Convenio%20de%20colaboraci%C3%B3n`}>{mail}</a></p>
-        <p className="mt-2 text-xs leading-5 text-slate-500">{t.legalNote}</p>
+        <p className="mt-2 text-xs leading-5 text-slate-400">{t.legalNote}</p>
       </section>
     </form>}
     <SiteFooter />
