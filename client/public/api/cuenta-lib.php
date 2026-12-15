@@ -38,13 +38,17 @@ function db(): PDO {
     experience TEXT DEFAULT '', motivation TEXT DEFAULT '', links TEXT DEFAULT '', bio TEXT DEFAULT '', networks TEXT DEFAULT '',
     social_handle TEXT DEFAULT '', cv_name TEXT DEFAULT '', cv_status TEXT DEFAULT '', cv_url TEXT DEFAULT '',
     age_band TEXT DEFAULT '18plus', visibility TEXT DEFAULT 'private', member_no INTEGER, adult_confirmed_at INTEGER,
-    google_sub TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER)");
+    cv_key TEXT, google_sub TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER)");
   $pdo->exec('CREATE TABLE IF NOT EXISTS login_tokens (hash TEXT PRIMARY KEY, email TEXT NOT NULL, next TEXT, expires_at INTEGER NOT NULL, used_at INTEGER, created_at INTEGER NOT NULL, ip TEXT)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL, ua TEXT)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS consents (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, type TEXT NOT NULL, granted INTEGER NOT NULL, text_version TEXT, at INTEGER NOT NULL, source TEXT)');
-  $pdo->exec('CREATE TABLE IF NOT EXISTS outbox (id TEXT PRIMARY KEY, kind TEXT NOT NULL, payload TEXT, created_at INTEGER NOT NULL, claimed_at INTEGER, done_at INTEGER, tries INTEGER DEFAULT 0)');
+  $pdo->exec('CREATE TABLE IF NOT EXISTS outbox (id TEXT PRIMARY KEY, kind TEXT NOT NULL, payload TEXT, created_at INTEGER NOT NULL, claimed_at INTEGER, done_at INTEGER, tries INTEGER DEFAULT 0, last_error TEXT)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS rate (k TEXT NOT NULL, at INTEGER NOT NULL)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, action TEXT, detail TEXT, at INTEGER, ip TEXT)');
+  $cols = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
+  $ocols = array_column($pdo->query('PRAGMA table_info(outbox)')->fetchAll(), 'name');
+  if (!in_array('last_error', $ocols, true)) $pdo->exec('ALTER TABLE outbox ADD COLUMN last_error TEXT');
+  if (!in_array('cv_key', $cols, true)) $pdo->exec('ALTER TABLE users ADD COLUMN cv_key TEXT'); // v1 databases created before the CV links
   housekeeping($pdo);
   return $pdo;
 }
@@ -57,9 +61,10 @@ function housekeeping(PDO $pdo): void {
   $pdo->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute([$now]);
   $pdo->prepare('DELETE FROM rate WHERE at < ?')->execute([$now - 86400]);
   $pdo->prepare('DELETE FROM outbox WHERE (done_at IS NOT NULL AND done_at < ?) OR created_at < ?')->execute([$now - 7 * 86400, $now - 14 * 86400]);
-  $old = $pdo->prepare('SELECT id, email FROM users WHERE deleted_at IS NOT NULL AND deleted_at < ?');
+  $old = $pdo->prepare('SELECT id, email, cv_key FROM users WHERE deleted_at IS NOT NULL AND deleted_at < ?');
   $old->execute([$now - 30 * 86400]);
   foreach ($old->fetchAll() as $u) {
+    if ($u['cv_key']) foreach (glob(data_dir() . '/cv/' . $u['cv_key'] . '.*') ?: [] as $f) @unlink($f);
     $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$u['id']]);
     queue_item('sync', ['estado' => 'borrada definitivamente', 'id' => (int)$u['id'], 'email' => $u['email'], 'purge' => true]);
   }

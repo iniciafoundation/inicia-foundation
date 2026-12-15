@@ -124,8 +124,17 @@ function action_cv(): void {
   $ext = str_starts_with($head, '%PDF') ? 'pdf' : (str_starts_with($head, "PK\x03\x04") ? 'docx' : (str_starts_with($head, "\xD0\xCF\x11\xE0") ? 'doc' : ''));
   if (!$ext) out(['ok' => false, 'error' => 'type'], 400);
   $name = 'CV — ' . ($u['display_name'] ?: $u['email']) . ' — ' . $u['email'] . ' — ' . date('Y-m-d') . '.' . $ext;
-  $id = queue_item('cv', ['user_id' => (int)$u['id'], 'email' => $u['email'], 'name' => $name, 'mime' => $ext === 'pdf' ? 'application/pdf' : ($ext === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/msword'),
-    'data' => base64_encode((string)file_get_contents($f['tmp_name']))]);
+  // Kept on our own server, outside the web folder; the team opens it through a long random link that only appears in the private sheet and e-mail.
+  $dir = data_dir() . '/cv';
+  if (!is_dir($dir)) mkdir($dir, 0700, true);
+  if ($u['cv_key']) foreach (glob($dir . '/' . $u['cv_key'] . '.*') ?: [] as $old) @unlink($old);
+  $key = rand_token();
+  if (!move_uploaded_file($f['tmp_name'], "$dir/$key.$ext")) out(['ok' => false, 'error' => 'upload'], 500);
+  $url = SITE . '/api/cuenta-cv.php?k=' . $key;
+  $mime = $ext === 'pdf' ? 'application/pdf' : ($ext === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/msword');
+  $id = queue_item('cv', ['user_id' => (int)$u['id'], 'email' => $u['email'], 'display_name' => $u['display_name'], 'roles' => $u['roles'], 'name' => $name, 'mime' => $mime, 'url' => $url,
+    'data' => base64_encode((string)file_get_contents("$dir/$key.$ext"))]);
+  db()->prepare('UPDATE users SET cv_key = ?, cv_url = ? WHERE id = ?')->execute([$key, $url, $u['id']]);
   db()->prepare('UPDATE users SET cv_name = ?, cv_status = ?, updated_at = ? WHERE id = ?')->execute([$name, 'enviando', time(), $u['id']]);
   audit((int)$u['id'], 'cv', $name);
   ping($id);

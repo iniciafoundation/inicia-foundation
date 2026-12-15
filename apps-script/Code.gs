@@ -826,32 +826,28 @@ function cuentaPull_(id) {
     if (res.getResponseCode() !== 200) return { ok: false, error: 'pull ' + res.getResponseCode() };
     const item = JSON.parse(res.getContentText());
     const p = item.payload || {};
-    let extra = '';
     if (item.kind === 'mail') {
       MailApp.sendEmail({ to: p.to, subject: p.subject, body: p.text, htmlBody: p.html, name: CONFIG.ORG_NAME, replyTo: 'info@iniciafoundation.org' });
     } else if (item.kind === 'sync') {
       cuentaSync_(p);
     } else if (item.kind === 'cv') {
-      const file = cuentaCvFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(p.data), p.mime, p.name));
-      const url = file.getUrl();
-      cuentaSync_({ id: p.user_id, email: p.email, cv: url, estado: 'CV recibido', onlyCv: true });
-      extra = '&url=' + encodeURIComponent(url);
+      // The CV stays on the organisation's server; the team gets it by e-mail (attachment) and as a private link in «Cuentas».
+      cuentaSync_({ id: p.user_id, email: p.email, cv: p.url, onlyCv: true });
+      const tipo = String(p.roles || '').indexOf('voluntariado') !== -1 ? 'voluntariado' : 'otro';
+      let copies = [];
+      try { copies = routingEmails_(tipo); } catch (e) { console.error('Avisos: ' + e); }
+      MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, cc: copies.join(','), subject: 'CV recibido · cuenta Inicia · ' + (p.display_name || p.email),
+        body: (p.display_name || '') + ' <' + p.email + '> ha enviado su CV desde su cuenta Inicia.\n\nEnlace privado (no reenviar fuera del equipo): ' + p.url + '\nPestaña «Cuentas»: ' + sheet_().getUrl(),
+        name: 'Web INICIA', attachments: [Utilities.newBlob(Utilities.base64Decode(p.data), p.mime, p.name)] });
     } else return { ok: false, error: 'kind' };
-    UrlFetchApp.fetch(CUENTA_OUTBOX + '?id=' + encodeURIComponent(id) + '&done=1' + extra, { muteHttpExceptions: true });
+    UrlFetchApp.fetch(CUENTA_OUTBOX + '?id=' + encodeURIComponent(id) + '&done=1', { muteHttpExceptions: true });
     return { ok: true };
   } catch (err) {
     console.error('cuentaPull: ' + err);
-    return { ok: false, error: 'error' };
+    // Tell the server what failed (visible in its outbox) and free the item for a retry.
+    try { UrlFetchApp.fetch(CUENTA_OUTBOX + '?id=' + encodeURIComponent(id) + '&error=' + encodeURIComponent(String(err).slice(0, 250)), { muteHttpExceptions: true }); } catch (e) { /* ignore */ }
+    return { ok: false, error: String(err).slice(0, 200) };
   } finally { lock.releaseLock(); }
-}
-
-function cuentaCvFolder_() {
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('CUENTA_CV_FOLDER_ID');
-  if (id) return DriveApp.getFolderById(id);
-  const folder = DriveApp.createFolder('INICIA — CV de cuentas y voluntariado (confidencial)');
-  props.setProperty('CUENTA_CV_FOLDER_ID', folder.getId());
-  return folder;
 }
 
 /** One row per account in the private tab «Cuentas» of the requests sheet (updated in place, never duplicated). */
