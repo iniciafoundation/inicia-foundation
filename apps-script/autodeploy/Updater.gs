@@ -92,6 +92,16 @@ function autodeploy() {
         return 'parado';
       }
     }
+    // Never add a file that is missing in Google: a renamed copy (e.g. «Код» instead of «Code») would duplicate every function.
+    const missing = AD.FILES.filter(n => live[n] === undefined);
+    if (missing.length) {
+      if (props.getProperty('LAST_ERROR') !== 'missing:' + missing.join(',')) {
+        notify_('PARADO — faltan archivos', 'En el proyecto INICIA WEB no existen los archivos ' + missing.join(', ') + ' (¿renombrados?). No se ha cambiado nada. Deben llamarse igual que en GitHub: ' + AD.FILES.join(', ') + '.');
+        props.setProperty('LAST_ERROR', 'missing:' + missing.join(','));
+      }
+      log_('PARADO: faltan ' + missing.join(', '));
+      return 'parado';
+    }
     const changed = AD.FILES.filter(n => norm_(live[n] || '') !== norm_(incoming[n]));
     if (!changed.length) {
       const h = {}; AD.FILES.forEach(n => { h[n] = hash_(incoming[n]); });
@@ -101,7 +111,6 @@ function autodeploy() {
 
     // 3) Upload (keep every other file of the project, e.g. appsscript.json).
     const files = content.files.map(f => AD.FILES.indexOf(f.name) !== -1 ? { name: f.name, type: f.type, source: incoming[f.name] } : f);
-    AD.FILES.filter(n => !content.files.some(f => f.name === n)).forEach(n => files.push({ name: n, type: 'SERVER_JS', source: incoming[n] }));
     api_('put', 'projects/' + AD.TARGET_SCRIPT_ID + '/content', { files: files });
 
     // 4) New version → web app deployment (same URL).
