@@ -75,6 +75,8 @@ const CONTENT_TABS = {
   Recaudacion: ['activo', 'proyecto', 'objetivo', 'recaudado', 'donantes', 'nota_es', 'nota_en', 'nota_ru', 'nota_uk'],
   Eventos: ['publicar', 'fecha', 'hora', 'idioma', 'titulo', 'lugar', 'enlace'],
   Asistente: ['publicar', 'idioma', 'pregunta', 'palabras_clave', 'respuesta', 'enlace'],
+  /** «Oportunidades» in the personal area (Mi espacio): tasks, events and roles where people can help. «avisado» is filled by the script. */
+  Oportunidades: ['publicar', 'fecha', 'titulo', 'descripcion', 'area', 'lugar', 'modalidad', 'idioma', 'enlace', 'avisado'],
 };
 
 /** Site settings editable without republishing the website (tab "Ajustes": clave | valor | nota). */
@@ -379,6 +381,8 @@ function sendDueReplies() {
       }
     });
   } finally { lock.releaseLock(); }
+  try { sendOpportunityAlerts_(); } catch (e) { console.error('alerts: ' + e); }
+  try { ensureStatusTrigger_(); } catch (e) { console.error('status trigger: ' + e); }
 }
 
 /** Stops formulas being injected through form fields and trims long text. */
@@ -449,7 +453,12 @@ function readContent_() {
     mentores: active(REQUEST_TABS.ensenar.tab).length,
     participantes: active(REQUEST_TABS.aprender.tab).length,
   };
-  return { news, fundraising, events, faq, settings, comunidad, features: { sepa: true, programa: true, ola: true }, updated: new Date().toISOString() };
+  if (!ss.getSheetByName('Oportunidades')) ensureSheet_(ss, 'Oportunidades', CONTENT_TABS.Oportunidades);
+  const opportunities = rows('Oportunidades').filter(r => r.publicar === true && r.titulo && (!r.fecha || iso(r.fecha) >= today))
+    .map(r => ({ fecha: iso(r.fecha), titulo: String(r.titulo).slice(0, 160), descripcion: String(r.descripcion || '').slice(0, 800), area: String(r.area || '').toLowerCase().trim(),
+      lugar: String(r.lugar || '').slice(0, 120), modalidad: String(r.modalidad || '').slice(0, 60), idioma: String(r.idioma || 'todos'), enlace: String(r.enlace || '') }))
+    .slice(0, 40);
+  return { news, fundraising, events, faq, settings, comunidad, opportunities, features: { sepa: true, programa: true, ola: true }, updated: new Date().toISOString() };
 }
 
 /** Turns a Google Drive share link into a direct image URL (the file must be shared "anyone with the link"). */
@@ -886,9 +895,10 @@ function convenioReply_(email, name, requestRef, c) {
 const CUENTA_OUTBOX = CONFIG.SITE_URL + '/api/cuenta-outbox.php';
 const CUENTA_COLUMNS = ['id', 'n_miembro', 'alta', 'actualizada', 'estado', 'nombre', 'email', 'telefono', 'ciudad', 'pais', 'idioma_web', 'idiomas',
   'roles', 'areas', 'habilidades', 'intereses', 'disponibilidad', 'experiencia', 'motivacion', 'enlaces', 'sobre_mi', 'redes', 'usuario_redes',
-  'newsletter', 'fotos', 'compartir_socios', 'cv', 'edad'];
+  'newsletter', 'fotos', 'compartir_socios', 'cv', 'edad', 'avisos'];
 
 function cuentaPull_(id) {
+  try { ensureReplyTrigger_(); } catch (e) { console.error('reply trigger: ' + e); } // also runs alerts and status e-mails every 5 min
   id = String(id || '');
   if (!/^[A-Za-z0-9_-]{40,60}$/.test(id)) return { ok: false };
   const lock = LockService.getScriptLock();
@@ -911,6 +921,21 @@ function cuentaPull_(id) {
       MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, cc: copies.join(','), subject: 'CV recibido · cuenta Inicia · ' + (p.display_name || p.email),
         body: (p.display_name || '') + ' <' + p.email + '> ha enviado su CV desde su cuenta Inicia.\n\nEnlace privado (no reenviar fuera del equipo): ' + p.url + '\nPestaña «Cuentas»: ' + sheet_().getUrl(),
         name: 'Web INICIA' }); // no attachment: Gmail may refuse some files, the private link always works
+    } else if (item.kind === 'status') {
+      // The person's own requests/donations (by e-mail) and volunteer hours (by account id), as the team sees them in the sheet.
+      const res = UrlFetchApp.fetch(CUENTA_OUTBOX + '?id=' + encodeURIComponent(id) + '&result=1', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        payload: JSON.stringify(cuentaStatus_(p.email, p.user_id)) });
+      if (res.getResponseCode() !== 200) throw new Error('result ' + res.getResponseCode());
+      return { ok: true }; // the result call already closed the item
+    } else if (item.kind === 'hours') {
+      cuentaHours_(p);
+    } else if (item.kind === 'certificado') {
+      cuentaCertificate_(p);
+    } else if (item.kind === 'receipt') {
+      MailApp.sendEmail({ to: CONFIG.DIRECTIONS.donar || CONFIG.NOTIFY_EMAIL, cc: CONFIG.NOTIFY_EMAIL, replyTo: p.email, name: 'Web INICIA',
+        subject: 'Petición de justificante de donación · ' + (p.name || p.email) + (p.ref ? ' · ' + p.ref : ''),
+        body: (p.name || '') + ' <' + p.email + '> pide un justificante de su donación desde su cuenta Inicia.\nReferencia: ' + (p.ref || '—') + '\nNota: ' + (p.note || '—') +
+          '\n\nComprobar el ingreso antes de emitirlo. Un certificado con efectos fiscales (Ley 49/2002, modelo 182) solo procede si la entidad está acogida a ese régimen.' });
     } else return { ok: false, error: 'kind' };
     UrlFetchApp.fetch(CUENTA_OUTBOX + '?id=' + encodeURIComponent(id) + '&done=1', { muteHttpExceptions: true });
     return { ok: true };
@@ -944,7 +969,7 @@ function cuentaSync_(p) {
     const v = { id: p.id, n_miembro: p.member_no || '', alta: old[2] || now, actualizada: now, estado: p.estado, nombre: p.display_name, email: p.email, telefono: p.phone,
       ciudad: p.city, pais: p.country, idioma_web: p.lang, idiomas: p.languages, roles: list(p.roles), areas: list(p.areas), habilidades: p.skills,
       intereses: p.interests, disponibilidad: p.availability, experiencia: p.experience, motivacion: p.motivation, enlaces: p.links, sobre_mi: p.bio,
-      redes: list(p.networks), usuario_redes: p.social_handle, newsletter: yes(p.newsletter), fotos: yes(p.fotos), compartir_socios: yes(p.compartir_socios), cv: old[CUENTA_COLUMNS.indexOf('cv')] || '', edad: p.age_band === '14_17' ? '14–17 (menor)' : '18+' };
+      redes: list(p.networks), usuario_redes: p.social_handle, newsletter: yes(p.newsletter), fotos: yes(p.fotos), compartir_socios: yes(p.compartir_socios), cv: old[CUENTA_COLUMNS.indexOf('cv')] || '', edad: p.age_band === '14_17' ? '14–17 (menor)' : '18+', avisos: yes(p.avisos) };
     row = CUENTA_COLUMNS.map(c => clean_(v[c] === undefined ? '' : String(v[c])));
   }
   tab.getRange(rowNum, 1, 1, CUENTA_COLUMNS.length).setValues([row]);
@@ -957,4 +982,149 @@ function cuentaSync_(p) {
       body: lines + '\n\nPestaña «Cuentas»: ' + ss.getUrl(), name: 'Web INICIA' });
     tgTeam_('👤 Nueva cuenta Inicia nº ' + (p.member_no || '') + ' · ' + (p.display_name || '') + ' · ' + list(p.roles));
   }
+}
+
+/* ---------- «Mi espacio» (personal area) ---------- */
+
+const HORAS_COLUMNS = ['id', 'registrado', 'cuenta_id', 'n_miembro', 'nombre', 'email', 'fecha', 'horas', 'actividad', 'estado', 'validado_por', 'notas'];
+const CERT_COLUMNS = ['codigo', 'fecha', 'cuenta_id', 'nombre', 'email', 'horas', 'pdf'];
+
+/** Requests and donations of one e-mail across every request tab + that account's hours. Only what the person may see. */
+function cuentaStatus_(email, userId) {
+  const ss = sheet_();
+  const mail = String(email || '').toLowerCase().trim();
+  const iso = d => d instanceof Date ? Utilities.formatDate(d, 'Europe/Madrid', 'yyyy-MM-dd') : String(d || '').slice(0, 10);
+  const requests = [];
+  Object.keys(REQUEST_TABS).forEach(tipo => {
+    const tab = ss.getSheetByName(REQUEST_TABS[tipo].tab);
+    if (!tab || tab.getLastRow() < 2) return;
+    const [head, ...rows] = tab.getDataRange().getValues();
+    const col = k => head.indexOf(k);
+    rows.forEach(r => {
+      if (String(r[col('email')] || '').toLowerCase().trim() !== mail) return;
+      requests.push({ ref: String(r[col('referencia')] || ''), tipo, fecha: iso(r[col('fecha')]), estado: String(r[col('estado')] || 'Nueva'),
+        proyecto: col('proyecto') >= 0 ? String(r[col('proyecto')] || '') : '', modo: col('modo') >= 0 ? String(r[col('modo')] || '') : '' });
+    });
+  });
+  requests.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const hours = [];
+  const h = ss.getSheetByName('Horas');
+  if (h && h.getLastRow() > 1) h.getRange(2, 1, h.getLastRow() - 1, HORAS_COLUMNS.length).getValues()
+    .forEach(r => { if (String(r[2]) === String(userId)) hours.push({ id: Number(r[0]), estado: String(r[9] || 'Pendiente') }); });
+  return { requests: requests.slice(0, 200), hours };
+}
+
+/** Volunteer hours logged by the person: one row in «Horas»; the team writes «Validada» or «Rechazada» in «estado». */
+function cuentaHours_(p) {
+  const ss = sheet_();
+  const tab = ss.getSheetByName('Horas') || ensureSheet_(ss, 'Horas', HORAS_COLUMNS);
+  if (tab.getLastRow() === 1) tab.getRange('J2:J1000').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Pendiente', 'Validada', 'Rechazada'], true).build());
+  if (p.delete) {
+    const ids = tab.getLastRow() > 1 ? tab.getRange(2, 1, tab.getLastRow() - 1, 3).getValues() : [];
+    const at = ids.findIndex(r => Number(r[0]) === Number(p.id) && String(r[2]) === String(p.user_id));
+    if (at !== -1 && String(tab.getRange(at + 2, 10).getValue() || 'Pendiente') === 'Pendiente') tab.deleteRow(at + 2);
+    return;
+  }
+  tab.appendRow([p.id, new Date(), p.user_id, p.member_no || '', p.name || '', p.email, p.day, p.hours, p.activity, 'Pendiente', '', '']);
+  tgTeam_('⏱ Horas de voluntariado para validar · ' + (p.name || p.email) + ' · ' + p.hours + ' h · ' + p.day + ' · ' + p.activity);
+}
+
+const CERT_TEXT = {
+  es: { subject: 'Tu certificado de voluntariado · Inicia Foundation', title: 'CERTIFICADO DE VOLUNTARIADO', body: (n, h, d1, d2) => `Inicia Foundation certifica que <b>${n}</b> ha colaborado como persona voluntaria en las actividades de la entidad, con un total de <b>${h} horas</b> validadas entre el ${d1} y el ${d2}.`, list: 'Actividades', mail: n => `Hola ${n}:\n\nTe enviamos tu certificado de voluntariado con las horas validadas por el equipo. Muchas gracias por tu tiempo y tu compromiso.\n\nInicia Foundation`, none: n => `Hola ${n}:\n\nTodavía no hay horas de voluntariado validadas en tu cuenta. En cuanto el equipo las revise podrás pedir tu certificado.\n\nInicia Foundation` },
+  en: { subject: 'Your volunteering certificate · Inicia Foundation', title: 'VOLUNTEERING CERTIFICATE', body: (n, h, d1, d2) => `Inicia Foundation certifies that <b>${n}</b> has volunteered in the organisation's activities, with a total of <b>${h} hours</b> validated between ${d1} and ${d2}.`, list: 'Activities', mail: n => `Hello ${n},\n\nHere is your volunteering certificate with the hours validated by the team. Thank you very much for your time and commitment.\n\nInicia Foundation`, none: n => `Hello ${n},\n\nThere are no validated volunteering hours in your account yet. As soon as the team reviews them you will be able to request your certificate.\n\nInicia Foundation` },
+  ru: { subject: 'Ваш сертификат волонтёра · Inicia Foundation', title: 'СЕРТИФИКАТ ВОЛОНТЁРА', body: (n, h, d1, d2) => `Inicia Foundation подтверждает, что <b>${n}</b> участвовал(а) как волонтёр в деятельности организации: всего <b>${h} ч.</b>, подтверждённых в период с ${d1} по ${d2}.`, list: 'Деятельность', mail: n => `Здравствуйте, ${n}!\n\nНаправляем вам сертификат волонтёра с часами, подтверждёнными командой. Большое спасибо за ваше время и участие.\n\nInicia Foundation`, none: n => `Здравствуйте, ${n}!\n\nВ вашем аккаунте пока нет подтверждённых волонтёрских часов. Как только команда их проверит, вы сможете запросить сертификат.\n\nInicia Foundation` },
+  uk: { subject: 'Ваш сертифікат волонтера · Inicia Foundation', title: 'СЕРТИФІКАТ ВОЛОНТЕРА', body: (n, h, d1, d2) => `Inicia Foundation підтверджує, що <b>${n}</b> брав(ла) участь як волонтер у діяльності організації: загалом <b>${h} год</b>, підтверджених у період з ${d1} по ${d2}.`, list: 'Діяльність', mail: n => `Вітаємо, ${n}!\n\nНадсилаємо вам сертифікат волонтера з годинами, підтвердженими командою. Щиро дякуємо за ваш час і участь.\n\nInicia Foundation`, none: n => `Вітаємо, ${n}!\n\nУ вашому акаунті поки немає підтверджених волонтерських годин. Щойно команда їх перевірить, ви зможете запросити сертифікат.\n\nInicia Foundation` },
+};
+
+/** PDF certificate built ONLY from the hours validated in «Horas» (the server's copy is never trusted for this). */
+function cuentaCertificate_(p) {
+  const t = CERT_TEXT[p.lang] || CERT_TEXT.es;
+  const name = p.name || p.email;
+  const ss = sheet_();
+  const tab = ss.getSheetByName('Horas');
+  const rows = tab && tab.getLastRow() > 1 ? tab.getRange(2, 1, tab.getLastRow() - 1, HORAS_COLUMNS.length).getValues()
+    .filter(r => String(r[2]) === String(p.user_id) && String(r[9]) === 'Validada') : [];
+  const fmt = d => d instanceof Date ? Utilities.formatDate(d, 'Europe/Madrid', 'dd/MM/yyyy') : String(d).split('-').reverse().join('/');
+  if (!rows.length) { MailApp.sendEmail({ to: p.email, subject: t.subject, body: t.none(name), name: CONFIG.ORG_NAME, replyTo: CONFIG.DIRECTIONS.voluntariado || CONFIG.NOTIFY_EMAIL }); return; }
+  rows.sort((a, b) => String(a[6]).localeCompare(String(b[6])));
+  const total = rows.reduce((s, r) => s + Number(r[7] || 0), 0);
+  const code = 'CV-' + Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyyMMdd') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+  const esc = v => String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const html = `<div style="font-family:Arial,sans-serif;color:#1b2430;padding:40px;border:6px double #CFA449">
+    <p style="color:#0B3A60;font-size:13px;letter-spacing:3px">INICIA FOUNDATION · ASOCIACIÓN INICIA FOUNDATION · NIF G05426242</p>
+    <h1 style="color:#0B3A60;font-size:26px;margin:24px 0">${t.title}</h1>
+    <p style="font-size:15px;line-height:1.7">${t.body(esc(name), total, fmt(rows[0][6]), fmt(rows[rows.length - 1][6]))}</p>
+    <h3 style="color:#0B3A60;margin-top:24px">${t.list}</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:12px">${rows.map(r => `<tr><td style="border-bottom:1px solid #ddd;padding:4px">${fmt(r[6])}</td><td style="border-bottom:1px solid #ddd;padding:4px">${esc(r[8])}</td><td style="border-bottom:1px solid #ddd;padding:4px;text-align:right">${Number(r[7])} h</td></tr>`).join('')}</table>
+    <p style="margin-top:32px;font-size:13px">Gijón, ${Utilities.formatDate(new Date(), 'Europe/Madrid', 'dd/MM/yyyy')}</p>
+    <p style="font-size:13px"><b>Inicia Foundation</b><br>Av. Manuel Llaneza 68, 33208 Gijón (Asturias) · iniciafoundation.org</p>
+    <p style="margin-top:24px;font-size:11px;color:#667">Código de verificación: ${code} · info@iniciafoundation.org</p></div>`;
+  const pdf = HtmlService.createHtmlOutput(html).getBlob().getAs('application/pdf').setName(`${code} - ${name}.pdf`);
+  const folders = DriveApp.getFoldersByName('INICIA — Certificados de voluntariado');
+  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('INICIA — Certificados de voluntariado');
+  const file = folder.createFile(pdf);
+  const reg = ss.getSheetByName('Certificados') || ensureSheet_(ss, 'Certificados', CERT_COLUMNS);
+  reg.appendRow([code, new Date(), p.user_id, name, p.email, total, file.getUrl()]);
+  MailApp.sendEmail({ to: p.email, bcc: CONFIG.NOTIFY_EMAIL, subject: t.subject, body: t.mail(name), attachments: [pdf], name: CONFIG.ORG_NAME, replyTo: CONFIG.DIRECTIONS.voluntariado || CONFIG.NOTIFY_EMAIL });
+}
+
+/* ---------- Status e-mails: when the team changes «estado» of a request, the person is told (and sees it in Mi espacio) ---------- */
+
+const STATUS_TEXT = {
+  es: { subject: ref => `Tu solicitud ${ref}: estado actualizado`, body: (n, ref, st) => `Hola ${n}:\n\nEl estado de tu solicitud ${ref} es ahora: ${st}.\n\nPuedes seguirla en tu cuenta: ${CONFIG.SITE_URL}/cuenta\n\nInicia Foundation`, st: { 'En curso': 'en curso', 'Cerrada': 'cerrada' } },
+  en: { subject: ref => `Your request ${ref}: status updated`, body: (n, ref, st) => `Hello ${n},\n\nThe status of your request ${ref} is now: ${st}.\n\nYou can follow it in your account: ${CONFIG.SITE_URL}/en/cuenta\n\nInicia Foundation`, st: { 'En curso': 'in progress', 'Cerrada': 'closed' } },
+  ru: { subject: ref => `Ваша заявка ${ref}: статус обновлён`, body: (n, ref, st) => `Здравствуйте, ${n}!\n\nСтатус вашей заявки ${ref}: ${st}.\n\nСледить за ней можно в аккаунте: ${CONFIG.SITE_URL}/ru/cuenta\n\nInicia Foundation`, st: { 'En curso': 'в работе', 'Cerrada': 'закрыта' } },
+  uk: { subject: ref => `Ваша заявка ${ref}: статус оновлено`, body: (n, ref, st) => `Вітаємо, ${n}!\n\nСтатус вашої заявки ${ref}: ${st}.\n\nСтежити за нею можна в акаунті: ${CONFIG.SITE_URL}/uk/cuenta\n\nInicia Foundation`, st: { 'En curso': 'в роботі', 'Cerrada': 'закрита' } },
+};
+
+function ensureStatusTrigger_() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('status_trigger_ok')) return;
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'onRequestStatusEdit')) ScriptApp.newTrigger('onRequestStatusEdit').forSpreadsheet(sheet_()).onEdit().create();
+  cache.put('status_trigger_ok', '1', 21600);
+}
+
+/** Installable onEdit trigger of the requests sheet. Only the «estado» column of request tabs; «Nueva» is never announced. */
+function onRequestStatusEdit(e) {
+  try {
+    if (!e || !e.range || e.range.getNumRows() !== 1 || e.range.getNumColumns() !== 1) return;
+    const sheet = e.range.getSheet();
+    const tipo = Object.keys(REQUEST_TABS).find(k => REQUEST_TABS[k].tab === sheet.getName());
+    if (!tipo || e.range.getRow() < 2) return;
+    const head = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    if (head[e.range.getColumn() - 1] !== 'estado') return;
+    const estado = String(e.value || '').trim();
+    if (!estado || estado === 'Nueva' || estado === String(e.oldValue || '')) return;
+    const row = sheet.getRange(e.range.getRow(), 1, 1, head.length).getValues()[0];
+    const get = k => row[head.indexOf(k)];
+    const email = String(get('email') || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || get('mandato')) return; // SEPA rows: bank matters are handled personally
+    const t = STATUS_TEXT[String(get('idioma') || 'es')] || STATUS_TEXT.es;
+    const name = String(get('nombre') || '').split(' ')[0];
+    MailApp.sendEmail({ to: email, subject: t.subject(get('referencia')), body: t.body(name, get('referencia'), t.st[estado] || estado), name: CONFIG.ORG_NAME, replyTo: CONFIG.DIRECTIONS[tipo] || CONFIG.NOTIFY_EMAIL });
+  } catch (err) { console.error('onRequestStatusEdit: ' + err); }
+}
+
+/* ---------- Alerts: a new opportunity is e-mailed to accounts that asked for alerts in that area ---------- */
+
+function sendOpportunityAlerts_() {
+  const ss = sheet_();
+  const tab = ss.getSheetByName('Oportunidades');
+  const acc = ss.getSheetByName('Cuentas');
+  if (!tab || tab.getLastRow() < 2 || !acc || acc.getLastRow() < 2) return;
+  const head = tab.getRange(1, 1, 1, tab.getLastColumn()).getValues()[0];
+  const col = k => head.indexOf(k);
+  if (col('avisado') < 0) return;
+  const data = tab.getRange(2, 1, tab.getLastRow() - 1, head.length).getValues();
+  const ah = acc.getRange(1, 1, 1, acc.getLastColumn()).getValues()[0];
+  const people = acc.getRange(2, 1, acc.getLastRow() - 1, ah.length).getValues()
+    .filter(r => r[ah.indexOf('avisos')] === 'sí' && !/borrad|baja/.test(String(r[ah.indexOf('estado')])) && r[ah.indexOf('email')]);
+  data.forEach((r, i) => {
+    if (r[col('publicar')] !== true || r[col('avisado')] || !r[col('titulo')]) return;
+    const area = String(r[col('area')] || '').toLowerCase().trim();
+    const to = people.filter(p => !area || String(p[ah.indexOf('areas')]).toLowerCase().indexOf(area) !== -1).map(p => String(p[ah.indexOf('email')]));
+    const text = `${r[col('titulo')]}\n\n${r[col('descripcion')] || ''}${r[col('lugar')] ? '\n\n📍 ' + r[col('lugar')] : ''}${r[col('modalidad')] ? ' · ' + r[col('modalidad')] : ''}\n\n👉 ${CONFIG.SITE_URL}/cuenta#oportunidades\n\n—\nRecibes este aviso porque lo activaste en tu cuenta Inicia. Puedes desactivarlo en ${CONFIG.SITE_URL}/cuenta`;
+    for (let k = 0; k < to.length; k += 40) MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, bcc: to.slice(k, k + 40).join(','), subject: 'Nueva oportunidad en Inicia: ' + String(r[col('titulo')]).slice(0, 80), body: text, name: CONFIG.ORG_NAME, replyTo: CONFIG.DIRECTIONS.voluntariado || CONFIG.NOTIFY_EMAIL });
+    tab.getRange(i + 2, col('avisado') + 1).setValue(new Date());
+  });
 }

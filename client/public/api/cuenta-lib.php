@@ -55,6 +55,10 @@ function db(): PDO {
   if (!in_array('last_error', $ocols, true)) $pdo->exec('ALTER TABLE outbox ADD COLUMN last_error TEXT');
   if (!in_array('cv_key', $cols, true)) $pdo->exec('ALTER TABLE users ADD COLUMN cv_key TEXT'); // v1 databases created before the CV links
   if (!in_array('password_hash', $cols, true)) $pdo->exec('ALTER TABLE users ADD COLUMN password_hash TEXT'); // e-mail + password sign-in (v2)
+  // v3 «Mi espacio»: requests/donations status (cached from the organisation's sheet), referral code, who invited whom.
+  foreach (['status_json' => 'TEXT', 'status_at' => 'INTEGER', 'ref_code' => 'TEXT', 'referred_by' => 'INTEGER'] as $c => $type)
+    if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE users ADD COLUMN $c $type");
+  $pdo->exec('CREATE TABLE IF NOT EXISTS hours (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, hours REAL NOT NULL, activity TEXT NOT NULL, status TEXT NOT NULL DEFAULT \'pendiente\', created_at INTEGER NOT NULL)');
   $tcols = array_column($pdo->query('PRAGMA table_info(login_tokens)')->fetchAll(), 'name');
   if (!in_array('pw', $tcols, true)) $pdo->exec('ALTER TABLE login_tokens ADD COLUMN pw TEXT'); // new password, applied only after the e-mail is confirmed
   housekeeping($pdo);
@@ -155,7 +159,16 @@ function public_user(array $u): array {
     'skills' => $u['skills'], 'interests' => $u['interests'], 'availability' => $u['availability'], 'experience' => $u['experience'],
     'motivation' => $u['motivation'], 'links' => $u['links'], 'bio' => $u['bio'], 'networks' => $split($u['networks']), 'social_handle' => $u['social_handle'],
     'cv_name' => $u['cv_name'], 'cv_status' => $u['cv_status'], 'member_no' => $u['member_no'], 'registered' => (bool)$u['adult_confirmed_at'], 'has_password' => !empty($u['password_hash']), 'age_band' => $u['age_band'],
-    'created_at' => date('c', (int)$u['created_at']), 'consents' => consents_of((int)$u['id'])];
+    'created_at' => date('c', (int)$u['created_at']), 'consents' => consents_of((int)$u['id']), 'ref_code' => ref_code($u)];
+}
+
+/** Short personal code for the «invite a friend» link (/cuenta?modo=crear&ref=CODE). Created the first time it is needed. */
+function ref_code(array $u): string {
+  if (!empty($u['ref_code'])) return (string)$u['ref_code'];
+  if (empty($u['id'])) return '';
+  $code = strtoupper(substr(strtr(base64_encode(random_bytes(6)), '+/=', 'XYZ'), 0, 7));
+  db()->prepare('UPDATE users SET ref_code = ? WHERE id = ? AND ref_code IS NULL')->execute([$code, $u['id']]);
+  return (string)(db()->query('SELECT ref_code FROM users WHERE id = ' . (int)$u['id'])->fetchColumn() ?: $code);
 }
 
 function next_member_no(): int { return (int)db()->query('SELECT COALESCE(MAX(member_no), 0) + 1 FROM users')->fetchColumn(); }
@@ -177,6 +190,7 @@ function queue_sync(array $u, string $estado): void {
   $row['newsletter'] = !empty($c['newsletter']);
   $row['fotos'] = !empty($c['photo_publish']);
   $row['compartir_socios'] = !empty($c['share_with_partners']);
+  $row['avisos'] = !empty($c['opportunity_alerts']);
   ping(queue_item('sync', $row));
 }
 /** Ask Apps Script to pull an item now. Never blocks the user for long; a missed ping is retried by housekeeping(). */

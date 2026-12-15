@@ -27,6 +27,11 @@ try {
     case 'logout':  action_logout(); break;
     case 'config':  out(['ok' => true, 'google_client_id' => GOOGLE_CLIENT_ID]);
     case 'google':  action_google(); break;
+    case 'dashboard': action_dashboard(); break;
+    case 'hours_add': action_hours_add(); break;
+    case 'hours_del': action_hours_del(); break;
+    case 'certificate': action_certificate(); break;
+    case 'receipt': action_receipt(); break;
     case 'sso':     action_sso(); break;
     case 'sso_exchange': action_sso_exchange(); break;
     default:        out(['ok' => false, 'error' => 'unknown_action'], 404);
@@ -140,7 +145,12 @@ function action_save(): void {
   }
   if (isset($in['lang'])) $set['lang'] = lang($in['lang']);
   if (($set['display_name'] ?? $u['display_name']) === '') out(['ok' => false, 'error' => 'name'], 400);
-  if ($first) { $set['adult_confirmed_at'] = time(); $set['member_no'] = next_member_no(); $set['age_band'] = $band; }
+  if ($first) {
+    $set['adult_confirmed_at'] = time(); $set['member_no'] = next_member_no(); $set['age_band'] = $band;
+    // «Invite a friend»: who brought this person (code from the link /cuenta?ref=CODE); never oneself.
+    $ref = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($in['ref'] ?? '')));
+    if ($ref !== '') { $st = db()->prepare('SELECT id FROM users WHERE ref_code = ? AND id <> ?'); $st->execute([$ref, $u['id']]); $by = $st->fetchColumn(); if ($by) $set['referred_by'] = (int)$by; }
+  }
   $set['updated_at'] = time();
   $cols = implode(', ', array_map(fn($k) => "$k = ?", array_keys($set)));
   db()->prepare("UPDATE users SET $cols WHERE id = ?")->execute([...array_values($set), $u['id']]);
@@ -150,7 +160,7 @@ function action_save(): void {
     record_consent((int)$u['id'], $minor ? 'age_14_17' : 'adult_18', true);
   }
   // Minors: no photos, no sharing with partners, no map point (protection by default).
-  foreach (['newsletter', 'photo_publish', 'share_with_partners', 'map_point'] as $c) if (array_key_exists('c_' . $c, $in)) record_consent((int)$u['id'], $c, $minor && $c !== 'newsletter' ? false : (bool)$in['c_' . $c]);
+  foreach (['newsletter', 'photo_publish', 'share_with_partners', 'map_point', 'opportunity_alerts'] as $c) if (array_key_exists('c_' . $c, $in)) record_consent((int)$u['id'], $c, $minor && $c !== 'newsletter' ? false : (bool)$in['c_' . $c]);
   $user = load_user((int)$u['id']);
   audit((int)$u['id'], $first ? 'register' : 'update', '');
   queue_sync($user, $first ? 'alta' : 'actualizada');
@@ -162,7 +172,7 @@ function action_consent(): void {
   $u = current_user();
   $in = body();
   $type = (string)($in['type'] ?? '');
-  if (!in_array($type, ['newsletter', 'photo_publish', 'share_with_partners', 'map_point'], true)) out(['ok' => false, 'error' => 'type'], 400);
+  if (!in_array($type, ['newsletter', 'photo_publish', 'share_with_partners', 'map_point', 'opportunity_alerts'], true)) out(['ok' => false, 'error' => 'type'], 400);
   if ($u['age_band'] === '14_17' && $type !== 'newsletter' && !empty($in['granted'])) out(['ok' => false, 'error' => 'minor'], 400);
   record_consent((int)$u['id'], $type, !empty($in['granted']));
   queue_sync(load_user((int)$u['id']), 'consentimiento');
@@ -201,7 +211,9 @@ function action_export(): void {
   $st->execute([$u['id']]);
   audit((int)$u['id'], 'export', '');
   header('Content-Disposition: attachment; filename="mi-cuenta-inicia.json"');
-  out(['cuenta' => public_user($u), 'consentimientos' => $st->fetchAll(), 'exportado' => date('c'),
+  $h = db()->prepare('SELECT day, hours, activity, status FROM hours WHERE user_id = ? ORDER BY day');
+  $h->execute([$u['id']]);
+  out(['cuenta' => public_user($u), 'consentimientos' => $st->fetchAll(), 'horas_voluntariado' => $h->fetchAll(), 'solicitudes' => json_decode((string)($u['status_json'] ?? ''), true), 'exportado' => date('c'),
        'nota' => 'Datos guardados por Inicia Foundation (info@iniciafoundation.org). El CV, si lo enviaste, se guarda en el archivo interno de la entidad.']);
 }
 
@@ -230,6 +242,74 @@ function action_health(): void {
   foreach ($errs as &$e) $e['last_error'] = preg_replace('/[^\s@]+@[^\s@]+/', '***', (string)$e['last_error']);
   out(['ok' => true, 'php' => PHP_VERSION, 'pending' => $pending, 'errors' => $errs,
     'finish_request' => function_exists('litespeed_finish_request') || function_exists('fastcgi_finish_request'), 'curl' => function_exists('curl_init')]);
+}
+
+/* ---------- «Mi espacio»: requests, opportunities, volunteer hours, certificate, badges, donations ---------- */
+
+/** Everything the personal area shows. The status of requests and donations lives in the organisation's sheet:
+ *  when it is older than 5 minutes we ask Apps Script for a fresh copy (answer arrives in a few seconds). */
+function action_dashboard(): void {
+  $u = current_user();
+  $refresh = false;
+  if ((int)($u['status_at'] ?? 0) < time() - 300 && rate_ok('status_' . $u['id'], 6, 3600)) {
+    ping(queue_item('status', ['user_id' => (int)$u['id'], 'email' => $u['email']]));
+    $refresh = true;
+  }
+  $h = db()->prepare('SELECT id, day, hours, activity, status FROM hours WHERE user_id = ? ORDER BY day DESC, id DESC LIMIT 300');
+  $h->execute([$u['id']]);
+  $refs = db()->prepare('SELECT COUNT(*) FROM users WHERE referred_by = ? AND adult_confirmed_at IS NOT NULL AND deleted_at IS NULL');
+  $refs->execute([$u['id']]);
+  $status = json_decode((string)($u['status_json'] ?? ''), true) ?: ['requests' => [], 'hours' => []];
+  out(['ok' => true, 'requests' => $status['requests'] ?? [], 'status_at' => $u['status_at'] ? date('c', (int)$u['status_at']) : null, 'refreshing' => $refresh,
+    'hours' => $h->fetchAll(), 'referrals' => (int)$refs->fetchColumn(), 'ref_code' => ref_code($u)]);
+}
+
+function action_hours_add(): void {
+  $u = current_user();
+  if (!$u['adult_confirmed_at']) out(['ok' => false, 'error' => 'incomplete'], 400);
+  if (!rate_ok('hours_' . $u['id'], 30, 86400)) out(['ok' => false, 'error' => 'rate'], 429);
+  $in = body();
+  $day = (string)($in['day'] ?? '');
+  $hours = round((float)($in['hours'] ?? 0) * 2) / 2;
+  $activity = mb_substr(trim(strip_tags((string)($in['activity'] ?? ''))), 0, 300);
+  $d = DateTime::createFromFormat('Y-m-d', $day);
+  if (!$d || $d->format('Y-m-d') !== $day || $day > date('Y-m-d') || $day < date('Y-m-d', strtotime('-1 year'))) out(['ok' => false, 'error' => 'day'], 400);
+  if ($hours < 0.5 || $hours > 12 || mb_strlen($activity) < 3) out(['ok' => false, 'error' => 'hours'], 400);
+  db()->prepare('INSERT INTO hours (user_id, day, hours, activity, status, created_at) VALUES (?,?,?,?,?,?)')->execute([$u['id'], $day, $hours, $activity, 'pendiente', time()]);
+  $hid = (int)db()->lastInsertId();
+  ping(queue_item('hours', ['id' => $hid, 'user_id' => (int)$u['id'], 'member_no' => $u['member_no'], 'name' => $u['display_name'], 'email' => $u['email'], 'day' => $day, 'hours' => $hours, 'activity' => $activity]));
+  audit((int)$u['id'], 'hours', "$day $hours");
+  action_dashboard();
+}
+
+function action_hours_del(): void {
+  $u = current_user();
+  $id = (int)(body()['id'] ?? 0);
+  // Only entries the team has not validated yet can be removed by the person.
+  db()->prepare("DELETE FROM hours WHERE id = ? AND user_id = ? AND status = 'pendiente'")->execute([$id, $u['id']]);
+  ping(queue_item('hours', ['id' => $id, 'user_id' => (int)$u['id'], 'delete' => true]));
+  action_dashboard();
+}
+
+/** Volunteer certificate (PDF): built by Apps Script only from the hours the team has VALIDATED in the sheet, e-mailed to the person. */
+function action_certificate(): void {
+  $u = current_user();
+  if (!rate_ok('cert_' . $u['id'], 3, 86400)) out(['ok' => false, 'error' => 'rate'], 429);
+  $lang = lang(body()['lang'] ?? ($u['lang'] ?: 'es'));
+  ping(queue_item('certificado', ['user_id' => (int)$u['id'], 'member_no' => $u['member_no'], 'name' => $u['display_name'], 'email' => $u['email'], 'lang' => $lang]));
+  audit((int)$u['id'], 'certificate', '');
+  out(['ok' => true]);
+}
+
+/** Donation receipt: request to the team (they check the payment and send it). Nothing is generated automatically. */
+function action_receipt(): void {
+  $u = current_user();
+  if (!rate_ok('receipt_' . $u['id'], 5, 86400)) out(['ok' => false, 'error' => 'rate'], 429);
+  $in = body();
+  $ref = mb_substr(preg_replace('/[^A-Za-z0-9_\-]/', '', (string)($in['ref'] ?? '')), 0, 40);
+  $note = mb_substr(trim(strip_tags((string)($in['note'] ?? ''))), 0, 500);
+  ping(queue_item('receipt', ['user_id' => (int)$u['id'], 'name' => $u['display_name'], 'email' => $u['email'], 'ref' => $ref, 'note' => $note]));
+  out(['ok' => true]);
 }
 
 /** «Entrar con Google»: the browser gets a Google ID token; we check it with Google and open (or create) the account of that verified e-mail. */

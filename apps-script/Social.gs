@@ -18,7 +18,7 @@
  * Run socialSetup() once (creates the 15-minute trigger). socialTest() posts nothing: it only shows what would be sent.
  */
 
-const SOCIAL_LOG_COLUMNS = ['fecha_envio', 'id', 'titulo', 'telegram', 'bluesky', 'mastodon', 'webhook', 'manual'];
+const SOCIAL_LOG_COLUMNS = ['fecha_envio', 'id', 'titulo', 'telegram', 'bluesky', 'mastodon', 'webhook', 'manual', 'email'];
 
 /** Adds UTM tags to our own links so Google Analytics shows which network brings visitors, donors and volunteers. */
 function socialUtm_(url, network) {
@@ -48,6 +48,7 @@ function socialActive_() {
     p.getProperty('MASTODON_URL') && p.getProperty('MASTODON_TOKEN') ? 'mastodon' : '',
     p.getProperty('SOCIAL_WEBHOOKS') ? 'webhook' : '',
     'manual',
+    'email', // newsletter to accounts that accepted news (tab «Cuentas», column newsletter = sí)
   ].filter(Boolean);
 }
 
@@ -89,13 +90,14 @@ function socialPublish() {
     const items = socialPending_();
     if (!items.length) return;
     const log = sheet_().getSheetByName('Publicaciones') || ensureSheet_(sheet_(), 'Publicaciones', SOCIAL_LOG_COLUMNS);
+    syncHeader_(log, SOCIAL_LOG_COLUMNS);
     const active = socialActive_();
     items.forEach(n => {
       const want = k => active.includes(k) && (!n.redes.length || n.redes.includes(k) || k === 'webhook' || k === 'manual');
       const run = (k, fn) => { if (!want(k)) return '—'; try { return fn() ? 'ok' : 'error'; } catch (e) { console.warn(k, e); return 'error: ' + String(e).slice(0, 80); } };
       log.appendRow([new Date(), n.id, n.titulo,
         run('telegram', () => socialTelegram_(n)), run('bluesky', () => socialBluesky_(n)), run('mastodon', () => socialMastodon_(n)),
-        run('webhook', () => socialWebhook_(n)), run('manual', () => socialManual_(n))]);
+        run('webhook', () => socialWebhook_(n)), run('manual', () => socialManual_(n)), run('email', () => socialNewsletter_(n))]);
     });
   } finally { lock.releaseLock(); }
 }
@@ -141,6 +143,23 @@ function socialManual_(n) {
   const text = `📣 Para publicar a mano (Canal de WhatsApp, TikTok, comunidad de YouTube):\n\n${n.texto_largo.replace(n.enlace, socialUtm_(n.enlace, 'whatsapp'))}${n.imagen ? '\n\nImagen: ' + n.imagen : ''}`;
   tgTeam_(text);
   MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, subject: `Noticia lista para redes sin API · ${n.titulo.slice(0, 60)}`, body: text, name: 'Web INICIA' });
+  return true;
+}
+
+/** E-mail to everyone who accepted news in their Inicia account (consent recorded on our server; can be withdrawn in /cuenta).
+ *  Sent in blind copy, 40 per message, within the daily Workspace quota. */
+function socialNewsletter_(n) {
+  const acc = sheet_().getSheetByName('Cuentas');
+  if (!acc || acc.getLastRow() < 2) return true;
+  const head = acc.getRange(1, 1, 1, acc.getLastColumn()).getValues()[0];
+  const to = acc.getRange(2, 1, acc.getLastRow() - 1, head.length).getValues()
+    .filter(r => r[head.indexOf('newsletter')] === 'sí' && !/borrad|baja/.test(String(r[head.indexOf('estado')])) && r[head.indexOf('email')])
+    .map(r => String(r[head.indexOf('email')]));
+  if (!to.length) return true;
+  if (MailApp.getRemainingDailyQuota() < to.length + 50) throw new Error('cuota diaria de correo insuficiente');
+  const link = socialUtm_(n.enlace, 'newsletter');
+  const body = `${n.titulo}\n\n${n.resumen}\n\n👉 ${link}\n\n—\nRecibes este correo porque aceptaste las noticias de Inicia Foundation en tu cuenta. Puedes darte de baja en cualquier momento en ${CONFIG.SITE_URL}/cuenta`;
+  for (let k = 0; k < to.length; k += 40) MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, bcc: to.slice(k, k + 40).join(','), subject: n.titulo.slice(0, 120), body, name: CONFIG.ORG_NAME, replyTo: 'info@iniciafoundation.org' });
   return true;
 }
 

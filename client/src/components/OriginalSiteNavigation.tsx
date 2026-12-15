@@ -37,7 +37,12 @@ export function OriginalSiteNavigation({ dark = false, locale: localeProp, onLoc
   const { banner } = useSettings();
   // «Mi cuenta» when this browser has an open session (flag set by /cuenta; the session cookie itself is httpOnly).
   const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => { try { setSignedIn(localStorage.getItem("inicia_cuenta") === "1"); } catch { /* private mode */ } }, []);
+  useEffect(() => {
+    const read = () => { try { setSignedIn(localStorage.getItem("inicia_cuenta") === "1"); } catch { /* private mode */ } };
+    read();
+    window.addEventListener("inicia-cuenta", read);
+    return () => window.removeEventListener("inicia-cuenta", read);
+  }, []);
   const accountLabel = signedIn ? strings.myAccount : strings.signIn;
   return <div className="sticky top-0 z-40">
     {banner && <div className="bg-[#D6B25E] px-4 py-2 text-center text-xs font-bold text-[#120D05]">{banner}</div>}

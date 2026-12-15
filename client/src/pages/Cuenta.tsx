@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Check, Download, KeyRound, LogIn, LogOut, Mail, Trash2, Upload, UserPlus } from "lucide-react";
 import { Link } from "wouter";
 import { FollowUs } from "@/components/FollowUs";
+import { MiEspacio } from "@/components/MiEspacio";
 import { OriginalSiteNavigation } from "@/components/OriginalSiteNavigation";
 import { PageHero } from "@/components/PageHero";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -111,6 +112,8 @@ export default function Cuenta() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("t");
     const prefill = params.get("email");
+    const refCode = params.get("ref");
+    if (refCode && /^[A-Za-z0-9]{4,12}$/.test(refCode)) { try { localStorage.setItem("inicia_ref", refCode); } catch { /* private mode */ } }
     const m = params.get("modo");
     if (m === "crear") setMode("create"); else if (m === "enlace") setMode("link");
     if (prefill) setEmail(prefill);
@@ -172,7 +175,8 @@ export default function Cuenta() {
     if (first && !form.terms) return err("terms");
     if (!form.display_name.trim()) return err("name");
     setBusy(true); setMsg(null);
-    const r = await api<{ user: User }>("save", { ...form, birth_year: form.birth_year ? Number(form.birth_year) : 0, lang });
+    let ref = ""; try { ref = localStorage.getItem("inicia_ref") ?? ""; } catch { /* ignore */ }
+    const r = await api<{ user: User }>("save", { ...form, birth_year: form.birth_year ? Number(form.birth_year) : 0, lang, ...(first && ref ? { ref } : {}) });
     setBusy(false);
     if (r.status === 401) { setPhase("out"); return err("auth"); }
     if (!r.data.ok) return err(r.data.error);
@@ -225,7 +229,11 @@ export default function Cuenta() {
   }
   async function logout() { await api("logout", {}); setUser(null); setForm(null); setPhase("out"); }
 
-  useEffect(() => { try { if (phase === "in") localStorage.setItem("inicia_cuenta", "1"); else if (phase === "out" || phase === "deleted") localStorage.removeItem("inicia_cuenta"); } catch { /* private mode */ } }, [phase]);
+  useEffect(() => {
+    try { if (phase === "in") localStorage.setItem("inicia_cuenta", "1"); else if (phase === "out" || phase === "deleted") localStorage.removeItem("inicia_cuenta"); } catch { /* private mode */ }
+    if (phase === "in" || phase === "out" || phase === "deleted") window.dispatchEvent(new Event("inicia-cuenta")); // header button «Entrar» ↔ «Mi cuenta»
+    if (phase === "in" && user?.registered) { try { localStorage.removeItem("inicia_ref"); } catch { /* ignore */ } }
+  }, [phase, user?.registered]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm(f => (f ? { ...f, [k]: v } : f));
   const message = msg && <p role="status" className={`rounded-xl px-4 py-3 text-sm ${msg.ok ? "bg-emerald-900/40 text-emerald-200" : "bg-red-900/40 text-red-200"}`}>{msg.text}</p>;
@@ -272,10 +280,11 @@ export default function Cuenta() {
 
       {phase === "in" && user && form && <>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="font-serif text-4xl">{user.registered ? t.profile : t.welcomeTitle}</h2><p className="mt-1 text-sm text-slate-400">{user.email}{user.member_no ? ` · ${t.member} ${user.member_no}` : ""}</p></div>
+          <div><h2 className="font-serif text-4xl">{user.registered ? (user.display_name || t.profile) : t.welcomeTitle}</h2><p className="mt-1 text-sm text-slate-400">{user.email}{user.member_no ? ` · ${t.member} ${user.member_no}` : ""}</p></div>
           <button onClick={logout} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-slate-300 ring-1 ring-[#D6B25E]/30"><LogOut className="h-4 w-4" />{t.logout}</button>
         </div>
         {!user.registered && <p className="text-slate-300">{t.welcomeIntro}</p>}
+        {user.registered && <MiEspacio user={user} locale={locale} telegram={TELEGRAM_COMMUNITY} onUser={(u: User) => { setUser(u); setForm(toForm(u)); }} />}
         {sso && <div className="rounded-2xl border border-[#D6B25E]/40 bg-[#0A1424] p-5">{user.registered
           ? <button onClick={goSso} className="inline-flex min-h-12 items-center rounded-full bg-[#D6B25E] px-6 font-bold text-[#120D05]">{t.ssoBack} {new URL(sso).hostname.replace(/^www\./, "")}</button>
           : <p className="text-sm text-slate-200">{t.ssoNeedsProfile}</p>}</div>}
