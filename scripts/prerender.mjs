@@ -44,12 +44,14 @@ const statusLabels = {
   uk: { development: "У розробці", preparation: "У підготовці", implemented: "Реалізована програма" },
 };
 await fs.mkdir(path.join(outDir, "data"), { recursive: true });
+const projectsByLang = {};
 for (const lang of ["es", "en", "ru", "uk"]) {
   const byProject = new Map(seed.translations.filter(t => t.locale === lang).map(t => [t.projectId, t]));
   const list = seed.projects.filter(p => p.visibility === "published").map(p => {
     const t = byProject.get(p.id);
     return { ...p, title: t?.title || p.title, category: t?.category || p.category, shortDescription: t?.shortDescription || p.shortDescription, bodyHtml: t?.bodyHtml || p.bodyHtml, status: statusLabels[lang][p.status] ?? p.status, statusKey: p.status };
   });
+  projectsByLang[lang] = list;
   await fs.writeFile(path.join(outDir, "data", `projects-${lang}.json`), JSON.stringify(list));
 }
 
@@ -94,33 +96,57 @@ function heroPreload(body) {
   return `  <link rel="preload" as="image" href="${src}"${srcset ? ` imagesrcset="${srcset}"` : ""}${sizes ? ` imagesizes="${sizes}"` : ""} fetchpriority="high" />\n  `;
 }
 
+// 4) Every page in every language with its own address: /mision (es), /en/mision, /ru/mision, /uk/mision.
+//    Each page names all its language versions (hreflang), so Google shows the right one to each person.
+const LANGS = ["es", "en", "ru", "uk"];
+const SITE = "https://iniciafoundation.org";
+const urlFor = (lang, route) => (lang === "es" ? route : `/${lang}${route === "/" ? "" : route}`);
+const hreflang = route => LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE}${urlFor(l, route)}" />`).join("\n  ")
+  + `\n  <link rel="alternate" hreflang="x-default" href="${SITE}${route}" />`;
+const firstMatch = (body, re) => { const m = body.match(re); return m ? plainText(m[1]) : ""; };
+const allUrls = [];
+
 let count = 0;
-for (const route of routes) {
-  const body = await render(route, { projects, content });
-  const meta = { ...getSiteMetadata(route) };
-  const project = route.startsWith("/proyectos/") ? projectBySlug.get(route.slice("/proyectos/".length)) : undefined;
-  if (project) {
-    meta.title = fitTitle(project.title);
-    meta.description = plainText(project.shortDescription).slice(0, 300);
+for (const lang of LANGS) {
+  const langProjects = projectsByLang[lang];
+  const langBySlug = new Map(langProjects.map(p => [p.slug, p]));
+  for (const route of routes) {
+    const url = urlFor(lang, route);
+    const body = await render(url, { projects: langProjects, content, locale: lang });
+    const meta = { ...getSiteMetadata(route) };
+    const project = route.startsWith("/proyectos/") ? langBySlug.get(route.slice("/proyectos/".length)) : undefined;
+    if (project) {
+      meta.title = fitTitle(project.title);
+      meta.description = plainText(project.shortDescription).slice(0, 300);
+    } else if (lang !== "es") {
+      // Title and description in the page's own language: its main heading and first paragraph.
+      const h1 = firstMatch(body, /<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+      const afterH1 = body.split(/<\/h1>/i)[1] ?? "";
+      const para = firstMatch(afterH1, /<p\b[^>]*>([\s\S]{60,}?)<\/p>/i);
+      if (h1) meta.title = fitTitle(h1);
+      if (para) meta.description = para.slice(0, 300);
+    }
+    const canonical = `${SITE}${url}`;
+    const html = template
+      .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
+      .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeText(meta.title)}</title>`)
+      .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${escapeAttr(meta.description)}" />`)
+      .replace(/<meta name="robots" content="[^"]*"\s*\/?>/, `<meta name="robots" content="${escapeAttr(meta.robots)}" />`)
+      .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${canonical}" />\n  ${hreflang(route)}`)
+      .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${canonical}" />`)
+      .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${escapeAttr(meta.title)}" />`)
+      .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${escapeAttr(meta.description)}" />`)
+      // Start downloading the page's hero photo right away (it is the largest element on screen).
+      .replace("</head>", heroPreload(body) + "</head>")
+      .replace('<div id="root"></div>', `<div id="root">${body}</div><script>window.__INICIA_PRERENDER__=${json({ projects: langProjects, content: content ?? null, locale: lang })}</script>`);
+    if (!html.includes(body)) throw new Error(`Could not inject prerendered HTML for ${url}`);
+    // "/mision" -> mision.html, "/en" -> en.html, "/en/mision" -> en/mision.html (served without the .html by .htaccess).
+    const file = url === "/" ? path.join(outDir, "index.html") : path.join(outDir, `${url.slice(1)}.html`);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, html);
+    allUrls.push([url, route]);
+    count += 1;
   }
-  const canonical = `https://iniciafoundation.org${route}`;
-  const html = template
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeText(meta.title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${escapeAttr(meta.description)}" />`)
-    .replace(/<meta name="robots" content="[^"]*"\s*\/?>/, `<meta name="robots" content="${escapeAttr(meta.robots)}" />`)
-    .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${canonical}" />`)
-    .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${canonical}" />`)
-    .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${escapeAttr(meta.title)}" />`)
-    .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${escapeAttr(meta.description)}" />`)
-    // Start downloading the page's hero photo right away (it is the largest element on screen).
-    .replace("</head>", heroPreload(body) + "</head>")
-    .replace('<div id="root"></div>', `<div id="root">${body}</div><script>window.__INICIA_PRERENDER__=${json({ projects, content: content ?? null })}</script>`);
-  if (!html.includes(body)) throw new Error(`Could not inject prerendered HTML for ${route}`);
-  // "/mision" -> mision.html (Netlify serves it at /mision without a trailing-slash redirect).
-  const file = route === "/" ? path.join(outDir, "index.html") : path.join(outDir, `${route.slice(1)}.html`);
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  await fs.writeFile(file, html);
-  count += 1;
 }
 
 // Real "page not found": Netlify serves 404.html with HTTP status 404 for unknown addresses.
@@ -140,7 +166,7 @@ for (const route of routes) {
 // Sitemap with every prerendered public page (legal pages are lower priority).
 const today = new Date().toISOString().slice(0, 10);
 const priority = route => (route === "/" ? "1.0" : ["/aviso-legal", "/privacidad", "/cookies"].includes(route) ? "0.3" : route.startsWith("/proyectos/") ? "0.7" : "0.8");
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(route => `  <url><loc>https://iniciafoundation.org${route}</loc><lastmod>${today}</lastmod><priority>${priority(route)}</priority></url>`).join("\n")}\n</urlset>\n`;
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(([url, route]) => `  <url><loc>https://iniciafoundation.org${url}</loc><lastmod>${today}</lastmod><priority>${priority(route)}</priority></url>`).join("\n")}\n</urlset>\n`;
 await fs.writeFile(path.join(outDir, "sitemap.xml"), sitemap);
 
 await fs.rm(serverDir, { recursive: true, force: true });

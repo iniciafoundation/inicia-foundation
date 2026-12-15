@@ -7,6 +7,7 @@ import { Router } from "wouter";
 import App from "./App";
 import { SHEETS_ENDPOINT } from "./lib/siteConfig";
 import { projectsKey as staticProjectsKey } from "./lib/projects";
+import { contentLocale, setServerLocale, type Locale } from "./lib/i18n";
 
 export type PrerenderedProjects = unknown[];
 
@@ -15,12 +16,14 @@ export function projectsQueryKey() {
   return staticProjectsKey("es");
 }
 
-export type PrerenderData = { projects: PrerenderedProjects; content?: unknown };
+export type PrerenderData = { projects: PrerenderedProjects; content?: unknown; locale?: Locale };
 
 export async function render(url: string, data: PrerenderData): Promise<string> {
   const [path, search = ""] = url.split("?");
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-  queryClient.setQueryData(projectsQueryKey(), data.projects);
+  const locale = data.locale ?? "es";
+  setServerLocale(locale);
+  queryClient.setQueryData(staticProjectsKey(contentLocale(locale)), data.projects);
   if (data.content) queryClient.setQueryData(["site-content", SHEETS_ENDPOINT], data.content);
 
   const { prelude } = await prerenderToNodeStream(
