@@ -13,7 +13,7 @@ $action = $_GET['a'] ?? '';
 try {
   if ($_SERVER['REQUEST_METHOD'] === 'POST') require_same_origin();
   switch ($action) {
-    case 'health':  out(['ok' => true, 'php' => PHP_VERSION, 'sqlite' => class_exists('PDO') && in_array('sqlite', PDO::getAvailableDrivers(), true)]);
+    case 'health':  action_health(); break;
     case 'link':    action_link(); break;
     case 'verify':  action_verify(); break;
     case 'me':      out(['ok' => true, 'user' => public_user(current_user())]);
@@ -166,4 +166,14 @@ function action_logout(): void {
   if ($sid) db()->prepare('DELETE FROM sessions WHERE hash = ?')->execute([hash('sha256', $sid)]);
   clear_cookie();
   out(['ok' => true]);
+}
+
+/** Public status for monitoring: no personal data (addresses in error texts are masked). */
+function action_health(): void {
+  $db = db();
+  $pending = (int)$db->query('SELECT COUNT(*) FROM outbox WHERE done_at IS NULL')->fetchColumn();
+  $errs = $db->query("SELECT kind, last_error, tries FROM outbox WHERE done_at IS NULL AND last_error IS NOT NULL ORDER BY created_at DESC LIMIT 3")->fetchAll();
+  foreach ($errs as &$e) $e['last_error'] = preg_replace('/[^\s@]+@[^\s@]+/', '***', (string)$e['last_error']);
+  out(['ok' => true, 'php' => PHP_VERSION, 'pending' => $pending, 'errors' => $errs,
+    'finish_request' => function_exists('litespeed_finish_request') || function_exists('fastcgi_finish_request'), 'curl' => function_exists('curl_init')]);
 }
