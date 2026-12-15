@@ -320,6 +320,182 @@
       "heroImageUrl": null,
       "status": "preparation",
       "visibility": "published"
+    },
+    {
+      "id": "project_seil_empleo_nuevos_ingresos",
+      "slug": "seil-empleo-nuevos-ingresos",
+      "title": "SEIL — Laboratorio de empleo y nuevas fuentes de ingresos en Asturias",
+      "category": "Empleo · Autonomía económica",
+      "shortDescription": "Acompañamiento para encontrar empleo o crear una nueva fuente de ingresos: orientación, formación práctica y proyectos reales, también para jóvenes (SEIL Joven).",
+      "bodyHtml": "<h2>SEIL — Laboratorio de empleo y nuevas fuentes de ingresos en Asturias</h2><p><strong>Estado:</strong> En desarrollo.</p><p><strong>Área:</strong> Empleo y economía social.</p><h3>Por qué</h3><p>Muchas personas en Asturias tienen capacidades que el mercado laboral no ve: falta de experiencia demostrable, idioma, red de contactos o una primera oportunidad. Sin ingresos propios, la ayuda se vuelve permanente.</p><h3>Qué preparamos</h3><ul><li>Itinerarios personalizados de orientación hacia el empleo o el autoempleo.</li><li>Formación práctica con proyectos reales, para que cada persona pueda mostrar lo que sabe hacer.</li><li>Una línea específica para jóvenes (SEIL Joven).</li><li>Conexión con empresas, entidades de la economía social y servicios públicos de empleo.</li></ul><h3>A quién se dirige</h3><p>Personas desempleadas o con ingresos insuficientes, jóvenes, personas migrantes y refugiadas en Asturias.</p><h3>Cómo colaborar</h3><p>Buscamos empresas que ofrezcan prácticas o proyectos reales, mentores voluntarios y entidades aliadas. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "development",
+      "visibility": "published"
+    },
+    {
+      "id": "project_eco_citizens_educacion_ambiental",
+      "slug": "eco-citizens-educacion-ambiental",
+      "title": "ECO-CITIZENS — Educación ambiental y ciudadanía activa",
+      "category": "Medio ambiente · Educación",
+      "shortDescription": "Educación ambiental práctica para que vecinos, jóvenes y familias cuiden su entorno: residuos, consumo responsable, biodiversidad y acción comunitaria.",
+      "bodyHtml": "<h2>ECO-CITIZENS — Educación ambiental y ciudadanía activa</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> Rural y medio ambiente.</p><h3>Por qué</h3><p>La protección del medio ambiente empieza por lo cercano: cómo consumimos, qué tiramos y cómo cuidamos el barrio y la naturaleza. La educación ambiental convierte la preocupación en hábitos y en acción colectiva.</p><h3>Qué preparamos</h3><ul><li>Talleres y actividades de educación ambiental para distintas edades.</li><li>Acciones comunitarias de cuidado del entorno.</li><li>Materiales para el consumo responsable, la reutilización y la reducción de residuos.</li><li>Participación de personas voluntarias y de entidades locales.</li></ul><h3>A quién se dirige</h3><p>Vecinos y vecinas, jóvenes, familias, centros educativos y asociaciones de Asturias.</p><h3>Cómo colaborar</h3><p>Buscamos centros educativos, ayuntamientos y entidades ambientales que quieran sumarse. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_rescate_alimentos",
+      "slug": "rescate-alimentos",
+      "title": "Recuperación y distribución de alimentos",
+      "category": "Necesidades básicas · Contra el desperdicio",
+      "shortDescription": "Recuperamos alimentos aptos para el consumo que se iban a desperdiciar y los hacemos llegar a familias que los necesitan, en coordinación con comercios y entidades.",
+      "bodyHtml": "<h2>Recuperación y distribución de alimentos</h2><p><strong>Estado:</strong> En desarrollo.</p><p><strong>Área:</strong> Inclusión social y familias.</p><h3>Por qué</h3><p>Cada día se desechan alimentos en perfecto estado mientras hay familias que no llegan a fin de mes. Unir las dos realidades reduce el desperdicio y alivia la necesidad.</p><h3>Qué preparamos</h3><ul><li>Recogida de excedentes alimentarios en comercios colaboradores.</li><li>Clasificación y entrega a familias en situación de vulnerabilidad, con dignidad y discreción.</li><li>Coordinación con otras entidades sociales para llegar a más personas.</li><li>Registro de lo recuperado y entregado, para rendir cuentas con transparencia.</li></ul><h3>A quién se dirige</h3><p>Familias y personas en situación de vulnerabilidad en Asturias.</p><h3>Cómo colaborar</h3><p>Buscamos comercios y empresas de alimentación, voluntariado para la recogida y transporte, y espacio de almacenamiento. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "development",
+      "visibility": "published"
+    },
+    {
+      "id": "project_reciclaje_residuos_construccion",
+      "slug": "reciclaje-residuos-construccion",
+      "title": "Reciclaje in situ de residuos de construcción y demolición",
+      "category": "Economía circular · Medio ambiente",
+      "shortDescription": "Proyecto piloto para recuperar en la propia obra los residuos de construcción y demolición y convertirlos en material reutilizable, con empleo para personas con dificultades de acceso al trabajo.",
+      "bodyHtml": "<h2>Reciclaje in situ de residuos de construcción y demolición</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> Rural y medio ambiente.</p><h3>Por qué</h3><p>Los residuos de construcción y demolición son uno de los mayores flujos de residuos en Europa. Recuperarlos en origen ahorra transporte, vertedero y materias primas, y puede generar empleo local.</p><h3>Qué preparamos</h3><ul><li>Diseño de un piloto de recuperación de residuos en obra.</li><li>Evaluación del ahorro ambiental y económico.</li><li>Formación y empleo para personas en riesgo de exclusión.</li><li>Colaboración con entidades públicas y centros de investigación.</li></ul><h3>A quién se dirige</h3><p>Obras y empresas de construcción, administraciones públicas y personas que buscan empleo.</p><h3>Cómo colaborar</h3><p>Buscamos empresas constructoras, centros de investigación y entidades públicas interesadas en el piloto. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_hub_social_humanitario_gijon",
+      "slug": "hub-social-humanitario-gijon",
+      "title": "Hub Social y Humanitario de Gijón",
+      "category": "Infraestructura social · Apoyo a familias",
+      "shortDescription": "Un espacio físico en Gijón donde reunir en un mismo lugar orientación, formación, apoyo material, voluntariado y actividades comunitarias.",
+      "bodyHtml": "<h2>Hub Social y Humanitario de Gijón</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> Inclusión social y familias.</p><h3>Por qué</h3><p>Cuando la ayuda está dispersa, las personas pierden tiempo y oportunidades yendo de un sitio a otro. Un espacio común multiplica lo que pueden hacer juntos voluntarios, familias y entidades.</p><h3>Qué preparamos</h3><ul><li>Zonas para atención y orientación, formación, apoyo material y actividades comunitarias.</li><li>Un punto de encuentro para el voluntariado y las entidades aliadas.</li><li>Puesta en marcha por fases, según el espacio y los recursos disponibles.</li></ul><h3>A quién se dirige</h3><p>Familias, personas migrantes y refugiadas, vecinos en situación de vulnerabilidad y entidades sociales de Gijón.</p><h3>Cómo colaborar</h3><p>Buscamos locales en cesión o en condiciones solidarias, equipamiento y entidades que quieran compartir el espacio. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_red_logistica_humanitaria",
+      "slug": "red-logistica-humanitaria",
+      "title": "Red de Logística Humanitaria",
+      "category": "Acción humanitaria · Recursos compartidos",
+      "shortDescription": "Coordinación de transporte, almacenaje y distribución de ayuda material para que los recursos disponibles lleguen a quien los necesita, en España y en emergencias.",
+      "bodyHtml": "<h2>Red de Logística Humanitaria</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> Cooperación y acción internacional.</p><h3>Por qué</h3><p>En las emergencias sobra a veces material en un sitio y falta en otro. Lo que más se necesita no es solo donar, sino mover bien lo donado.</p><h3>Qué preparamos</h3><ul><li>Mapa de recursos disponibles: almacenes, vehículos, voluntariado y donaciones en especie.</li><li>Coordinación entre entidades para recoger, almacenar y distribuir.</li><li>Apoyo logístico a la acción humanitaria y a las respuestas ante emergencias.</li></ul><h3>A quién se dirige</h3><p>Entidades sociales y humanitarias, y personas afectadas por conflictos, catástrofes o emergencias.</p><h3>Cómo colaborar</h3><p>Buscamos empresas de transporte y logística, espacios de almacenaje y entidades humanitarias. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_oportunidad_digital_jovenes",
+      "slug": "oportunidad-digital-jovenes",
+      "title": "Oportunidad Digital — Ordenadores y competencias para jóvenes",
+      "category": "Inclusión digital · Juventud",
+      "shortDescription": "Ordenadores reacondicionados y formación digital para jóvenes que no tienen acceso a la tecnología que hoy exige estudiar y trabajar.",
+      "bodyHtml": "<h2>Oportunidad Digital — Ordenadores y competencias para jóvenes</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> Digital e IA.</p><h3>Por qué</h3><p>Sin un ordenador y sin competencias digitales hoy es muy difícil estudiar, buscar empleo o hacer un trámite. La brecha digital se convierte en brecha de oportunidades.</p><h3>Qué preparamos</h3><ul><li>Recogida y reacondicionamiento de equipos donados por empresas y particulares.</li><li>Entrega a jóvenes que los necesitan, con acompañamiento.</li><li>Formación en competencias digitales básicas y para el empleo.</li></ul><h3>A quién se dirige</h3><p>Jóvenes en situación de vulnerabilidad en Asturias y sus familias.</p><h3>Cómo colaborar</h3><p>Buscamos empresas que donen equipos, voluntariado técnico y centros de formación. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_alfabetizacion_inteligencia_artificial",
+      "slug": "alfabetizacion-inteligencia-artificial",
+      "title": "Alfabetización en inteligencia artificial",
+      "category": "Educación · Inteligencia artificial",
+      "shortDescription": "Formación accesible para entender y usar la inteligencia artificial de forma útil, crítica y segura, sin que nadie se quede atrás.",
+      "bodyHtml": "<h2>Alfabetización en inteligencia artificial</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> INICIA Lab.</p><h3>Por qué</h3><p>La inteligencia artificial ya cambia el trabajo, la información y los servicios. Quien no la entiende corre el riesgo de quedar fuera o de ser engañado.</p><h3>Qué preparamos</h3><ul><li>Talleres prácticos sobre qué es la IA, para qué sirve y cuáles son sus límites.</li><li>Uso seguro y responsable: privacidad, verificación de información y detección de engaños.</li><li>Aplicaciones útiles para el empleo, los estudios y la vida diaria.</li></ul><h3>A quién se dirige</h3><p>Personas adultas y jóvenes, profesionales de entidades sociales y personas mayores.</p><h3>Cómo colaborar</h3><p>Buscamos centros educativos, bibliotecas, entidades sociales y voluntariado con conocimientos de IA. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_etica_ia_calidad_informacion",
+      "slug": "etica-ia-calidad-informacion",
+      "title": "Ética de la IA, equidad y calidad de la información",
+      "category": "Investigación · Contra la desinformación",
+      "shortDescription": "Investigación aplicada y sensibilización sobre el uso justo y transparente de la inteligencia artificial y sobre la calidad de la información frente a la desinformación.",
+      "bodyHtml": "<h2>Ética de la IA, equidad y calidad de la información</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> INICIA Lab.</p><h3>Por qué</h3><p>Los sistemas de IA y la desinformación influyen en decisiones que afectan a millones de personas. Hace falta conocimiento independiente para que la tecnología sea justa, transparente y esté bajo control humano.</p><h3>Qué preparamos</h3><ul><li>Análisis de sesgos y riesgos de los sistemas de IA en ámbitos sociales.</li><li>Fomento del pensamiento crítico y de la verificación de la información.</li><li>Materiales divulgativos y recomendaciones para entidades e instituciones.</li></ul><h3>A quién se dirige</h3><p>Ciudadanía, entidades sociales, medios, centros educativos e instituciones públicas.</p><h3>Cómo colaborar</h3><p>Buscamos universidades, centros de investigación y profesionales de la verificación y la ética tecnológica. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_tsmb_investigacion_social",
+      "slug": "tsmb-investigacion-social",
+      "title": "TSMB — Investigación sobre percepción social, sentido y equilibrio sistémico",
+      "category": "Investigación · Innovación social",
+      "shortDescription": "Línea de investigación de INICIA Lab para entender cómo las personas y las sociedades perciben, deciden y se organizan, y aplicar ese conocimiento a problemas sociales reales.",
+      "bodyHtml": "<h2>TSMB — Investigación sobre percepción social, sentido y equilibrio sistémico</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> INICIA Lab.</p><h3>Por qué</h3><p>Muchos problemas sociales se repiten porque se atienden sus consecuencias y no sus causas. Entender mejor cómo funcionan las sociedades permite diseñar soluciones más eficaces y duraderas.</p><h3>Qué preparamos</h3><ul><li>Desarrollo de un marco teórico propio, en diálogo con la comunidad científica.</li><li>Estudios aplicados vinculados a los proyectos de Inicia Foundation.</li><li>Publicación y divulgación de resultados.</li></ul><h3>A quién se dirige</h3><p>Comunidad investigadora, entidades sociales e instituciones públicas.</p><h3>Cómo colaborar</h3><p>Buscamos universidades y centros de investigación que quieran colaborar como socios académicos. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_integracion_comunidad_ucraniana",
+      "slug": "integracion-comunidad-ucraniana",
+      "title": "Integración de la comunidad ucraniana en Asturias",
+      "category": "Integración social · Ucrania",
+      "shortDescription": "Acompañamiento a familias ucranianas desplazadas por la guerra para que reconstruyan su vida en Asturias: trámites, idioma, empleo, educación y comunidad.",
+      "bodyHtml": "<h2>Integración de la comunidad ucraniana en Asturias</h2><p><strong>Estado:</strong> En desarrollo.</p><p><strong>Área:</strong> Inclusión social y familias.</p><h3>Por qué</h3><p>Desde 2022 miles de familias ucranianas llegaron a España huyendo de la guerra. Pasada la acogida de emergencia, el reto es la autonomía: trabajo, idioma, estudios y vida en comunidad.</p><h3>Qué preparamos</h3><ul><li>Orientación en trámites y acceso a servicios.</li><li>Apoyo para el aprendizaje del español y el acceso al empleo y la formación.</li><li>Actividades que conectan a las familias con la comunidad local.</li><li>Atención en ucraniano, ruso, español e inglés.</li></ul><h3>A quién se dirige</h3><p>Familias y personas ucranianas en Asturias.</p><h3>Cómo colaborar</h3><p>Buscamos voluntariado con idiomas, empresas que ofrezcan empleo y entidades aliadas. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "development",
+      "visibility": "published"
+    },
+    {
+      "id": "project_cooperacion_desarrollo_sostenible",
+      "slug": "cooperacion-desarrollo-sostenible",
+      "title": "Cooperación para el desarrollo sostenible y la solidaridad global",
+      "category": "Cooperación internacional · Acción humanitaria",
+      "shortDescription": "Proyectos de cooperación al desarrollo y acción humanitaria con organizaciones socias locales, y educación para la ciudadanía global en Asturias.",
+      "bodyHtml": "<h2>Cooperación para el desarrollo sostenible y la solidaridad global</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> Cooperación y acción internacional.</p><h3>Por qué</h3><p>Los grandes retos —pobreza, conflictos, cambio climático— no conocen fronteras. La cooperación entre organizaciones de la sociedad civil permite que la ayuda llegue donde más se necesita y que la ciudadanía entienda por qué.</p><h3>Qué preparamos</h3><ul><li>Proyectos de desarrollo y acción humanitaria junto a organizaciones socias locales.</li><li>Educación para el desarrollo sostenible y la ciudadanía global en Asturias.</li><li>Participación en programas de cooperación europea e internacional.</li><li>Apoyo a personas voluntarias y cooperantes.</li></ul><h3>A quién se dirige</h3><p>Comunidades de países y territorios receptores de ayuda oficial al desarrollo, y ciudadanía de Asturias.</p><h3>Cómo colaborar</h3><p>Buscamos organizaciones socias locales, entidades de cooperación y administraciones públicas. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_la_ayuda_que_llega",
+      "slug": "la-ayuda-que-llega",
+      "title": "La ayuda que llega — ¿Llega la ayuda a las personas?",
+      "category": "Transparencia · Acción humanitaria",
+      "shortDescription": "Estudio para medir hasta qué punto la ayuda destinada al pueblo ucraniano llega de verdad a las personas corrientes, en Ucrania y en el exterior.",
+      "bodyHtml": "<h2>La ayuda que llega — ¿Llega la ayuda a las personas?</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> Cooperación y acción internacional.</p><h3>Por qué</h3><p>El apoyo a un pueblo se mide por si las personas corrientes reciben ayuda real. Conocer qué llega, a quién y cómo permite mejorar la ayuda y aumentar la confianza de quienes donan.</p><h3>Qué preparamos</h3><ul><li>Recogida de experiencias de personas y familias que han necesitado ayuda.</li><li>Análisis de datos públicos sobre programas de apoyo.</li><li>Recomendaciones para que la ayuda sea más accesible, eficaz y transparente.</li></ul><h3>A quién se dirige</h3><p>Personas ucranianas en Ucrania y en el exterior, donantes, entidades e instituciones.</p><h3>Cómo colaborar</h3><p>Buscamos universidades, entidades humanitarias y voluntariado con experiencia en investigación social. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_cultura_talento_valor_humano",
+      "slug": "cultura-talento-valor-humano",
+      "title": "Cultura del Talento y del Valor Humano",
+      "category": "Desarrollo personal · Innovación social",
+      "shortDescription": "Una iniciativa para reconocer el talento y la contribución real de cada persona, más allá de títulos o cargos, y convertirlos en oportunidades.",
+      "bodyHtml": "<h2>Cultura del Talento y del Valor Humano</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> INICIA Lab.</p><h3>Por qué</h3><p>La participación formal no sustituye a la contribución real. Muchas personas aportan más de lo que se ve, y muchos talentos se pierden porque nadie los reconoce.</p><h3>Qué preparamos</h3><ul><li>Herramientas para que cada persona muestre lo que sabe hacer y lo que ha aportado.</li><li>Reconocimiento del trabajo voluntario y de la contribución invisible.</li><li>Conexión del talento con proyectos, empleo y formación.</li></ul><h3>A quién se dirige</h3><p>Personas voluntarias, jóvenes, personas que buscan empleo y entidades.</p><h3>Cómo colaborar</h3><p>Buscamos empresas, entidades y voluntariado interesados en reconocer el talento de otra manera. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_proteccion_habitacional",
+      "slug": "proteccion-habitacional",
+      "title": "Vivienda digna y protección frente a la exclusión residencial",
+      "category": "Vivienda · Derechos sociales",
+      "shortDescription": "Propuesta de protocolo y acompañamiento para que las personas en situación de vulnerabilidad no pierdan su vivienda sin alternativa digna.",
+      "bodyHtml": "<h2>Vivienda digna y protección frente a la exclusión residencial</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> Inclusión social y familias.</p><h3>Por qué</h3><p>Perder la vivienda arrastra todo lo demás: empleo, escolarización, salud y vínculos. Actuar antes de llegar al desalojo es más humano y cuesta menos a toda la sociedad.</p><h3>Qué preparamos</h3><ul><li>Propuesta de protocolo de protección habitacional para administraciones y entidades.</li><li>Orientación a personas en riesgo de perder su vivienda y derivación a los recursos públicos.</li><li>Sensibilización sobre la pobreza energética y la exclusión residencial.</li></ul><h3>A quién se dirige</h3><p>Personas y familias en riesgo de exclusión residencial, administraciones y entidades sociales.</p><h3>Cómo colaborar</h3><p>Buscamos entidades de vivienda, profesionales y administraciones que quieran colaborar. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
+    },
+    {
+      "id": "project_iniciativa_oportunidad_social",
+      "slug": "iniciativa-oportunidad-social",
+      "title": "Iniciativa de Oportunidad Social — Apoyo a otras iniciativas",
+      "category": "Sociedad civil · Fortalecimiento",
+      "shortDescription": "Un cauce para apoyar con conocimiento, herramientas y red a personas y pequeñas entidades que tienen una buena idea para mejorar su comunidad.",
+      "bodyHtml": "<h2>Iniciativa de Oportunidad Social — Apoyo a otras iniciativas</h2><p><strong>Estado:</strong> En preparación.</p><p><strong>Área:</strong> Voluntariado y participación.</p><h3>Por qué</h3><p>Muchas buenas ideas no salen adelante por falta de apoyo en los primeros pasos. Compartir conocimiento y recursos fortalece a toda la sociedad civil.</p><h3>Qué preparamos</h3><ul><li>Escucha de ideas e iniciativas de la ciudadanía.</li><li>Orientación para dar forma a un proyecto y buscar apoyos.</li><li>Acceso a la red de voluntariado, alianzas y herramientas digitales de Inicia Foundation.</li></ul><h3>A quién se dirige</h3><p>Personas emprendedoras sociales, colectivos y pequeñas entidades sin ánimo de lucro.</p><h3>Cómo colaborar</h3><p>Presenta tu idea en <a href=\"/ideas\">Tu idea cuenta</a> o escríbenos. Escríbenos desde el <a href=\"/contacto?tipo=organizacion\">formulario de colaboración</a> o súmate como <a href=\"/contacto?tipo=voluntariado\">voluntario/a</a>.</p><p><em>Inicia Foundation impulsa esta iniciativa de forma progresiva, según los recursos, las alianzas y la financiación disponibles en cada momento.</em></p>",
+      "heroImageUrl": null,
+      "status": "preparation",
+      "visibility": "published"
     }
   ],
   "translations": [
