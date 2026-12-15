@@ -43,7 +43,7 @@ export const FIN_GROUPS: FinGroup[] = [
       [12, "La seguridad alimentaria, la ayuda alimentaria y material y la lucha contra el desperdicio de alimentos."],
       [13, "La acción humanitaria y la ayuda a las personas afectadas por conflictos armados, catástrofes y situaciones de emergencia."],
     ],
-    links: [{ href: "/areas/inclusion-social", label: "Inclusión y familias" }, { href: "/proyectos/integracion-humanitaria-familias", label: "Programa humanitario y de integración" }, { href: "/proyectos/apoyo-alimentario", label: "Ayuda alimentaria" }, { href: "/proyectos/orientacion-acompanamiento-administrativo", label: "Orientación y trámites" }],
+    links: [{ href: "/areas/inclusion-social", label: "Inclusión y familias" }, { href: "/proyectos/integracion-humanitaria-familias", label: "Programa humanitario y de integración" }, { href: "/proyectos/apoyo-alimentario", label: "Ayuda alimentaria" }, { href: "/proyectos/proteccion-habitacional", label: "Vivienda digna" }, { href: "/proyectos/rescate-alimentos", label: "Contra el desperdicio de alimentos" }, { href: "/areas/cooperacion-internacional", label: "Acción humanitaria" }],
   },
   {
     letter: "C", title: "Empleo, educación y economía social",
@@ -52,7 +52,7 @@ export const FIN_GROUPS: FinGroup[] = [
       [15, "El fomento del emprendimiento, el autoempleo, la economía social y solidaria, el cooperativismo y las empresas de inserción."],
       [16, "La educación no formal, la educación para el desarrollo y la ciudadanía global, la educación ambiental y la alfabetización mediática, digital y en inteligencia artificial, y la lucha contra la desinformación y la manipulación informativa mediante el fomento del pensamiento crítico, la verificación de la información y el periodismo de investigación independiente."],
     ],
-    links: [{ href: "/areas/empleo-economia-social", label: "Empleo y economía social" }, { href: "/areas/juventud-educacion", label: "Juventud y educación" }, { href: "/laboratorio", label: "Laboratorio de empleo" }, { href: "/economia-social", label: "Economía social y empresa de inserción" }],
+    links: [{ href: "/areas/empleo-economia-social", label: "Empleo y economía social" }, { href: "/areas/juventud-educacion", label: "Juventud y educación" }, { href: "/laboratorio", label: "Laboratorio de empleo" }, { href: "/economia-social", label: "Economía social y empresa de inserción" }, { href: "/proyectos/etica-ia-calidad-informacion", label: "Contra la desinformación" }],
   },
   {
     letter: "D", title: "Desarrollo sostenible, territorio y medio ambiente",
@@ -61,7 +61,7 @@ export const FIN_GROUPS: FinGroup[] = [
       [18, "La protección del medio ambiente y de la biodiversidad, la lucha contra el cambio climático, la transición energética justa, la movilidad sostenible y compartida, la gestión sostenible de los recursos y la economía circular."],
       [19, "El desarrollo comunitario, la cohesión territorial y la cooperación entre territorios, incluido el hermanamiento de ciudades."],
     ],
-    links: [{ href: "/areas/rural-medio-ambiente", label: "Rural y medio ambiente" }, { href: "/proyectos/inicia-en-ruta", label: "Movilidad solidaria compartida" }, { href: "/proyectos/reutiliza-y-forma", label: "Economía circular" }, { href: "/proyectos/coopastur-agrosocial", label: "Agroecología" }],
+    links: [{ href: "/areas/rural-medio-ambiente", label: "Rural y medio ambiente" }, { href: "/proyectos/inicia-en-ruta", label: "Movilidad solidaria compartida" }, { href: "/proyectos/eco-citizens-educacion-ambiental", label: "Educación ambiental" }, { href: "/proyectos/reciclaje-residuos-construccion", label: "Economía circular" }, { href: "/proyectos/coopastur-agrosocial", label: "Agroecología" }],
   },
   {
     letter: "E", title: "Salud, cultura, deporte y conocimiento",
@@ -71,7 +71,7 @@ export const FIN_GROUPS: FinGroup[] = [
       [22, "La investigación científica, el desarrollo y la innovación social y tecnológica, la ciberseguridad y el uso ético, seguro y responsable de la tecnología y de la inteligencia artificial, y la sensibilización sobre los riesgos globales para la humanidad."],
       [23, "La inclusión digital y el desarrollo de la sociedad de la información."],
     ],
-    links: [{ href: "/areas/digital-ia", label: "Digital e IA" }, { href: "/proyectos/inicia-civic-ai-commons", label: "IA responsable" }, { href: "/proyectos/patrimonio-comunidad-restauracion", label: "Patrimonio y comunidad" }, { href: "/proyectos/acompanamiento-social-sociosanitario", label: "Acompañamiento sociosanitario" }],
+    links: [{ href: "/areas/inicia-lab", label: "INICIA Lab: investigación" }, { href: "/areas/digital-ia", label: "Digital e IA" }, { href: "/proyectos/patrimonio-comunidad-restauracion", label: "Patrimonio y comunidad" }, { href: "/proyectos/acompanamiento-social-sociosanitario", label: "Acompañamiento sociosanitario" }],
   },
   {
     letter: "F", title: "Participación y cooperación",
@@ -80,6 +80,6 @@ export const FIN_GROUPS: FinGroup[] = [
       [25, "La cooperación para el desarrollo sostenible y la solidaridad global, conforme a los principios y objetivos de la Ley 1/2023, de 20 de febrero, de Cooperación para el Desarrollo Sostenible y la Solidaridad Global, o de la norma que la sustituya, mediante proyectos y programas de desarrollo y de acción humanitaria en los países y territorios receptores de Ayuda Oficial al Desarrollo según el Comité de Ayuda al Desarrollo de la OCDE, la educación para el desarrollo sostenible y la ciudadanía global y la sensibilización de la sociedad, así como la cooperación europea e internacional entre organizaciones de la sociedad civil."],
       [26, "El fortalecimiento institucional de las entidades sin ánimo de lucro y de la sociedad civil organizada."],
     ],
-    links: [{ href: "/areas/voluntariado", label: "Voluntariado" }, { href: "/proyectos/juventud-europea", label: "Juventud europea" }, { href: "/proyectos/inicia-automatizacion-digital", label: "Apoyo digital a ONG" }, { href: "/convenios", label: "Convenios y colaboración" }],
+    links: [{ href: "/areas/voluntariado", label: "Voluntariado" }, { href: "/areas/cooperacion-internacional", label: "Cooperación internacional" }, { href: "/proyectos/juventud-europea", label: "Juventud europea" }, { href: "/proyectos/inicia-automatizacion-digital", label: "Apoyo digital a ONG" }, { href: "/convenios", label: "Convenios y colaboración" }],
   },
 ];
