@@ -27,6 +27,8 @@ cd "$REPO" || exit 1
 OLD=$(git rev-parse HEAD)
 git fetch -q --depth 1 origin deploy-raiola || { echo "$(date '+%F %T') ERROR fetch failed" >>"$LOG"; exit 1; }
 NEW=$(git rev-parse FETCH_HEAD)
+# Every 5 minutes (this cron): let the account server retry any e-mail/sheet copy that Google did not take yet.
+curl -s -m 20 "https://iniciafoundation.org/api/cuenta.php?a=health" >/dev/null 2>&1 || true
 [ "$OLD" = "$NEW" ] && [ -z "$FORCE" ] && [ ! -f "$HOME/deploy/FORCE" ] && exit 0
 rm -f "$HOME/deploy/FORCE"
 git reset -q --hard FETCH_HEAD

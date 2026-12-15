@@ -53,10 +53,14 @@ function db(): PDO {
   return $pdo;
 }
 
-/** Cheap periodic cleaning on ~2 % of requests: expired tokens/sessions, sent payloads, accounts deleted > 30 days ago. Retries unsent items. */
+/** Retries on every request; cleaning on ~2 % of requests: expired tokens/sessions, sent payloads, accounts deleted > 30 days ago. Retries unsent items. */
 function housekeeping(PDO $pdo): void {
-  if (random_int(1, 50) !== 1) return;
   $now = time();
+  // Retries run on every request (cheap): anything not delivered after a minute is offered to Apps Script again (max 5 tries).
+  $retry = $pdo->prepare('SELECT id FROM outbox WHERE done_at IS NULL AND tries < 5 AND created_at < ? AND (claimed_at IS NULL OR claimed_at < ?) LIMIT 3');
+  $retry->execute([$now - 60, $now - 600]);
+  foreach ($retry->fetchAll() as $r) ping($r['id']);
+  if (random_int(1, 50) !== 1) return;
   $pdo->prepare('DELETE FROM login_tokens WHERE expires_at < ?')->execute([$now - 86400]);
   $pdo->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute([$now]);
   $pdo->prepare('DELETE FROM rate WHERE at < ?')->execute([$now - 86400]);
@@ -68,9 +72,6 @@ function housekeeping(PDO $pdo): void {
     $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$u['id']]);
     queue_item('sync', ['estado' => 'borrada definitivamente', 'id' => (int)$u['id'], 'email' => $u['email'], 'purge' => true]);
   }
-  $retry = $pdo->prepare('SELECT id FROM outbox WHERE done_at IS NULL AND tries < 5 AND created_at < ? AND (claimed_at IS NULL OR claimed_at < ?) LIMIT 3');
-  $retry->execute([$now - 60, $now - 600]);
-  foreach ($retry->fetchAll() as $r) ping($r['id']);
 }
 
 /** Send the answer, close the connection, THEN ping Apps Script — the person never waits for Google. */
