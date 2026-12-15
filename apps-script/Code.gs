@@ -233,14 +233,53 @@ function doPost(e) {
   }
 }
 
+/**
+ * Who else receives each type of request (private tab «Avisos», never published on the website).
+ * Columns: tipo | correos | nota. «tipo» = voluntariado, organizacion, donar, ayuda, otro, aprender, ensenar,
+ * colabora_lab, economia, idea — or «todos». «correos» = one or more addresses separated by commas.
+ * The President's address (CONFIG.NOTIFY_EMAIL) always receives everything; these people get a copy.
+ * The tab is created automatically with one empty row per type the first time it is needed.
+ */
+function routingEmails_(tipo) {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get('avisos_v1');
+  let table = cached ? JSON.parse(cached) : null;
+  if (!table) {
+    const ss = sheet_();
+    let tab = ss.getSheetByName('Avisos');
+    if (!tab) {
+      tab = ensureSheet_(ss, 'Avisos', ['tipo', 'correos', 'nota']);
+      const types = Object.keys(TYPE_NAMES);
+      tab.getRange(2, 1, types.length + 1, 3).setValues(
+        [['todos', '', 'Copia de TODAS las solicitudes (además de ' + CONFIG.NOTIFY_EMAIL + ')']]
+          .concat(types.map(t => [t, '', TYPE_NAMES[t] + ' — correos separados por comas'])));
+      tab.setColumnWidth(1, 140); tab.setColumnWidth(2, 360); tab.setColumnWidth(3, 420);
+    }
+    table = {};
+    const values = tab.getLastRow() > 1 ? tab.getRange(2, 1, tab.getLastRow() - 1, 2).getValues() : [];
+    values.forEach(([t, mails]) => {
+      const key = String(t || '').trim().toLowerCase();
+      const list = String(mails || '').split(/[,;\s]+/).map(m => m.trim().toLowerCase()).filter(m => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m));
+      if (key && list.length) table[key] = (table[key] || []).concat(list);
+    });
+    cache.put('avisos_v1', JSON.stringify(table), 300);
+  }
+  const all = (table.todos || []).concat(table[tipo] || []);
+  return all.filter((m, i) => all.indexOf(m) === i && m !== String(CONFIG.NOTIFY_EMAIL).toLowerCase());
+}
+
 function notifyTeam_(tipo, columns, row, ref, mandate) {
   const lines = columns.map((column, i) => row[i] ? `${column}: ${row[i]}` : '').filter(Boolean).join('\n');
   const urgent = row[columns.indexOf('urgente')] === 'sí' ? '[URGENTE] ' : '';
   // Derechos y Justicia volunteers are tagged so the area's coordination sees them first.
   const dj = tipo === 'voluntariado' && String(row[columns.indexOf('areas')] || '').indexOf('derechos') !== -1 ? '[DJ] ' : '';
   const sepa = mandate ? `\n\nMandato SEPA firmado: ${mandate.ref} · ${mandate.amount} € ${mandate.period}\nPDF: ${mandate.pdfUrl}\nRegistro de socios SEPA (confidencial): ${mandate.sheetUrl}` : '';
+  let copies = [];
+  // SEPA mandates (bank data, confidential register) are never copied to other people.
+  if (!mandate) { try { copies = routingEmails_(tipo); } catch (e) { console.error('Avisos: ' + e); } } // routing must never block a request
   MailApp.sendEmail({
     to: CONFIG.NOTIFY_EMAIL,
+    cc: copies.join(','),
     subject: `${urgent}${dj}Nueva solicitud web · ${TYPE_NAMES[tipo]}${mandate ? ' · SEPA' : ''} · ${ref}`,
     body: `${lines}${sepa}\n\nHoja de solicitudes: ${sheet_().getUrl()}`,
     name: 'Web INICIA',
