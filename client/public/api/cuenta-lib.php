@@ -14,7 +14,7 @@ const LIST_FIELDS = ['roles' => ['voluntariado', 'socio', 'donante', 'organizaci
   'networks' => ['telegram', 'whatsapp', 'instagram', 'facebook', 'linkedin', 'youtube', 'tiktok', 'x', 'threads', 'bluesky', 'newsletter']];
 
 /** Public OAuth client id of the free Google Cloud project «INICIA Cuenta» (empty = Google button hidden). Not a secret. */
-const GOOGLE_CLIENT_ID = '';
+const GOOGLE_CLIENT_ID = '675704426061-od0guaoud4t4ovm8q76c753ktd22v9i6.apps.googleusercontent.com';
 /** Own sites allowed to use «Entrar con Inicia». */
 const SSO_SITES = ['iniciaworld.com', 'www.iniciaworld.com', 'iniciajoven.org', 'www.iniciajoven.org'];
 
