@@ -192,6 +192,7 @@ export function RequestForm({ initialType, project, compact = false }: { initial
     <p className="mx-auto mt-4 max-w-md leading-7 text-slate-300">{t.done.next}</p>
     {sepaActive && <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#F0D893]">{sc.doneNote}</p>}
     <div className="mt-7 flex flex-wrap justify-center gap-3"><button type="button" onClick={reset} className="min-h-11 rounded-full border border-[#D6B25E]/20 px-5 py-2 text-sm font-bold text-[#EEE7D7]">{t.done.again}</button><Link href="/" className="inline-flex min-h-11 items-center rounded-full bg-[#D6B25E] px-5 py-2 text-sm font-bold text-[#120D05]">{t.done.home}</Link></div>
+    {type !== "ayuda" && <AccountInvite email={s("email")} />}
     <FollowUs compact source={`form_${type ?? "otro"}`} />
     <AltavozInvite />
   </div>;
@@ -319,4 +320,21 @@ export function RequestForm({ initialType, project, compact = false }: { initial
       <div className="flex flex-wrap justify-between gap-3"><button type="button" onClick={() => setStep(2)} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-[#EEE7D7]"><ArrowLeft className="mr-1 h-4 w-4" />{t.back}</button><button type="submit" disabled={state === "sending"} className="inline-flex min-h-12 items-center rounded-full bg-[#D6B25E] px-7 text-sm font-bold text-[#120D05] shadow-[0_8px_22px_rgba(214,178,94,.35)] disabled:opacity-60">{state === "sending" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t.sending}</> : <><Send className="mr-2 h-4 w-4" />{t.send}</>}</button></div>
     </div>}
   </form>;
+}
+
+/** After a request: one tap to open a Cuenta Inicia with the same e-mail (profile, CV, choices). Not shown to people asking for help. */
+const ACCOUNT_INVITE: Record<string, [string, string, string]> = {
+  es: ["Crea tu cuenta Inicia", "Completa tu perfil, sube tu CV y elige cómo quieres colaborar. Sin contraseñas.", "Crear mi cuenta"],
+  en: ["Create your Inicia account", "Complete your profile, upload your CV and choose how you want to help. No passwords.", "Create my account"],
+  ru: ["Создайте аккаунт Inicia", "Заполните профиль, загрузите резюме и выберите, как хотите помогать. Без паролей.", "Создать аккаунт"],
+  uk: ["Створіть акаунт Inicia", "Заповніть профіль, завантажте резюме й оберіть, як хочете допомагати. Без паролів.", "Створити акаунт"],
+  ast: ["Crea la to cuenta Inicia", "Completa'l to perfil, xubi'l to CV y escueyi cómo quies collaborar. Ensin contraseñes.", "Crear la mio cuenta"],
+};
+function AccountInvite({ email }: { email: string }) {
+  const [locale] = useLocale();
+  const [title, text, cta] = ACCOUNT_INVITE[locale] ?? ACCOUNT_INVITE.es;
+  return <div className="mx-auto mt-8 max-w-md rounded-2xl border border-[#D6B25E]/40 bg-[#0A1424] p-5 text-left">
+    <p className="font-serif text-2xl text-[#F0D893]">{title}</p><p className="mt-2 text-sm leading-6 text-slate-300">{text}</p>
+    <Link href={`/cuenta${email ? `?email=${encodeURIComponent(email)}` : ""}`} onClick={() => track("account_invite_click", {})} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#D6B25E] px-5 text-sm font-bold text-[#120D05]">{cta}</Link>
+  </div>;
 }

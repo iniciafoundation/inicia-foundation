@@ -336,6 +336,7 @@ function doGet(e) {
     if (!isOlaCode_(ref)) return json_({ ok: false });
     return json_(Object.assign({ ok: true }, olaRead_(ref)));
   }
+  if (action === 'cuentaPull') return json_(cuentaPull_(e.parameter.id));
   if (action !== 'content') return json_({ ok: true, service: 'INICIA web' });
   const cache = CacheService.getScriptCache();
   const cached = cache.get('content');
@@ -804,4 +805,87 @@ function saveConvenio_(data, requestRef) {
 function convenioReply_(email, name, requestRef, c) {
   MailApp.sendEmail({ to: email, subject: `Convenio de colaboración con ${CONFIG.ORG_NAME} · ${c.ref}`, name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL, attachments: [c.pdf],
     body: `Hola ${name.split(' ')[0] || ''}:\n\nGracias por querer colaborar con ${CONFIG.ORG_NAME}. Adjuntamos el convenio que acabas de firmar en nombre de tu entidad (referencia ${c.ref}).\n\nLo revisaremos y te enviaremos la copia final con nuestra contrafirma. Si necesitas cambiar algo, responde a este correo.\n\nUn saludo,\n${CONFIG.ORG_NAME}\n${CONFIG.SITE_URL}\n\n(${requestRef})` + followLine_('es') });
+}
+
+/* ---------- Cuenta Inicia (accounts on the Raiola server, page /cuenta) ----------
+ * The account server queues each e-mail / sheet copy / CV with a random one-time id and pings this script with it.
+ * This script PULLS the item from the server (so nobody can make it send arbitrary mail), does the work as the
+ * organisation (mail from Google Workspace, row in tab «Cuentas», CV into a confidential Drive folder) and marks it done. */
+const CUENTA_OUTBOX = CONFIG.SITE_URL + '/api/cuenta-outbox.php';
+const CUENTA_COLUMNS = ['id', 'n_miembro', 'alta', 'actualizada', 'estado', 'nombre', 'email', 'telefono', 'ciudad', 'pais', 'idioma_web', 'idiomas',
+  'roles', 'areas', 'habilidades', 'intereses', 'disponibilidad', 'experiencia', 'motivacion', 'enlaces', 'sobre_mi', 'redes', 'usuario_redes',
+  'newsletter', 'fotos', 'compartir_socios', 'cv'];
+
+function cuentaPull_(id) {
+  id = String(id || '');
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(id)) return { ok: false };
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false, error: 'busy' };
+  try {
+    const res = UrlFetchApp.fetch(CUENTA_OUTBOX + '?id=' + encodeURIComponent(id), { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return { ok: false, error: 'pull ' + res.getResponseCode() };
+    const item = JSON.parse(res.getContentText());
+    const p = item.payload || {};
+    let extra = '';
+    if (item.kind === 'mail') {
+      MailApp.sendEmail({ to: p.to, subject: p.subject, body: p.text, htmlBody: p.html, name: CONFIG.ORG_NAME, replyTo: 'info@iniciafoundation.org' });
+    } else if (item.kind === 'sync') {
+      cuentaSync_(p);
+    } else if (item.kind === 'cv') {
+      const file = cuentaCvFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(p.data), p.mime, p.name));
+      const url = file.getUrl();
+      cuentaSync_({ id: p.user_id, email: p.email, cv: url, estado: 'CV recibido', onlyCv: true });
+      extra = '&url=' + encodeURIComponent(url);
+    } else return { ok: false, error: 'kind' };
+    UrlFetchApp.fetch(CUENTA_OUTBOX + '?id=' + encodeURIComponent(id) + '&done=1' + extra, { muteHttpExceptions: true });
+    return { ok: true };
+  } catch (err) {
+    console.error('cuentaPull: ' + err);
+    return { ok: false, error: 'error' };
+  } finally { lock.releaseLock(); }
+}
+
+function cuentaCvFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('CUENTA_CV_FOLDER_ID');
+  if (id) return DriveApp.getFolderById(id);
+  const folder = DriveApp.createFolder('INICIA — CV de cuentas y voluntariado (confidencial)');
+  props.setProperty('CUENTA_CV_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+/** One row per account in the private tab «Cuentas» of the requests sheet (updated in place, never duplicated). */
+function cuentaSync_(p) {
+  const ss = sheet_();
+  const tab = ensureSheet_(ss, 'Cuentas', CUENTA_COLUMNS);
+  const ids = tab.getLastRow() > 1 ? tab.getRange(2, 1, tab.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : [];
+  const at = ids.indexOf(String(p.id));
+  const now = Utilities.formatDate(new Date(), 'Europe/Madrid', 'dd/MM/yyyy HH:mm');
+  const rowNum = at === -1 ? tab.getLastRow() + 1 : at + 2;
+  const old = at === -1 ? [] : tab.getRange(rowNum, 1, 1, CUENTA_COLUMNS.length).getValues()[0];
+  const list = v => Array.isArray(v) ? v.join(', ') : (v || '');
+  const yes = v => v ? 'sí' : 'no';
+  let row;
+  if (p.purge) {
+    // Account erased after 30 days: personal data leave the sheet too; only the id and the fact remain.
+    row = CUENTA_COLUMNS.map((c, i) => c === 'id' ? p.id : c === 'estado' ? 'borrada definitivamente' : c === 'actualizada' ? now : (c === 'alta' || c === 'n_miembro' ? (old[i] || '') : ''));
+  } else if (p.onlyCv) {
+    row = CUENTA_COLUMNS.map((c, i) => c === 'cv' ? p.cv : c === 'actualizada' ? now : c === 'id' ? p.id : c === 'email' ? (old[i] || p.email) : (old[i] || ''));
+  } else {
+    const v = { id: p.id, n_miembro: p.member_no || '', alta: old[2] || now, actualizada: now, estado: p.estado, nombre: p.display_name, email: p.email, telefono: p.phone,
+      ciudad: p.city, pais: p.country, idioma_web: p.lang, idiomas: p.languages, roles: list(p.roles), areas: list(p.areas), habilidades: p.skills,
+      intereses: p.interests, disponibilidad: p.availability, experiencia: p.experience, motivacion: p.motivation, enlaces: p.links, sobre_mi: p.bio,
+      redes: list(p.networks), usuario_redes: p.social_handle, newsletter: yes(p.newsletter), fotos: yes(p.fotos), compartir_socios: yes(p.compartir_socios), cv: old[CUENTA_COLUMNS.indexOf('cv')] || '' };
+    row = CUENTA_COLUMNS.map(c => clean_(v[c] === undefined ? '' : String(v[c])));
+  }
+  tab.getRange(rowNum, 1, 1, CUENTA_COLUMNS.length).setValues([row]);
+  if (at === -1 && !p.purge && !p.onlyCv) {
+    const tipo = (p.roles || []).indexOf('voluntariado') !== -1 ? 'voluntariado' : 'otro';
+    let copies = [];
+    try { copies = routingEmails_(tipo); } catch (e) { console.error('Avisos: ' + e); }
+    const lines = CUENTA_COLUMNS.map((c, i) => row[i] ? c + ': ' + row[i] : '').filter(Boolean).join('\n');
+    MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, cc: copies.join(','), subject: 'Nueva cuenta Inicia · nº ' + (p.member_no || '') + ' · ' + (p.display_name || ''),
+      body: lines + '\n\nPestaña «Cuentas»: ' + ss.getUrl(), name: 'Web INICIA' });
+    tgTeam_('👤 Nueva cuenta Inicia nº ' + (p.member_no || '') + ' · ' + (p.display_name || '') + ' · ' + list(p.roles));
+  }
 }

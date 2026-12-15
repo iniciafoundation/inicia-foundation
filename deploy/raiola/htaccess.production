@@ -7,6 +7,11 @@ DirectoryIndex index.html
 ErrorDocument 404 /404.html
 AddDefaultCharset utf-8
 AddType application/manifest+json .webmanifest
+# Cuenta Inicia: the shared library is never served directly; the API is never cached or indexed.
+<FilesMatch "^cuenta-lib\.php$">
+  Require all denied
+</FilesMatch>
+
 <Files "atproto-did">
   ForceType text/plain
 </Files>
