@@ -64,7 +64,8 @@ export const SOCIAL_NETWORKS = [
   { key: "social_tiktok", label: "TikTok" },
   { key: "social_x", label: "X" },
   { key: "social_telegram", label: "Telegram" },
-  { key: "social_whatsapp_canal", label: "WhatsApp" },
+  { key: "social_whatsapp_canal", label: "WhatsApp (canal)" },
+  { key: "social_whatsapp_comunidad", label: "WhatsApp (comunidad)" },
   { key: "social_threads", label: "Threads" },
   { key: "social_bluesky", label: "Bluesky" },
 ] as const;
@@ -75,6 +76,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   social_instagram: "https://www.instagram.com/inicia_found",
   social_linkedin: "https://www.linkedin.com/company/iniciafoundation",
   social_youtube: "https://www.youtube.com/@IniciaFoundation",
+  social_whatsapp_canal: "https://whatsapp.com/channel/0029Vb9X7hgJP210G7xdy02r",
   pago_bizum_codigo: DONATION.bizumCode,
   pago_tarjeta_enlace: DONATION.cardLink,
   pago_teaming_enlace: DONATION.teamingLink,
