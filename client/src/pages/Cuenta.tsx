@@ -16,6 +16,14 @@ type User = {
 };
 type Form = Omit<User, "email" | "lang" | "cv_name" | "cv_status" | "member_no" | "registered" | "consents" | "birth_year" | "age_band"> & { birth_year: string; age: "" | "18plus" | "14_17"; terms: boolean; c_newsletter: boolean; c_photo_publish: boolean; c_share_with_partners: boolean; c_map_point: boolean };
 
+/** Community group on Telegram (topics: welcome, announcements, volunteering, projects, INICIA World, PR, countries, questions). */
+const TELEGRAM_COMMUNITY = "https://t.me/+8r0zJ2WUicBiN2Q0";
+const COMMUNITY_TEXT: Record<string, [string, string]> = {
+  es: ["Únete a la Comunidad Inicia", "Grupo de Telegram con temas: voluntariado, proyectos, INICIA World, países y preguntas."],
+  en: ["Join the Inicia Community", "Telegram group with topics: volunteering, projects, INICIA World, countries and questions."],
+  ru: ["Присоединяйтесь к сообществу Inicia", "Группа в Telegram с темами: волонтёрство, проекты, INICIA World, страны и вопросы."],
+  uk: ["Долучайтеся до спільноти Inicia", "Група в Telegram з темами: волонтерство, проєкти, INICIA World, країни та питання."],
+};
 const NETWORK_NAMES: Record<string, string> = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", youtube: "YouTube", tiktok: "TikTok", x: "X", threads: "Threads", bluesky: "Bluesky" };
 
 async function api<T = any>(action: string, body?: unknown, file?: File): Promise<{ status: number; data: T & { ok?: boolean; error?: string } }> {
@@ -253,6 +261,7 @@ export default function Cuenta() {
           <button disabled={busy} className="inline-flex min-h-12 items-center rounded-full bg-[#D6B25E] px-7 font-bold text-[#120D05] disabled:opacity-60">{user.registered ? t.save : t.create}</button>
         </form>
 
+        {user.registered && <a href={TELEGRAM_COMMUNITY} target="_blank" rel="noreferrer" onClick={() => { try { (window as any).gtag?.("event", "join_community", { network: "telegram" }); } catch { /* optional */ } }} className="flex items-center justify-between gap-4 rounded-3xl border border-[#D6B25E]/40 bg-[#0A1424] p-6 hover:border-[#D6B25E]"><span><span className="block font-serif text-2xl text-[#F0D893]">{COMMUNITY_TEXT[lang][0]}</span><span className="mt-1 block text-sm text-slate-300">{COMMUNITY_TEXT[lang][1]}</span></span><span className="rounded-full bg-[#D6B25E] px-5 py-2.5 text-sm font-bold text-[#120D05]">Telegram</span></a>}
         {showFollow && <FollowUs source="cuenta" />}
 
         {user.registered && <div className={card}>

@@ -214,5 +214,6 @@ function welcome_mail(string $l, array $u): array {
   ][$l] ?? null;
   if (!$t) return welcome_mail('es', $u);
   $link = SITE . '/cuenta';
-  return [$t[0], $t[1] . "\n\n" . $link . "\n\n" . $t[3], mail_html($t[0], $t[1], $t[2], $link, $t[3])];
+  $tg = ['es' => 'Comunidad Inicia en Telegram', 'en' => 'Inicia Community on Telegram', 'ru' => 'Сообщество Inicia в Telegram', 'uk' => 'Спільнота Inicia в Telegram'][$l] . ': https://t.me/+8r0zJ2WUicBiN2Q0';
+  return [$t[0], $t[1] . "\n\n" . $link . "\n\n" . $tg . "\n\n" . $t[3], mail_html($t[0], $t[1], $t[2], $link, $tg . ' · ' . $t[3])];
 }
