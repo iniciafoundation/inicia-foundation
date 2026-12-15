@@ -38,8 +38,16 @@ if [ ! -f index.html ] || [ "$PAGES" -lt 40 ] || [ ! -f "_raiola/htaccess.$MODE"
 fi
 
 rsync -a --delete \
-  --exclude='.git' --exclude='_raiola' --exclude='.well-known' --exclude='.htaccess' \
+  --exclude='.git' --exclude='_raiola' --exclude='.well-known/acme-challenge/' --exclude='.well-known/pki-validation/' --exclude='.htaccess' \
   --exclude='.user.ini' --exclude='php.ini' --exclude='google*.html' --exclude='BingSiteAuth.xml' \
   ./ "$TARGET/"
 cp "_raiola/htaccess.$MODE" "$TARGET/.htaccess"
 echo "$(date '+%F %T') OK $(git log -1 --format=%s) -> $TARGET ($MODE, $PAGES pages)" >>"$LOG"
+
+# Self-update: the next run uses the deploy.sh shipped with the build (CRLF stripped), so server-side
+# changes never need manual copying again. Only replaced when the new script passes a bash syntax check.
+if [ -f _raiola/deploy.sh ] && ! cmp -s <(tr -d '\r' < _raiola/deploy.sh) "$HOME/deploy/deploy.sh"; then
+  tr -d '\r' < _raiola/deploy.sh > "$HOME/deploy/deploy.sh.new" && bash -n "$HOME/deploy/deploy.sh.new" \
+    && mv "$HOME/deploy/deploy.sh.new" "$HOME/deploy/deploy.sh" && chmod 755 "$HOME/deploy/deploy.sh" \
+    && echo "$(date '+%F %T') deploy.sh updated from build" >>"$LOG"
+fi
