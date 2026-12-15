@@ -91,3 +91,12 @@ Members marked `baja`, `devuelto` or `pausado` are skipped; `trimestral` and `an
 Скрыто до вашего решения (по умолчанию `no` во вкладке «Ajustes»):
 - `contador_mostrar` = `si` — показать на странице «Sé nuestro altavoz» счётчик сообщества. Считаются строки заявок, кроме отмеченных «Descartada».
 - `impacto_mostrar` = `si` — показать на странице «Donar» блок «Qué hace tu aportación». Строки `impacto_1`…`impacto_6` в формате `10|una cesta básica de alimentos para una familia`. Только реальные цифры.
+
+## Автоматическая доставка из GitHub (с 15.12.2026)
+
+Код `Code.gs`, `Social.gs`, `Telegram.gs` больше не вставляется вручную. Отдельный проект Apps Script
+«INICIA — Autodespliegue desde GitHub» (владелец direccion@, код в `apps-script/autodeploy/`) каждые 15 минут
+сверяет ветку `main`: проверяет, что код компилируется, что в Google его никто не правил руками,
+загружает в проект «INICIA WEB», выпускает новую версию в ту же веб-реализацию (URL не меняется),
+проверяет `?action=content` и при сбое возвращает прежнюю версию. Итог — письмо на direccion@.
+Правки делать только в GitHub (`apps-script/*.gs`).
