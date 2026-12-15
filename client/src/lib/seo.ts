@@ -18,9 +18,13 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
     title: `Nuestra misión: acompañar a familias en Asturias | ${brand}`,
     description: "Desde 2021 INICIA Foundation acompaña en Gijón y Asturias a familias desplazadas por la guerra de Ucrania, personas migrantes y vecinos vulnerables: trámites, empleo y ayuda material.",
   },
+  "/fines": {
+    title: `Fines y objetivos de la asociación | ${brand}`,
+    description: "Los 26 fines de Inicia Foundation: derechos humanos, igualdad, inclusión, empleo, economía social, medio ambiente, salud, cultura, IA responsable y cooperación.",
+  },
   "/ideologia": {
-    title: `Ideología y compromiso cívico | ${brand}`,
-    description: "Conoce los principios de dignidad, participación, cooperación responsable y desarrollo comunitario que guían a INICIA Foundation.",
+    title: `Ideología, valores y principios | ${brand}`,
+    description: "El ideario de Inicia Foundation: dignidad de cada vida, la palabra dada, la regla de oro, justicia igual para todas las personas y de la asistencia a la autonomía.",
   },
   "/proyectos": {
     title: `Proyectos sociales en Asturias | ${brand}`,

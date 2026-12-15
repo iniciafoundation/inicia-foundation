@@ -14,6 +14,9 @@ type IdeologyCopy = {
   practiceTitle: string;
   practiceText: string;
   cta: string;
+  ideaTitle: string;
+  ideaIntro: string;
+  ideas: string[];
 };
 
 const copy: Record<Locale, IdeologyCopy> = {
@@ -28,7 +31,10 @@ const copy: Record<Locale, IdeologyCopy> = {
     ],
     practiceTitle: "De los principios a la práctica.",
     practiceText: "Los principios no sustituyen la evaluación individual de cada situación, la normativa aplicable ni la competencia de servicios públicos o profesionales especializados. Guían la forma en que INICIA informa, colabora y diseña sus iniciativas.",
-    cta: "Consultar misión y fines",
+    cta: "Consultar los fines",
+    ideaTitle: "Nuestro ideario.",
+    ideaIntro: "Inicia Foundation actúa como integradora: une personas, conocimiento, recursos e instituciones para eliminar las causas de los problemas y no solo sus consecuencias. La ayuda directa es la puerta de entrada; el cambio real en la vida de las personas es la meta.",
+    ideas: ["Una persona vale lo que vale su palabra.", "Trata a los demás como quieres que te traten a ti.", "La vida de cada persona tiene un valor propio.", "La justicia es igual para todas las personas.", "La ayuda debe eliminar las causas de los problemas, no convertirlos en una fuente permanente de beneficio.", "El interés personal y el bien común pueden reforzarse mutuamente.", "Crecer por uno mismo, sin pasar por encima de los demás.", "La participación formal no sustituye a la contribución real.", "El apoyo a un pueblo se mide por si las personas corrientes reciben ayuda real.", "La tecnología sirve a las personas y está bajo un control humano responsable.", "El conocimiento debe convertirse en oportunidades prácticas.", "El desarrollo social exige pensamiento sistémico.", "Los recursos sin usar deben convertirse en fuente de nuevas oportunidades.", "La justicia exige reglas iguales y atención a las circunstancias reales.", "El resultado se mide por los cambios reales, no por las declaraciones.", "De la asistencia a la autonomía. De la ayuda puntual a las oportunidades sostenibles."],
   },
   en: {
     title: "Ideology and principles of action.",
@@ -41,7 +47,10 @@ const copy: Record<Locale, IdeologyCopy> = {
     ],
     practiceTitle: "From principles to practice.",
     practiceText: "These principles do not replace the individual assessment of each situation, the applicable regulations or the competence of public services and specialised professionals. They guide the way INICIA informs, collaborates and designs its initiatives.",
-    cta: "See our mission and purposes",
+    cta: "See our purposes",
+    ideaTitle: "Our creed.",
+    ideaIntro: "Inicia Foundation acts as an integrator: it brings together people, knowledge, resources and institutions to remove the causes of problems, not only their consequences. Direct help is the way in; real change in people's lives is the goal.",
+    ideas: ["A person is worth as much as their word.", "Treat others as you would like to be treated.", "Every person's life has a value of its own.", "Justice is the same for everyone.", "Help should remove the causes of problems, not turn them into a permanent source of profit.", "Personal interest and the common good can strengthen each other.", "Grow for yourself, without stepping over others.", "Formal participation is no substitute for real contribution.", "Support for a people is measured by whether ordinary people receive real help.", "Technology serves people and remains under responsible human control.", "Knowledge must become practical opportunities.", "Social development requires systemic thinking.", "Unused resources should become a source of new opportunities.", "Justice requires equal rules and attention to real circumstances.", "Results are measured by real change, not by declarations.", "From assistance to autonomy. From one-off help to lasting opportunities."],
   },
   ru: {
     title: "Идеология и принципы деятельности.",
@@ -54,7 +63,10 @@ const copy: Record<Locale, IdeologyCopy> = {
     ],
     practiceTitle: "От принципов к практике.",
     practiceText: "Принципы не заменяют индивидуальной оценки каждой ситуации, применимых норм и компетенции государственных служб или профильных специалистов. Они определяют то, как INICIA информирует, сотрудничает и разрабатывает свои инициативы.",
-    cta: "Миссия и уставные цели",
+    cta: "Уставные цели",
+    ideaTitle: "Наш идеал.",
+    ideaIntro: "Inicia Foundation действует как интегратор: соединяет людей, знания, ресурсы и институты, чтобы устранять причины проблем, а не только последствия. Непосредственная помощь — точка входа; реальные изменения в жизни людей — цель.",
+    ideas: ["Человек стоит столько, сколько стоит его слово.", "Относись к другим так, как хочешь, чтобы относились к тебе.", "Жизнь каждого человека обладает самостоятельной ценностью.", "Справедливость одинакова для всех людей.", "Помощь должна устранять причины проблем, а не делать их источником постоянной выгоды.", "Личный интерес и общественное благо могут усиливать друг друга.", "Развиваться ради себя, не переступая через других.", "Формальное участие не заменяет реального вклада.", "Поддержка народа измеряется тем, получают ли обычные люди реальную помощь.", "Технологии служат человеку и находятся под ответственным человеческим контролем.", "Знания должны превращаться в практические возможности.", "Общественное развитие требует системного мышления.", "Неиспользованные ресурсы должны становиться источником новых возможностей.", "Справедливость требует равных правил и внимания к реальным обстоятельствам.", "Результат оценивается по фактическим изменениям, а не по декларациям.", "От разовой помощи — к самостоятельности. От временной поддержки — к устойчивым возможностям."],
   },
   uk: {
     title: "Ідеологія та принципи діяльності.",
@@ -67,7 +79,10 @@ const copy: Record<Locale, IdeologyCopy> = {
     ],
     practiceTitle: "Від принципів до практики.",
     practiceText: "Принципи не замінюють індивідуальної оцінки кожної ситуації, чинних норм і компетенції державних служб чи профільних фахівців. Вони визначають те, як INICIA інформує, співпрацює та розробляє свої ініціативи.",
-    cta: "Місія та статутні цілі",
+    cta: "Статутні цілі",
+    ideaTitle: "Наш ідеал.",
+    ideaIntro: "Inicia Foundation діє як інтегратор: поєднує людей, знання, ресурси та інституції, щоб усувати причини проблем, а не лише наслідки. Безпосередня допомога — точка входу; реальні зміни в житті людей — мета.",
+    ideas: ["Людина варта стільки, скільки варте її слово.", "Стався до інших так, як хочеш, щоб ставилися до тебе.", "Життя кожної людини має самостійну цінність.", "Справедливість однакова для всіх людей.", "Допомога має усувати причини проблем, а не робити їх джерелом постійної вигоди.", "Особистий інтерес і суспільне благо можуть посилювати одне одного.", "Розвиватися заради себе, не переступаючи через інших.", "Формальна участь не замінює реального внеску.", "Підтримка народу вимірюється тим, чи отримують звичайні люди реальну допомогу.", "Технології служать людині й перебувають під відповідальним людським контролем.", "Знання мають перетворюватися на практичні можливості.", "Суспільний розвиток потребує системного мислення.", "Невикористані ресурси мають ставати джерелом нових можливостей.", "Справедливість вимагає рівних правил і уваги до реальних обставин.", "Результат оцінюється за фактичними змінами, а не за деклараціями.", "Від разової допомоги — до самостійності. Від тимчасової підтримки — до сталих можливостей."],
   },
   ast: {
     title: "Ideoloxía y principios d'aición.",
@@ -80,7 +95,10 @@ const copy: Record<Locale, IdeologyCopy> = {
     ],
     practiceTitle: "De los principios a la práctica.",
     practiceText: "Los principios nun sustituyen la evaluación individual de cada situación, la normativa aplicable nin la competencia de servicios públicos o profesionales especializaos. Guíen la forma na qu'INICIA informa, collabora y diseña les sos iniciatives.",
-    cta: "Consultar misión y fines",
+    cta: "Consultar los fines",
+    ideaTitle: "Nuestro ideario.",
+    ideaIntro: "Inicia Foundation actúa como integradora: une personas, conocimiento, recursos e instituciones para eliminar las causas de los problemas y no solo sus consecuencias. La ayuda directa es la puerta de entrada; el cambio real en la vida de las personas es la meta.",
+    ideas: ["Una persona vale lo que vale su palabra.", "Trata a los demás como quieres que te traten a ti.", "La vida de cada persona tiene un valor propio.", "La justicia es igual para todas las personas.", "La ayuda debe eliminar las causas de los problemas, no convertirlos en una fuente permanente de beneficio.", "El interés personal y el bien común pueden reforzarse mutuamente.", "Crecer por uno mismo, sin pasar por encima de los demás.", "La participación formal no sustituye a la contribución real.", "El apoyo a un pueblo se mide por si las personas corrientes reciben ayuda real.", "La tecnología sirve a las personas y está bajo un control humano responsable.", "El conocimiento debe convertirse en oportunidades prácticas.", "El desarrollo social exige pensamiento sistémico.", "Los recursos sin usar deben convertirse en fuente de nuevas oportunidades.", "La justicia exige reglas iguales y atención a las circunstancias reales.", "El resultado se mide por los cambios reales, no por las declaraciones.", "De la asistencia a la autonomía. De la ayuda puntual a las oportunidades sostenibles."],
   },
 };
 
@@ -90,8 +108,9 @@ export default function Ideology() {
   return <main className="min-h-screen bg-[#060A12] text-[#EEE7D7]"><OriginalSiteNavigation />
     <section className="relative isolate overflow-hidden bg-[#060A12] text-white pt-28 pb-24"><img src="/assets/photos/river-1920.webp" srcSet="/assets/photos/river-480.webp 480w, /assets/photos/river-720.webp 720w, /assets/photos/river-960.webp 960w, /assets/photos/river-1920.webp 1920w" sizes="100vw" alt="Río entre montañas al amanecer: principios y compromiso cívico de INICIA Foundation" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#060A12] via-[#060A12]/80 to-[#060A12]/25" /><div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-[#060A12] to-transparent" /><div className="mx-auto max-w-7xl px-5"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#D6B25E]">INICIA Foundation</p><h1 className="mt-4 max-w-4xl font-serif text-5xl leading-tight md:text-7xl">{t.title}</h1><p className="mt-7 max-w-3xl text-lg leading-8 text-slate-200">{t.intro}</p></div></section>
     <section className="mx-auto max-w-7xl px-5 py-20"><div className="grid gap-5 md:grid-cols-2">{t.principles.map(([title, text], index) => { const Icon = PRINCIPLE_ICONS[index]; return <article key={title} className="rounded-3xl border border-[#D6B25E]/20 bg-[#0C1320] p-8 shadow-sm"><Icon className="h-7 w-7 text-[#D6B25E]" /><h2 className="mt-5 font-serif text-3xl">{title}</h2><p className="mt-4 leading-7 text-slate-300">{text}</p></article>; })}</div>
-      <div className="mt-12 rounded-3xl bg-[#08101E] p-8 text-white md:p-10"><h2 className="font-serif text-4xl">{t.practiceTitle}</h2><p className="mt-5 max-w-3xl leading-8 text-slate-200">{t.practiceText}</p><Link href="/mision" className="mt-7 inline-flex items-center rounded-full bg-[#D6B25E] px-5 py-3 text-sm font-bold text-[#120D05]">{t.cta} <ArrowRight className="ml-2 h-4 w-4" /></Link></div>
+      <div className="mt-12 rounded-3xl bg-[#08101E] p-8 text-white md:p-10"><h2 className="font-serif text-4xl">{t.practiceTitle}</h2><p className="mt-5 max-w-3xl leading-8 text-slate-200">{t.practiceText}</p><Link href="/fines" className="mt-7 inline-flex items-center rounded-full bg-[#D6B25E] px-5 py-3 text-sm font-bold text-[#120D05]">{t.cta} <ArrowRight className="ml-2 h-4 w-4" /></Link></div>
     </section>
+    <section className="mx-auto max-w-7xl px-5 pb-4"><div className="rounded-3xl border border-[#D6B25E]/30 bg-[#0A1424] p-8 md:p-10"><h2 className="font-serif text-4xl text-[#F0D893]">{t.ideaTitle}</h2><p className="mt-4 max-w-4xl leading-8 text-slate-200">{t.ideaIntro}</p><ol className="mt-8 grid gap-x-8 gap-y-4 md:grid-cols-2">{t.ideas.map((idea, i) => <li key={idea} className="flex gap-4 leading-7"><span className="font-serif text-2xl leading-7 text-[#D6B25E]">{i + 1}</span><span className="text-slate-100">{idea}</span></li>)}</ol></div></section>
     <CtaBand /><SiteFooter />
   </main>;
 }
