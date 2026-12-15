@@ -831,14 +831,14 @@ function cuentaPull_(id) {
     } else if (item.kind === 'sync') {
       cuentaSync_(p);
     } else if (item.kind === 'cv') {
-      // The CV stays on the organisation's server; the team gets it by e-mail (attachment) and as a private link in «Cuentas».
+      // The CV stays on the organisation's server; the team gets a private download link by e-mail and in «Cuentas».
       cuentaSync_({ id: p.user_id, email: p.email, cv: p.url, onlyCv: true });
       const tipo = String(p.roles || '').indexOf('voluntariado') !== -1 ? 'voluntariado' : 'otro';
       let copies = [];
       try { copies = routingEmails_(tipo); } catch (e) { console.error('Avisos: ' + e); }
       MailApp.sendEmail({ to: CONFIG.NOTIFY_EMAIL, cc: copies.join(','), subject: 'CV recibido · cuenta Inicia · ' + (p.display_name || p.email),
         body: (p.display_name || '') + ' <' + p.email + '> ha enviado su CV desde su cuenta Inicia.\n\nEnlace privado (no reenviar fuera del equipo): ' + p.url + '\nPestaña «Cuentas»: ' + sheet_().getUrl(),
-        name: 'Web INICIA', attachments: [Utilities.newBlob(Utilities.base64Decode(p.data), p.mime, p.name)] });
+        name: 'Web INICIA' }); // no attachment: Gmail may refuse some files, the private link always works
     } else return { ok: false, error: 'kind' };
     UrlFetchApp.fetch(CUENTA_OUTBOX + '?id=' + encodeURIComponent(id) + '&done=1', { muteHttpExceptions: true });
     return { ok: true };

@@ -132,8 +132,7 @@ function action_cv(): void {
   if (!move_uploaded_file($f['tmp_name'], "$dir/$key.$ext")) out(['ok' => false, 'error' => 'upload'], 500);
   $url = SITE . '/api/cuenta-cv.php?k=' . $key;
   $mime = $ext === 'pdf' ? 'application/pdf' : ($ext === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/msword');
-  $id = queue_item('cv', ['user_id' => (int)$u['id'], 'email' => $u['email'], 'display_name' => $u['display_name'], 'roles' => $u['roles'], 'name' => $name, 'mime' => $mime, 'url' => $url,
-    'data' => base64_encode((string)file_get_contents("$dir/$key.$ext"))]);
+  $id = queue_item('cv', ['user_id' => (int)$u['id'], 'email' => $u['email'], 'display_name' => $u['display_name'], 'roles' => $u['roles'], 'name' => $name, 'mime' => $mime, 'url' => $url]);
   db()->prepare('UPDATE users SET cv_key = ?, cv_url = ? WHERE id = ?')->execute([$key, $url, $u['id']]);
   db()->prepare('UPDATE users SET cv_name = ?, cv_status = ?, updated_at = ? WHERE id = ?')->execute([$name, 'enviando', time(), $u['id']]);
   audit((int)$u['id'], 'cv', $name);
