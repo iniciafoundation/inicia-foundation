@@ -8,7 +8,8 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { SiteMetadata } from "./components/SiteMetadata";
 import { ThemeProvider } from "./contexts/ThemeContext";
 // The help assistant is loaded separately so it does not delay the page itself.
-const HelpAssistant = lazy(() => import("./components/HelpAssistant").then(m => ({ default: m.HelpAssistant })));
+// If its file cannot be fetched (weak network, Google's crawler), the page stays up without the assistant.
+const HelpAssistant = lazy(() => import("./components/HelpAssistant").then(m => ({ default: m.HelpAssistant })).catch(() => ({ default: () => null })));
 const Contact = lazy(() => import("./pages/Contact"));
 const Agreements = lazy(() => import("./pages/Agreements"));
 const Transparency = lazy(() => import("./pages/Transparency"));

@@ -49,7 +49,7 @@ export function forLocale<T extends { idioma: string }>(items: T[], locale: Loca
 export function formatDate(value: string, locale: Locale) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString({ es: "es-ES", en: "en-GB", ru: "ru-RU", uk: "uk-UA", ast: "ast-ES" }[locale], { day: "numeric", month: "long", year: "numeric" });
+  return date.toLocaleDateString({ es: "es-ES", en: "en-GB", ru: "ru-RU", uk: "uk-UA", ast: "ast-ES" }[locale], { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
 }
 
 /** Only http(s) links are accepted from the sheet. */
