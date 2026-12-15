@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Check, Download, LogOut, Mail, Trash2, Upload } from "lucide-react";
+import { Check, Download, KeyRound, LogIn, LogOut, Mail, Trash2, Upload, UserPlus } from "lucide-react";
 import { Link } from "wouter";
 import { FollowUs } from "@/components/FollowUs";
 import { OriginalSiteNavigation } from "@/components/OriginalSiteNavigation";
@@ -12,9 +12,9 @@ import { contentLocale, useLocale } from "@/lib/i18n";
 type User = {
   email: string; display_name: string; lang: string; phone: string; city: string; country: string; birth_year: number | null; languages: string;
   roles: string[]; areas: string[]; skills: string; interests: string; availability: string; experience: string; motivation: string; links: string; bio: string;
-  networks: string[]; social_handle: string; cv_name: string; cv_status: string; member_no: number | null; registered: boolean; age_band: string; consents: Record<string, boolean>;
+  networks: string[]; social_handle: string; cv_name: string; cv_status: string; member_no: number | null; registered: boolean; has_password?: boolean; age_band: string; consents: Record<string, boolean>;
 };
-type Form = Omit<User, "email" | "lang" | "cv_name" | "cv_status" | "member_no" | "registered" | "consents" | "birth_year" | "age_band"> & { birth_year: string; age: "" | "18plus" | "14_17"; terms: boolean; c_newsletter: boolean; c_photo_publish: boolean; c_share_with_partners: boolean; c_map_point: boolean };
+type Form = Omit<User, "email" | "lang" | "cv_name" | "cv_status" | "member_no" | "registered" | "has_password" | "consents" | "birth_year" | "age_band"> & { birth_year: string; age: "" | "18plus" | "14_17"; terms: boolean; c_newsletter: boolean; c_photo_publish: boolean; c_share_with_partners: boolean; c_map_point: boolean };
 
 /** Community group on Telegram (topics: welcome, announcements, volunteering, projects, INICIA World, PR, countries, questions). */
 const TELEGRAM_COMMUNITY = "https://t.me/+8r0zJ2WUicBiN2Q0";
@@ -25,6 +25,28 @@ const COMMUNITY_TEXT: Record<string, [string, string]> = {
   uk: ["Долучайтеся до спільноти Inicia", "Група в Telegram з темами: волонтерство, проєкти, INICIA World, країни та питання."],
 };
 const NETWORK_NAMES: Record<string, string> = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", youtube: "YouTube", tiktok: "TikTok", x: "X", threads: "Threads", bluesky: "Bluesky" };
+
+/** E-mail + password sign-in (v2). The password only becomes active after the person confirms the e-mail (so nobody can open an account with someone else's address). */
+type PwCopy = { tabLogin: string; tabCreate: string; password: string; password2: string; pwHelp: string; login: string; create: string; forgot: string; forgotTitle: string; forgotBtn: string;
+  noPw: string; mismatch: string; weak: string; credentials: string; sentTitle: string; sentHelp: string; back: string; pwSection: string; pwSectionHelp: string; pwChange: string; pwSet: string };
+const PW: Record<"es" | "en" | "ru" | "uk", PwCopy> = {
+  es: { tabLogin: "Entrar", tabCreate: "Crear cuenta", password: "Contraseña", password2: "Repite la contraseña", pwHelp: "Mínimo 8 caracteres.", login: "Entrar", create: "Crear mi cuenta", forgot: "¿Has olvidado tu contraseña?", forgotTitle: "Nueva contraseña", forgotBtn: "Guardar nueva contraseña",
+    noPw: "Entrar sin contraseña: enviarme un enlace al correo", mismatch: "Las contraseñas no coinciden.", weak: "La contraseña debe tener al menos 8 caracteres.", credentials: "Correo o contraseña incorrectos. Si te registraste con un enlace o con Google, crea una contraseña con «¿Has olvidado tu contraseña?».",
+    sentTitle: "Confirma tu correo.", sentHelp: "Te hemos enviado un enlace. Al pulsarlo se activa tu contraseña y entras en tu cuenta. Si no lo ves en unos minutos, mira en spam o promociones.", back: "Volver",
+    pwSection: "Contraseña", pwSectionHelp: "Para entrar con tu correo y una contraseña. Por seguridad, te enviaremos un enlace para confirmar el cambio.", pwChange: "Cambiar contraseña", pwSet: "Crear contraseña" },
+  en: { tabLogin: "Sign in", tabCreate: "Create account", password: "Password", password2: "Repeat the password", pwHelp: "At least 8 characters.", login: "Sign in", create: "Create my account", forgot: "Forgot your password?", forgotTitle: "New password", forgotBtn: "Save new password",
+    noPw: "Sign in without a password: e-mail me a link", mismatch: "The passwords do not match.", weak: "The password needs at least 8 characters.", credentials: "Wrong e-mail or password. If you signed up with a link or with Google, create a password with «Forgot your password?».",
+    sentTitle: "Confirm your e-mail.", sentHelp: "We have sent you a link. Pressing it activates your password and signs you in. If you don't see it in a few minutes, check spam or promotions.", back: "Back",
+    pwSection: "Password", pwSectionHelp: "To sign in with your e-mail and a password. For security we will e-mail you a link to confirm the change.", pwChange: "Change password", pwSet: "Create password" },
+  ru: { tabLogin: "Войти", tabCreate: "Регистрация", password: "Пароль", password2: "Повторите пароль", pwHelp: "Не меньше 8 символов.", login: "Войти", create: "Создать аккаунт", forgot: "Забыли пароль?", forgotTitle: "Новый пароль", forgotBtn: "Сохранить новый пароль",
+    noPw: "Войти без пароля: прислать ссылку на почту", mismatch: "Пароли не совпадают.", weak: "Пароль должен быть не короче 8 символов.", credentials: "Неверная почта или пароль. Если вы регистрировались по ссылке или через Google, создайте пароль через «Забыли пароль?».",
+    sentTitle: "Подтвердите почту.", sentHelp: "Мы отправили вам ссылку. После нажатия пароль включится и вы войдёте в аккаунт. Если письма нет через несколько минут, проверьте спам или «Промоакции».", back: "Назад",
+    pwSection: "Пароль", pwSectionHelp: "Чтобы входить по почте и паролю. Для безопасности мы пришлём ссылку для подтверждения.", pwChange: "Сменить пароль", pwSet: "Создать пароль" },
+  uk: { tabLogin: "Увійти", tabCreate: "Реєстрація", password: "Пароль", password2: "Повторіть пароль", pwHelp: "Щонайменше 8 символів.", login: "Увійти", create: "Створити акаунт", forgot: "Забули пароль?", forgotTitle: "Новий пароль", forgotBtn: "Зберегти новий пароль",
+    noPw: "Увійти без пароля: надіслати посилання на пошту", mismatch: "Паролі не збігаються.", weak: "Пароль має бути не коротшим за 8 символів.", credentials: "Неправильна пошта або пароль. Якщо ви реєструвалися за посиланням або через Google, створіть пароль через «Забули пароль?».",
+    sentTitle: "Підтвердьте пошту.", sentHelp: "Ми надіслали вам посилання. Після натискання пароль увімкнеться і ви увійдете в акаунт. Якщо листа немає за кілька хвилин, перевірте спам або «Промоакції».", back: "Назад",
+    pwSection: "Пароль", pwSectionHelp: "Щоб входити за поштою та паролем. Для безпеки ми надішлемо посилання для підтвердження.", pwChange: "Змінити пароль", pwSet: "Створити пароль" },
+};
 
 async function api<T = any>(action: string, body?: unknown, file?: File): Promise<{ status: number; data: T & { ok?: boolean; error?: string } }> {
   const init: RequestInit = { method: body !== undefined || file ? "POST" : "GET", credentials: "same-origin", headers: { "X-Inicia": "1" } };
@@ -68,7 +90,11 @@ export default function Cuenta() {
   const [locale] = useLocale();
   const t = CUENTA_COPY[locale];
   const lang = contentLocale(locale);
-  const [phase, setPhase] = useState<"loading" | "out" | "sent" | "in" | "deleted">("loading");
+  const p = PW[lang as keyof typeof PW] ?? PW.es;
+  const [phase, setPhase] = useState<"loading" | "out" | "sent" | "pwsent" | "in" | "deleted">("loading");
+  const [mode, setMode] = useState<"login" | "create" | "forgot" | "link">("login");
+  const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
   const [email, setEmail] = useState("");
   const [user, setUser] = useState<User | null>(null);
   const [form, setForm] = useState<Form | null>(null);
@@ -85,6 +111,8 @@ export default function Cuenta() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("t");
     const prefill = params.get("email");
+    const m = params.get("modo");
+    if (m === "crear") setMode("create"); else if (m === "enlace") setMode("link");
     if (prefill) setEmail(prefill);
     const target = ssoTarget(window.location.search);
     if (target) { setSso(target); try { sessionStorage.setItem("inicia_sso", target); } catch { /* private mode */ } }
@@ -113,6 +141,28 @@ export default function Cuenta() {
     const r = await api("link", { email, lang, next: sso ? `/cuenta?sso=1&return=${encodeURIComponent(sso)}` : "" });
     setBusy(false);
     if (r.data.ok) setPhase("sent"); else err(r.data.error);
+  }
+
+  const ssoNext = () => (sso ? `/cuenta?sso=1&return=${encodeURIComponent(sso)}` : "");
+  const pwErr = (code?: string) => setMsg({ ok: false, text: code === "credentials" ? p.credentials : code === "weak" ? p.weak : t.errors[code ?? "server"] ?? t.errors.server });
+
+  async function signIn(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setMsg(null);
+    const r = await api<{ user: User }>("login", { email, password });
+    setBusy(false);
+    if (r.data.ok && r.data.user) { setPassword(""); setUser(r.data.user); setForm(toForm(r.data.user)); setPhase("in"); try { (window as any).gtag?.("event", "login", { method: "password" }); } catch { /* optional */ } }
+    else pwErr(r.data.error);
+  }
+
+  /** Create an account or set a new password: the server e-mails a confirmation link; the password works after pressing it. */
+  async function setPw(e: FormEvent, address = email) {
+    e.preventDefault(); setMsg(null);
+    if (password.length < 8) return pwErr("weak");
+    if (password !== password2) return setMsg({ ok: false, text: p.mismatch });
+    setBusy(true);
+    const r = await api("setpw", { email: address, password, lang, next: ssoNext() });
+    setBusy(false);
+    if (r.data.ok) { setPassword(""); setPassword2(""); setEmail(address); setPhase("pwsent"); } else pwErr(r.data.error);
   }
 
   async function save(e: FormEvent) {
@@ -175,6 +225,8 @@ export default function Cuenta() {
   }
   async function logout() { await api("logout", {}); setUser(null); setForm(null); setPhase("out"); }
 
+  useEffect(() => { try { if (phase === "in") localStorage.setItem("inicia_cuenta", "1"); else if (phase === "out" || phase === "deleted") localStorage.removeItem("inicia_cuenta"); } catch { /* private mode */ } }, [phase]);
+
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm(f => (f ? { ...f, [k]: v } : f));
   const message = msg && <p role="status" className={`rounded-xl px-4 py-3 text-sm ${msg.ok ? "bg-emerald-900/40 text-emerald-200" : "bg-red-900/40 text-red-200"}`}>{msg.text}</p>;
 
@@ -186,14 +238,33 @@ export default function Cuenta() {
       {(phase === "out" || phase === "deleted") && <div className={card}>
         {phase === "deleted" && <p className="mb-6 rounded-xl bg-[#0A1424] px-4 py-3 text-sm text-slate-200">{t.deleted}</p>}
         <ul className="mb-6 space-y-2">{t.benefits.map(b => <li key={b} className="flex gap-3 text-slate-200"><Check className="mt-1 h-4 w-4 shrink-0 text-[#D6B25E]" />{b}</li>)}</ul>
-        <form onSubmit={sendLink} className="space-y-4">
+        <div role="tablist" className="mb-6 flex gap-2">{([["login", p.tabLogin, LogIn], ["create", p.tabCreate, UserPlus]] as const).map(([k, label, Icon]) => <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setMsg(null); }} className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-bold ring-1 ${mode === k ? "bg-[#D6B25E] text-[#120D05] ring-[#D6B25E]" : "text-slate-200 ring-[#D6B25E]/35 hover:ring-[#D6B25E]"}`}><Icon className="h-4 w-4" />{label}</button>)}</div>
+        {mode === "link" ? <form onSubmit={sendLink} className="space-y-4">
           <Field label={t.emailLabel}><input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className={input} placeholder="nombre@correo.com" /></Field>
           <p className="text-sm text-slate-400">{t.emailHelp}</p>
           {message}
           <button disabled={busy} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D6B25E] px-6 font-bold text-[#120D05] disabled:opacity-60"><Mail className="h-4 w-4" />{t.send}</button>
-        </form>
+        </form> : mode === "login" ? <form onSubmit={signIn} className="space-y-4">
+          <Field label={t.emailLabel}><input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} className={input} placeholder="nombre@correo.com" /></Field>
+          <Field label={p.password}><input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className={input} /></Field>
+          {message}
+          <div className="flex flex-wrap items-center gap-4"><button disabled={busy} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D6B25E] px-6 font-bold text-[#120D05] disabled:opacity-60"><LogIn className="h-4 w-4" />{p.login}</button>
+          <button type="button" onClick={() => { setMode("forgot"); setMsg(null); }} className="text-sm font-semibold text-[#F0D893] underline">{p.forgot}</button></div>
+        </form> : <form onSubmit={e => setPw(e)} className="space-y-4">
+          {mode === "forgot" && <h2 className="font-serif text-2xl text-[#F0D893]">{p.forgotTitle}</h2>}
+          <Field label={t.emailLabel}><input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} className={input} placeholder="nombre@correo.com" /></Field>
+          <Field label={p.password} hint={p.pwHelp}><input type="password" required minLength={8} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} className={input} /></Field>
+          <Field label={p.password2}><input type="password" required minLength={8} autoComplete="new-password" value={password2} onChange={e => setPassword2(e.target.value)} className={input} /></Field>
+          {message}
+          <div className="flex flex-wrap items-center gap-4"><button disabled={busy} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D6B25E] px-6 font-bold text-[#120D05] disabled:opacity-60">{mode === "create" ? <UserPlus className="h-4 w-4" /> : <KeyRound className="h-4 w-4" />}{mode === "create" ? p.create : p.forgotBtn}</button>
+          {mode === "forgot" && <button type="button" onClick={() => { setMode("login"); setMsg(null); }} className="text-sm font-semibold text-[#F0D893] underline">{p.back}</button>}</div>
+        </form>}
+        {mode !== "link" && <button type="button" onClick={() => { setMode("link"); setMsg(null); }} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-300 underline"><Mail className="h-4 w-4" />{p.noPw}</button>}
+        {mode === "link" && <button type="button" onClick={() => { setMode("login"); setMsg(null); }} className="mt-5 text-sm font-semibold text-slate-300 underline">{p.back}</button>}
         {googleId && <div className="mt-6 border-t border-[#D6B25E]/15 pt-6"><p className="mb-3 text-sm text-slate-400">{t.orGoogle}</p><div ref={googleRef} /></div>}
       </div>}
+
+      {phase === "pwsent" && <div className={card}><h2 className="font-serif text-3xl text-[#F0D893]">{p.sentTitle}</h2><p className="mt-3 text-slate-200">{p.sentHelp}</p><p className="mt-2 font-semibold">{email}</p><button onClick={() => { setPhase(user ? "in" : "out"); setMode("login"); setMsg(null); }} className="mt-6 text-sm font-semibold text-[#F0D893] underline">{p.back}</button></div>}
 
       {phase === "sent" && <div className={card}><h2 className="font-serif text-3xl text-[#F0D893]">{t.sent}</h2><p className="mt-3 text-slate-200">{t.sentHelp}</p><p className="mt-2 font-semibold">{email}</p><button onClick={() => { setPhase("out"); setMsg(null); }} className="mt-6 text-sm font-semibold text-[#F0D893] underline">{t.again}</button></div>}
 
@@ -263,6 +334,15 @@ export default function Cuenta() {
 
         {user.registered && <a href={TELEGRAM_COMMUNITY} target="_blank" rel="noreferrer" onClick={() => { try { (window as any).gtag?.("event", "join_community", { network: "telegram" }); } catch { /* optional */ } }} className="flex items-center justify-between gap-4 rounded-3xl border border-[#D6B25E]/40 bg-[#0A1424] p-6 hover:border-[#D6B25E]"><span><span className="block font-serif text-2xl text-[#F0D893]">{COMMUNITY_TEXT[lang][0]}</span><span className="mt-1 block text-sm text-slate-300">{COMMUNITY_TEXT[lang][1]}</span></span><span className="rounded-full bg-[#D6B25E] px-5 py-2.5 text-sm font-bold text-[#120D05]">Telegram</span></a>}
         {showFollow && <FollowUs source="cuenta" />}
+
+        <form onSubmit={e => setPw(e, user.email)} className={card}>
+          <h3 className="font-serif text-2xl">{p.pwSection}</h3><p className="mt-2 text-sm leading-6 text-slate-300">{p.pwSectionHelp}</p>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <Field label={p.password} hint={p.pwHelp}><input type="password" minLength={8} required autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} className={input} /></Field>
+            <Field label={p.password2}><input type="password" minLength={8} required autoComplete="new-password" value={password2} onChange={e => setPassword2(e.target.value)} className={input} /></Field>
+          </div>
+          <button disabled={busy} className="mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[#F0D893] ring-1 ring-[#D6B25E]/50 disabled:opacity-60"><KeyRound className="h-4 w-4" />{user.has_password ? p.pwChange : p.pwSet}</button>
+        </form>
 
         {user.registered && <div className={card}>
           <h3 className="font-serif text-2xl">{t.dataTitle}</h3><p className="mt-2 text-sm leading-6 text-slate-300">{t.dataText}</p>

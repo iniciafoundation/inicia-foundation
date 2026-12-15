@@ -24,9 +24,9 @@ const areaNamesEs = { inclusion: "Inclusión y familias", juventud: "Juventud y 
 
 const es: CuentaCopy = {
   eyebrow: "Cuenta Inicia", title: "Tu espacio", accent: "en Inicia Foundation.",
-  intro: "Una sola cuenta para colaborar con Inicia: tu perfil de voluntariado, tu CV, cómo quieres participar y el control de tus datos. Sin contraseñas: entras con un enlace que te enviamos al correo.",
+  intro: "Una sola cuenta para colaborar con Inicia: tu perfil de voluntariado, tu CV, cómo quieres participar y el control de tus datos. Entras con tu correo y tu contraseña, con Google o con un enlace que te enviamos al correo.",
   benefits: ["Tu perfil y tu CV llegan directamente al equipo que coordina cada área.", "Eliges cómo y en qué quieres colaborar, y lo cambias cuando quieras.", "Descargas o borras tus datos en un clic."],
-  emailLabel: "Tu correo electrónico", emailHelp: "Te enviaremos un enlace para entrar o crear tu cuenta. No necesitas contraseña.", send: "Enviarme el enlace",
+  emailLabel: "Tu correo electrónico", emailHelp: "Te enviaremos un enlace de un solo uso para entrar sin contraseña.", send: "Enviarme el enlace",
   sent: "Revisa tu correo.", sentHelp: "Si no lo ves en unos minutos, mira en spam o promociones. El enlace caduca en 30 minutos.", again: "Usar otro correo",
   verifying: "Abriendo tu cuenta…", expired: "Este enlace ya se ha usado o ha caducado. Pide uno nuevo.",
   errors: { email: "Revisa la dirección de correo.", rate: "Demasiados intentos. Espera unos minutos.", adult: "Indica tu edad.", terms: "Para crear la cuenta hay que aceptar las condiciones y la política de privacidad.", name: "Escribe tu nombre.", size: "El archivo pesa más de 5 MB.", type: "Sube un PDF o un documento de Word.", upload: "No se ha podido subir el archivo.", server: "Algo ha fallado. Inténtalo de nuevo en un momento.", auth: "Tu sesión ha terminado. Vuelve a entrar." },
@@ -48,9 +48,9 @@ const es: CuentaCopy = {
 const en: CuentaCopy = {
   ...es,
   eyebrow: "Inicia account", title: "Your space", accent: "at Inicia Foundation.",
-  intro: "One account to work with Inicia: your volunteer profile, your CV, how you want to take part and control over your data. No passwords: you sign in with a link we e-mail you.",
+  intro: "One account to work with Inicia: your volunteer profile, your CV, how you want to take part and control over your data. Sign in with your e-mail and password, with Google or with a link we e-mail you.",
   benefits: ["Your profile and CV go straight to the team coordinating each area.", "You choose how and where you want to help, and change it whenever you like.", "Download or delete your data in one click."],
-  emailLabel: "Your e-mail", emailHelp: "We will send you a link to sign in or create your account. No password needed.", send: "Send me the link",
+  emailLabel: "Your e-mail", emailHelp: "We will send you a one-time link to sign in without a password.", send: "Send me the link",
   sent: "Check your e-mail.", sentHelp: "If you do not see it within a few minutes, check spam or promotions. The link expires in 30 minutes.", again: "Use another e-mail",
   verifying: "Opening your account…", expired: "This link has already been used or has expired. Ask for a new one.",
   errors: { email: "Check the e-mail address.", rate: "Too many attempts. Wait a few minutes.", adult: "Tell us your age.", terms: "To create the account you need to accept the terms and the privacy policy.", name: "Write your name.", size: "The file is larger than 5 MB.", type: "Upload a PDF or a Word document.", upload: "The file could not be uploaded.", server: "Something went wrong. Try again in a moment.", auth: "Your session has ended. Sign in again." },
@@ -72,9 +72,9 @@ const en: CuentaCopy = {
 const ru: CuentaCopy = {
   ...es,
   eyebrow: "Аккаунт Inicia", title: "Ваше пространство", accent: "в Inicia Foundation.",
-  intro: "Один аккаунт для участия в Inicia: профиль волонтёра, резюме, выбор формы участия и контроль над своими данными. Без паролей: вход по ссылке, которую мы присылаем на почту.",
+  intro: "Один аккаунт для участия в Inicia: профиль волонтёра, резюме, выбор формы участия и контроль над своими данными. Вход по почте и паролю, через Google или по ссылке, которую мы присылаем на почту.",
   benefits: ["Ваш профиль и резюме сразу попадают к команде, которая координирует направление.", "Вы сами выбираете, как и где помогать, и меняете это когда угодно.", "Скачать или удалить свои данные — в один клик."],
-  emailLabel: "Ваша электронная почта", emailHelp: "Мы пришлём ссылку для входа или создания аккаунта. Пароль не нужен.", send: "Прислать ссылку",
+  emailLabel: "Ваша электронная почта", emailHelp: "Мы пришлём одноразовую ссылку для входа без пароля.", send: "Прислать ссылку",
   sent: "Проверьте почту.", sentHelp: "Если письма нет через несколько минут, загляните в «Спам» или «Промоакции». Ссылка действует 30 минут.", again: "Указать другую почту",
   verifying: "Открываем ваш аккаунт…", expired: "Эта ссылка уже использована или устарела. Запросите новую.",
   errors: { email: "Проверьте адрес почты.", rate: "Слишком много попыток. Подождите несколько минут.", adult: "Укажите ваш возраст.", terms: "Чтобы создать аккаунт, нужно принять условия и политику конфиденциальности.", name: "Укажите имя.", size: "Файл больше 5 МБ.", type: "Загрузите PDF или документ Word.", upload: "Не удалось загрузить файл.", server: "Что-то пошло не так. Попробуйте ещё раз чуть позже.", auth: "Сеанс завершён. Войдите снова." },
@@ -97,9 +97,9 @@ ru.dataText = "Вы можете скачать всё, что мы о вас х
 const uk: CuentaCopy = {
   ...es,
   eyebrow: "Акаунт Inicia", title: "Ваш простір", accent: "в Inicia Foundation.",
-  intro: "Один акаунт для участі в Inicia: профіль волонтера, резюме, вибір форми участі та контроль над своїми даними. Без паролів: вхід за посиланням, яке ми надсилаємо на пошту.",
+  intro: "Один акаунт для участі в Inicia: профіль волонтера, резюме, вибір форми участі та контроль над своїми даними. Вхід за поштою та паролем, через Google або за посиланням, яке ми надсилаємо на пошту.",
   benefits: ["Ваш профіль і резюме одразу потрапляють до команди, яка координує напрям.", "Ви самі обираєте, як і де допомагати, і змінюєте це будь-коли.", "Завантажити або видалити свої дані — в один клік."],
-  emailLabel: "Ваша електронна пошта", emailHelp: "Ми надішлемо посилання для входу або створення акаунта. Пароль не потрібен.", send: "Надіслати посилання",
+  emailLabel: "Ваша електронна пошта", emailHelp: "Ми надішлемо одноразове посилання для входу без пароля.", send: "Надіслати посилання",
   sent: "Перевірте пошту.", sentHelp: "Якщо листа немає за кілька хвилин, перегляньте «Спам» або «Промоакції». Посилання діє 30 хвилин.", again: "Вказати іншу пошту",
   verifying: "Відкриваємо ваш акаунт…", expired: "Це посилання вже використане або застаріло. Запросіть нове.",
   errors: { email: "Перевірте адресу пошти.", rate: "Забагато спроб. Зачекайте кілька хвилин.", adult: "Вкажіть ваш вік.", terms: "Щоб створити акаунт, потрібно прийняти умови та політику конфіденційності.", name: "Вкажіть ім’я.", size: "Файл більший за 5 МБ.", type: "Завантажте PDF або документ Word.", upload: "Не вдалося завантажити файл.", server: "Щось пішло не так. Спробуйте ще раз трохи згодом.", auth: "Сеанс завершено. Увійдіть знову." },

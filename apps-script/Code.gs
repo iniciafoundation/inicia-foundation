@@ -16,6 +16,24 @@ const CONFIG = {
   WHATSAPP: '+34 624 865 051',
   CACHE_SECONDS: 300,
   MAX_PER_EMAIL_10_MIN: 5,
+  /** «We will study your request» confirmations go out this many minutes after the form (feels personal, not robotic). 0 = immediately. */
+  REPLY_DELAY_MIN: 15,
+  /** One address per direction (Google Groups of the domain, decided 15.12.2026). Each request also goes to its direction's
+   *  address, so every area has its own mailbox; the President (NOTIFY_EMAIL) keeps receiving everything.
+   *  DIRECTIONS_ON stays false until the groups exist in the Admin console (otherwise the copies would bounce). */
+  DIRECTIONS_ON: false,
+  DIRECTIONS: {
+    voluntariado: 'voluntarios@iniciafoundation.org',
+    organizacion: 'partnerships@iniciafoundation.org',
+    donar: 'fundraising@iniciafoundation.org',
+    ayuda: 'ayuda@iniciafoundation.org',
+    aprender: 'proyectos@iniciafoundation.org',
+    ensenar: 'proyectos@iniciafoundation.org',
+    colabora_lab: 'proyectos@iniciafoundation.org',
+    economia: 'proyectos@iniciafoundation.org',
+    idea: 'proyectos@iniciafoundation.org',
+    otro: 'contacto@iniciafoundation.org',
+  },
   /** SEPA Core direct debit for membership fees. */
   SEPA: {
     CREDITOR_ID: 'ES82000G05426242',
@@ -175,6 +193,7 @@ function sheet_() {
 /* ---------- Requests from the website ---------- */
 
 function doPost(e) {
+  try { sendDueReplies(); } catch (err) { console.error('sendDueReplies: ' + err); } // safety net, never blocks a request
   try {
     const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (data.website) return json_({ ok: true }); // honeypot
@@ -264,7 +283,8 @@ function routingEmails_(tipo) {
     });
     cache.put('avisos_v1', JSON.stringify(table), 300);
   }
-  const all = (table.todos || []).concat(table[tipo] || []);
+  const direction = CONFIG.DIRECTIONS_ON && CONFIG.DIRECTIONS[tipo] ? [CONFIG.DIRECTIONS[tipo]] : [];
+  const all = direction.concat(table.todos || [], table[tipo] || []);
   return all.filter((m, i) => all.indexOf(m) === i && m !== String(CONFIG.NOTIFY_EMAIL).toLowerCase());
 }
 
@@ -302,12 +322,63 @@ function followLine_(lang) {
 }
 
 function programReply_(email, name, ref) {
-  MailApp.sendEmail({ to: email, subject: `${PROGRAM_REPLY.subject} · ${ref}`, body: PROGRAM_REPLY.body(name.split(' ')[0] || '', ref) + followLine_('es'), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
+  queueReply_({ to: email, subject: `${PROGRAM_REPLY.subject} · ${ref}`, body: PROGRAM_REPLY.body(name.split(' ')[0] || '', ref) + followLine_('es'), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
 }
 
 function autoReply_(email, name, ref, lang) {
   const text = AUTOREPLY[lang] || AUTOREPLY.es;
-  MailApp.sendEmail({ to: email, subject: `${text.subject} · ${ref}`, body: text.body(name.split(' ')[0] || '', ref) + followLine_(lang), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
+  queueReply_({ to: email, subject: `${text.subject} · ${ref}`, body: text.body(name.split(' ')[0] || '', ref) + followLine_(lang), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
+}
+
+/* ---------- Delayed confirmations (CONFIG.REPLY_DELAY_MIN) ----------
+ * The team gets the request at once; the person gets «we will study it and contact you» ~15 minutes later.
+ * Queue = Script Properties (key reply_<time>_<rand>), sent by a 5-minute trigger that installs itself.
+ * Safety nets: every new request and every account e-mail also sends anything already due; if the queue
+ * cannot be written, the reply is sent immediately (a confirmation is never lost). SEPA and agreement
+ * confirmations (signed documents attached) stay immediate on purpose. */
+function queueReply_(mail) {
+  if (!(CONFIG.REPLY_DELAY_MIN > 0)) { MailApp.sendEmail(mail); return; }
+  try {
+    const due = Date.now() + CONFIG.REPLY_DELAY_MIN * 60000;
+    PropertiesService.getScriptProperties().setProperty('reply_' + due + '_' + Math.random().toString(36).slice(2, 8), JSON.stringify(mail));
+    ensureReplyTrigger_();
+  } catch (e) {
+    console.error('queueReply_: ' + e);
+    MailApp.sendEmail(mail);
+  }
+}
+
+function ensureReplyTrigger_() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('reply_trigger_ok')) return;
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'sendDueReplies')) {
+    ScriptApp.newTrigger('sendDueReplies').timeBased().everyMinutes(5).create();
+  }
+  cache.put('reply_trigger_ok', '1', 3600);
+}
+
+/** Trigger handler (every 5 min) and safety net: sends every queued confirmation whose time has come. */
+function sendDueReplies() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const all = props.getProperties();
+    const now = Date.now();
+    Object.keys(all).filter(k => k.indexOf('reply_') === 0).sort().forEach(k => {
+      const due = Number(k.split('_')[1]);
+      if (!(due <= now)) return;
+      let mail = null;
+      try { mail = JSON.parse(all[k]); } catch (e) { props.deleteProperty(k); return; }
+      try {
+        MailApp.sendEmail(mail);
+        props.deleteProperty(k);
+      } catch (e) {
+        console.error('sendDueReplies ' + k + ': ' + e);
+        if (now - due > 2 * 86400000) props.deleteProperty(k); // give up after 2 days (quota/invalid address), never loop forever
+      }
+    });
+  } finally { lock.releaseLock(); }
 }
 
 /** Stops formulas being injected through form fields and trims long text. */

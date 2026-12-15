@@ -1,5 +1,5 @@
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Menu, UserRound, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { publicAssets } from "@/lib/publicAssets";
 import { LOCALES, type Locale, useLocale } from "@/lib/i18n";
@@ -7,12 +7,12 @@ import { useSettings } from "@/lib/content";
 const HORIZONTAL_LOGO = publicAssets.horizontalLogo;
 const MARK_LOGO = publicAssets.markLogo;
 
-const copy: Record<Locale, { items: readonly [string, string][]; donate: string; open: string; close: string; place: string }> = {
-  es: { items: [["Quiénes somos", "/#quienes-somos"], ["Proyectos", "/proyectos"], ["Misión", "/mision"], ["Ideología", "/ideologia"], ["Alianzas", "/alianzas"], ["Noticias", "/noticias"], ["Colaborar", "/colaborar"], ["Contacto", "/contacto"]], donate: "Donar", open: "Abrir menú", close: "Cerrar menú", place: "INICIA Foundation · Asturias, España" },
-  en: { items: [["About us", "/#quienes-somos"], ["Projects", "/proyectos"], ["Mission", "/mision"], ["Ideology", "/ideologia"], ["Partners", "/alianzas"], ["News", "/noticias"], ["Get involved", "/colaborar"], ["Contact", "/contacto"]], donate: "Donate", open: "Open menu", close: "Close menu", place: "INICIA Foundation · Asturias, Spain" },
-  ru: { items: [["О нас", "/#quienes-somos"], ["Проекты", "/proyectos"], ["Миссия", "/mision"], ["Идеология", "/ideologia"], ["Партнёры", "/alianzas"], ["Новости", "/noticias"], ["Участвовать", "/colaborar"], ["Контакты", "/contacto"]], donate: "Поддержать", open: "Открыть меню", close: "Закрыть меню", place: "INICIA Foundation · Астурия, Испания" },
-  uk: { items: [["Про нас", "/#quienes-somos"], ["Проєкти", "/proyectos"], ["Місія", "/mision"], ["Ідеологія", "/ideologia"], ["Партнери", "/alianzas"], ["Новини", "/noticias"], ["Долучитися", "/colaborar"], ["Контакти", "/contacto"]], donate: "Підтримати", open: "Відкрити меню", close: "Закрити меню", place: "INICIA Foundation · Астурія, Іспанія" },
-  ast: { items: [["Quiénes somos", "/#quienes-somos"], ["Proyectos", "/proyectos"], ["Misión", "/mision"], ["Ideoloxía", "/ideologia"], ["Alianzes", "/alianzas"], ["Noticies", "/noticias"], ["Collaborar", "/colaborar"], ["Contactu", "/contacto"]], donate: "Donar", open: "Abrir menú", close: "Zarrar menú", place: "INICIA Foundation · Asturies, España" },
+const copy: Record<Locale, { items: readonly [string, string][]; donate: string; signIn: string; myAccount: string; open: string; close: string; place: string }> = {
+  es: { items: [["Quiénes somos", "/#quienes-somos"], ["Proyectos", "/proyectos"], ["Misión", "/mision"], ["Ideología", "/ideologia"], ["Alianzas", "/alianzas"], ["Noticias", "/noticias"], ["Colaborar", "/colaborar"], ["Contacto", "/contacto"]], signIn: "Entrar", myAccount: "Mi cuenta", donate: "Donar", open: "Abrir menú", close: "Cerrar menú", place: "INICIA Foundation · Asturias, España" },
+  en: { items: [["About us", "/#quienes-somos"], ["Projects", "/proyectos"], ["Mission", "/mision"], ["Ideology", "/ideologia"], ["Partners", "/alianzas"], ["News", "/noticias"], ["Get involved", "/colaborar"], ["Contact", "/contacto"]], signIn: "Sign in", myAccount: "My account", donate: "Donate", open: "Open menu", close: "Close menu", place: "INICIA Foundation · Asturias, Spain" },
+  ru: { items: [["О нас", "/#quienes-somos"], ["Проекты", "/proyectos"], ["Миссия", "/mision"], ["Идеология", "/ideologia"], ["Партнёры", "/alianzas"], ["Новости", "/noticias"], ["Участвовать", "/colaborar"], ["Контакты", "/contacto"]], signIn: "Войти", myAccount: "Мой аккаунт", donate: "Поддержать", open: "Открыть меню", close: "Закрыть меню", place: "INICIA Foundation · Астурия, Испания" },
+  uk: { items: [["Про нас", "/#quienes-somos"], ["Проєкти", "/proyectos"], ["Місія", "/mision"], ["Ідеологія", "/ideologia"], ["Партнери", "/alianzas"], ["Новини", "/noticias"], ["Долучитися", "/colaborar"], ["Контакти", "/contacto"]], signIn: "Увійти", myAccount: "Мій акаунт", donate: "Підтримати", open: "Відкрити меню", close: "Закрити меню", place: "INICIA Foundation · Астурія, Іспанія" },
+  ast: { items: [["Quiénes somos", "/#quienes-somos"], ["Proyectos", "/proyectos"], ["Misión", "/mision"], ["Ideoloxía", "/ideologia"], ["Alianzes", "/alianzas"], ["Noticies", "/noticias"], ["Collaborar", "/colaborar"], ["Contactu", "/contacto"]], signIn: "Entrar", myAccount: "La mio cuenta", donate: "Donar", open: "Abrir menú", close: "Zarrar menú", place: "INICIA Foundation · Asturies, España" },
 };
 
 function BrandLogo({ compact = false }: { compact?: boolean }) {
@@ -32,6 +32,10 @@ export function OriginalSiteNavigation({ dark = false, locale: localeProp, onLoc
   const strings = copy[locale];
 
   const { banner } = useSettings();
+  // «Mi cuenta» when this browser has an open session (flag set by /cuenta; the session cookie itself is httpOnly).
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => { try { setSignedIn(localStorage.getItem("inicia_cuenta") === "1"); } catch { /* private mode */ } }, []);
+  const accountLabel = signedIn ? strings.myAccount : strings.signIn;
   return <div className="sticky top-0 z-40">
     {banner && <div className="bg-[#D6B25E] px-4 py-2 text-center text-xs font-bold text-[#120D05]">{banner}</div>}
     <div className={`flex min-h-10 items-center justify-end gap-0.5 px-3 text-[10px] font-bold tracking-[.16em] bg-[#04070D] text-[#EEE7D7]`}>
@@ -45,6 +49,7 @@ export function OriginalSiteNavigation({ dark = false, locale: localeProp, onLoc
             {strings.items.map(([label, href]) => <a key={href} href={href} className="transition hover:text-[#F0D893]">{label}</a>)}
             <a href="/donar" className="rounded-full bg-[#D6B25E] px-4 py-2 font-bold text-[#120D05] shadow-[0_6px_18px_rgba(214,178,94,.25)] transition hover:bg-[#F0D893]">{strings.donate}</a>
           </nav>
+          <a href="/cuenta" aria-label={accountLabel} title={accountLabel} className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-xs font-bold ring-1 ring-[#D6B25E]/50 transition hover:bg-[#D6B25E]/10 xl:text-[13px] ${text}`}><UserRound className="h-5 w-5 text-[#F0D893]" /><span className="hidden sm:inline">{accountLabel}</span></a>
           <a href="/donar" className="inline-flex min-h-11 items-center rounded-full bg-[#D6B25E] px-4 py-2 text-xs font-bold text-[#120D05] shadow-[0_6px_18px_rgba(214,178,94,.25)] xl:hidden">{strings.donate}</a>
           <button className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6B25E] xl:hidden ${text}`} onClick={() => setOpen(true)} aria-label={strings.open}><Menu className="h-7 w-7" /></button>
         </div>
@@ -55,7 +60,7 @@ export function OriginalSiteNavigation({ dark = false, locale: localeProp, onLoc
         <Link href="/" className="shrink-0" onClick={() => setOpen(false)} aria-label="INICIA Foundation"><BrandLogo compact /></Link>
         <button className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6B25E]" onClick={() => setOpen(false)} aria-label={strings.close}><X className="h-7 w-7" /></button>
       </div>
-      <nav className="mt-14 flex flex-col gap-6 text-3xl font-serif">{strings.items.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}<a href="/donar" onClick={() => setOpen(false)} className="mt-3 inline-flex w-fit rounded-full bg-[#D6B25E] px-5 py-3 text-lg font-bold text-[#120D05]">{strings.donate}</a></nav>
+      <nav className="mt-14 flex flex-col gap-6 text-3xl font-serif">{strings.items.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}<a href="/cuenta" onClick={() => setOpen(false)} className="inline-flex items-center gap-3"><UserRound className="h-7 w-7 text-[#F0D893]" />{accountLabel}</a><a href="/donar" onClick={() => setOpen(false)} className="mt-3 inline-flex w-fit rounded-full bg-[#D6B25E] px-5 py-3 text-lg font-bold text-[#120D05]">{strings.donate}</a></nav>
       <p className="absolute bottom-8 text-xs text-slate-300">{strings.place}</p>
     </div>}
   </div>;

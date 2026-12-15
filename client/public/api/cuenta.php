@@ -4,7 +4,7 @@
  * Runs on the organisation's own hosting (Raiola). Data stay on that server in a SQLite file OUTSIDE the web root;
  * e-mails, the copy to the internal sheet and CVs go through the organisation's Google Apps Script, which PULLS each
  * item from cuenta-outbox.php using a one-time random id (no shared secret is ever stored in the public repo).
- * Sign-in: one-time link by e-mail (no passwords to leak). Adults (18+) only in v1.
+ * Sign-in: e-mail + password (password stored only as a bcrypt/argon hash and activated after confirming the e-mail), one-time link by e-mail, or Google.
  */
 declare(strict_types=1);
 require __DIR__ . '/cuenta-lib.php';
@@ -15,6 +15,8 @@ try {
   switch ($action) {
     case 'health':  action_health(); break;
     case 'link':    action_link(); break;
+    case 'login':   action_login(); break;
+    case 'setpw':   action_setpw(); break;
     case 'verify':  action_verify(); break;
     case 'me':      out(['ok' => true, 'user' => public_user(current_user())]);
     case 'save':    action_save(); break;
@@ -72,9 +74,50 @@ function action_verify(): void {
     $id = (int)$user['id'];
     if ($user['deleted_at']) $db->prepare('UPDATE users SET deleted_at = NULL, updated_at = ? WHERE id = ?')->execute([time(), $id]); // signing in within 30 days cancels a deletion
   }
+  if (!empty($row['pw'])) { // the address is confirmed → the password chosen in the form becomes active; other open sessions are closed
+    $db->prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')->execute([$row['pw'], time(), $id]);
+    $db->prepare('DELETE FROM sessions WHERE user_id = ?')->execute([$id]);
+  }
   start_session($id);
-  audit($id, 'login', $new ? 'new' : '');
+  audit($id, 'login', ($new ? 'new' : '') . (!empty($row['pw']) ? ' password_set' : ''));
   out(['ok' => true, 'next' => $row['next'] ?: '', 'user' => public_user(load_user($id))]);
+}
+
+/** E-mail + password. Same answer for «no such account» and «wrong password» (nobody can find out who is registered). */
+function action_login(): void {
+  $in = body();
+  $email = strtolower(trim((string)($in['email'] ?? '')));
+  $pw = (string)($in['password'] ?? '');
+  if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $pw === '' || strlen($pw) > 200) out(['ok' => false, 'error' => 'credentials'], 400);
+  if (!rate_ok('login_ip_' . client_ip(), 30, 3600) || !rate_ok('login_em_' . $email, 8, 900)) out(['ok' => false, 'error' => 'rate'], 429);
+  $st = db()->prepare('SELECT * FROM users WHERE email = ?');
+  $st->execute([$email]);
+  $u = $st->fetch();
+  if (!$u || !$u['password_hash'] || !password_verify($pw, $u['password_hash'])) { password_verify($pw, '$2y$10$8ANW9VM0IZ/vYpWH/vI9/eSV6Xpiq8q5lRn1VsILMT3jiKcbX8CK6'); out(['ok' => false, 'error' => 'credentials'], 400); }
+  $id = (int)$u['id'];
+  if (password_needs_rehash($u['password_hash'], PASSWORD_DEFAULT)) db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), $id]);
+  if ($u['deleted_at']) db()->prepare('UPDATE users SET deleted_at = NULL, updated_at = ? WHERE id = ?')->execute([time(), $id]);
+  start_session($id);
+  audit($id, 'login', 'password');
+  out(['ok' => true, 'user' => public_user(load_user($id))]);
+}
+
+/** Create an account with a password, or choose a new one («¿Has olvidado tu contraseña?»): we e-mail a confirmation link;
+ *  the password is stored (hashed) with that link and only becomes active when the owner of the address presses it. */
+function action_setpw(): void {
+  $in = body();
+  $email = strtolower(trim((string)($in['email'] ?? '')));
+  $pw = (string)($in['password'] ?? '');
+  $lang = lang($in['lang'] ?? 'es');
+  $next = preg_match('#^/cuenta\?[A-Za-z0-9_\-=&.%]{0,400}$#', (string)($in['next'] ?? '')) ? (string)$in['next'] : '';
+  if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) out(['ok' => false, 'error' => 'email'], 400);
+  if (mb_strlen($pw) < 8 || strlen($pw) > 200) out(['ok' => false, 'error' => 'weak'], 400);
+  if (!rate_ok('link_ip_' . client_ip(), 10, 3600) || !rate_ok('link_em_' . $email, 3, 900)) out(['ok' => false, 'error' => 'rate'], 429);
+  $token = rand_token();
+  db()->prepare('INSERT INTO login_tokens (hash, email, next, expires_at, created_at, ip, pw) VALUES (?,?,?,?,?,?,?)')
+     ->execute([hash('sha256', $token), $email, $next, time() + 1800, time(), client_ip(), password_hash($pw, PASSWORD_DEFAULT)]);
+  queue_mail($email, password_mail($lang, SITE . '/cuenta?t=' . $token));
+  out(['ok' => true]); // same answer whether or not the address already has an account
 }
 
 function action_save(): void {

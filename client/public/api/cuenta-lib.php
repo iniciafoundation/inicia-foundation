@@ -54,6 +54,9 @@ function db(): PDO {
   $ocols = array_column($pdo->query('PRAGMA table_info(outbox)')->fetchAll(), 'name');
   if (!in_array('last_error', $ocols, true)) $pdo->exec('ALTER TABLE outbox ADD COLUMN last_error TEXT');
   if (!in_array('cv_key', $cols, true)) $pdo->exec('ALTER TABLE users ADD COLUMN cv_key TEXT'); // v1 databases created before the CV links
+  if (!in_array('password_hash', $cols, true)) $pdo->exec('ALTER TABLE users ADD COLUMN password_hash TEXT'); // e-mail + password sign-in (v2)
+  $tcols = array_column($pdo->query('PRAGMA table_info(login_tokens)')->fetchAll(), 'name');
+  if (!in_array('pw', $tcols, true)) $pdo->exec('ALTER TABLE login_tokens ADD COLUMN pw TEXT'); // new password, applied only after the e-mail is confirmed
   housekeeping($pdo);
   return $pdo;
 }
@@ -151,7 +154,7 @@ function public_user(array $u): array {
     'country' => $u['country'], 'birth_year' => $u['birth_year'], 'languages' => $u['languages'], 'roles' => $split($u['roles']), 'areas' => $split($u['areas']),
     'skills' => $u['skills'], 'interests' => $u['interests'], 'availability' => $u['availability'], 'experience' => $u['experience'],
     'motivation' => $u['motivation'], 'links' => $u['links'], 'bio' => $u['bio'], 'networks' => $split($u['networks']), 'social_handle' => $u['social_handle'],
-    'cv_name' => $u['cv_name'], 'cv_status' => $u['cv_status'], 'member_no' => $u['member_no'], 'registered' => (bool)$u['adult_confirmed_at'], 'age_band' => $u['age_band'],
+    'cv_name' => $u['cv_name'], 'cv_status' => $u['cv_status'], 'member_no' => $u['member_no'], 'registered' => (bool)$u['adult_confirmed_at'], 'has_password' => !empty($u['password_hash']), 'age_band' => $u['age_band'],
     'created_at' => date('c', (int)$u['created_at']), 'consents' => consents_of((int)$u['id'])];
 }
 
@@ -202,6 +205,17 @@ function login_mail(string $l, string $link): array {
     'uk' => ['Ваше посилання для входу в акаунт Inicia', 'Натисніть кнопку, щоб увійти або створити акаунт Inicia Foundation. Посилання одноразове й діє 30 хвилин.', 'Увійти в акаунт', 'Якщо ви цього не запитували, просто проігноруйте лист: без посилання акаунт не створюється й не відкривається.'],
   ][$l] ?? null;
   if (!$t) return login_mail('es', $link);
+  return [$t[0], $t[1] . "\n\n" . $link . "\n\n" . $t[3], mail_html($t[0], $t[1], $t[2], $link, $t[3])];
+}
+/** Confirmation of a new account with password, or of a new password: it only takes effect after pressing the link (the address is really yours). */
+function password_mail(string $l, string $link): array {
+  $t = [
+    'es' => ['Confirma tu correo para tu cuenta Inicia', 'Pulsa el botón para confirmar tu correo y activar tu contraseña en tu cuenta de Inicia Foundation. El enlace sirve una sola vez y caduca en 30 minutos. Después podrás entrar siempre con tu correo y tu contraseña.', 'Confirmar y entrar', 'Si no lo has pedido tú, ignora este correo: sin pulsar el enlace no se crea la cuenta ni se cambia ninguna contraseña.'],
+    'en' => ['Confirm your e-mail for your Inicia account', 'Press the button to confirm your e-mail and activate your password for your Inicia Foundation account. The link works once and expires in 30 minutes. After that you can always sign in with your e-mail and password.', 'Confirm and sign in', 'If you did not ask for it, ignore this e-mail: without pressing the link no account is created and no password is changed.'],
+    'ru' => ['Подтвердите почту для аккаунта Inicia', 'Нажмите кнопку, чтобы подтвердить почту и включить пароль в аккаунте Inicia Foundation. Ссылка одноразовая и действует 30 минут. После этого вы всегда сможете входить по почте и паролю.', 'Подтвердить и войти', 'Если вы этого не запрашивали, просто проигнорируйте письмо: без нажатия на ссылку аккаунт не создаётся и пароль не меняется.'],
+    'uk' => ['Підтвердьте пошту для акаунта Inicia', 'Натисніть кнопку, щоб підтвердити пошту й увімкнути пароль в акаунті Inicia Foundation. Посилання одноразове й діє 30 хвилин. Після цього ви завжди зможете входити за поштою та паролем.', 'Підтвердити й увійти', 'Якщо ви цього не запитували, просто проігноруйте лист: без натискання на посилання акаунт не створюється і пароль не змінюється.'],
+  ][$l] ?? null;
+  if (!$t) return password_mail('es', $link);
   return [$t[0], $t[1] . "\n\n" . $link . "\n\n" . $t[3], mail_html($t[0], $t[1], $t[2], $link, $t[3])];
 }
 function welcome_mail(string $l, array $u): array {
