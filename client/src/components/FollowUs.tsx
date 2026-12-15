@@ -9,7 +9,7 @@ import { track } from "@/lib/analytics";
 
 const ICONS: Record<string, typeof Facebook> = {
   social_facebook: Facebook, social_instagram: Instagram, social_linkedin: Linkedin, social_youtube: Youtube,
-  social_tiktok: Music2, social_x: Twitter, social_telegram: Send, social_whatsapp_canal: MessageCircle,
+  social_tiktok: Music2, social_x: Twitter, social_telegram: Send, social_whatsapp_canal: MessageCircle, social_whatsapp_comunidad: Users,
   social_threads: AtSign, social_bluesky: Cloud,
 };
 
