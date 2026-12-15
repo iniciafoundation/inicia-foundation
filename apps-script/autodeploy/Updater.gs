@@ -1,6 +1,6 @@
 /**
  * INICIA — Autodespliegue desde GitHub (proyecto aparte, propietario direccion@).
- * Cada 15 minutos mira si cambió apps-script/*.gs en la rama main del repositorio público
+ * Cada 15 minutos compara apps-script/*.gs de la rama main del repositorio público (raw.githubusercontent, sin límite de API)
  * iniciafoundation/inicia-foundation. Si cambió:
  *   1) descarga los archivos y comprueba que compilan;
  *   2) verifica que el código en Google sigue siendo el último que llegó de GitHub
@@ -59,39 +59,45 @@ function notify_(subject, body) {
 
 const norm_ = s => String(s).replace(/\r\n/g, '\n').replace(/\n+$/, '');
 
+const hash_ = s => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, norm_(s), Utilities.Charset.UTF_8));
+
 function autodeploy() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return 'ocupado';
+  const props = PropertiesService.getScriptProperties();
   try {
-    const props = PropertiesService.getScriptProperties();
-    const commits = JSON.parse(gh_('https://api.github.com/repos/' + AD.REPO + '/commits?sha=' + AD.BRANCH + '&path=' + AD.DIR + '&per_page=1'));
-    const sha = commits[0] && commits[0].sha;
-    if (!sha) return 'sin commits';
-    if (props.getProperty('LAST_SHA') === sha) return 'sin cambios';
-
-    // 1) Download and compile-check.
+    // 1) Download from raw.githubusercontent.com (no API rate limit) and compile-check.
     const incoming = {};
     AD.FILES.forEach(name => {
-      const src = gh_('https://raw.githubusercontent.com/' + AD.REPO + '/' + sha + '/' + AD.DIR + '/' + name + '.gs');
+      const src = gh_('https://raw.githubusercontent.com/' + AD.REPO + '/' + AD.BRANCH + '/' + AD.DIR + '/' + name + '.gs?t=' + Date.now());
       try { new Function(src); } catch (e) { throw new Error(name + '.gs no compila: ' + e.message); }
       incoming[name] = src;
     });
+    const deployed = JSON.parse(props.getProperty('DEPLOYED_HASHES') || '{}');
+    const changedInGithub = AD.FILES.filter(n => deployed[n] !== hash_(incoming[n]));
+    if (Object.keys(deployed).length && !changedInGithub.length) { props.deleteProperty('LAST_ERROR'); return 'sin cambios'; }
 
-    // 2) Live code must equal what GitHub delivered last time (or, on first run, any GitHub version is accepted only if identical to the previous commit).
+    // 2) Live code must still be what we deployed last time (nobody edited it by hand in Google).
     const content = api_('get', 'projects/' + AD.TARGET_SCRIPT_ID + '/content');
     const live = {};
     content.files.forEach(f => { live[f.name] = f.source; });
-    const lastSha = props.getProperty('LAST_SHA');
-    if (lastSha) {
-      const drift = AD.FILES.filter(name => live[name] !== undefined && norm_(live[name]) !== norm_(gh_('https://raw.githubusercontent.com/' + AD.REPO + '/' + lastSha + '/' + AD.DIR + '/' + name + '.gs')));
+    if (Object.keys(deployed).length) {
+      const drift = AD.FILES.filter(n => live[n] !== undefined && hash_(live[n]) !== deployed[n]);
       if (drift.length) {
+        if (props.getProperty('LAST_ERROR') !== 'drift:' + drift.join(',')) {
+          notify_('PARADO — código editado a mano', 'Los archivos ' + drift.join(', ') + ' del proyecto INICIA WEB no coinciden con lo último desplegado desde GitHub. No se ha cambiado nada. Copia esos cambios a GitHub (apps-script/) o descártalos; después se reanuda solo.');
+          props.setProperty('LAST_ERROR', 'drift:' + drift.join(','));
+        }
         log_('PARADO: editado a mano en Google: ' + drift.join(', '));
-        notify_('PARADO — código editado a mano', 'Los archivos ' + drift.join(', ') + ' del proyecto INICIA WEB no coinciden con la última versión de GitHub (' + lastSha.slice(0, 7) + '). No se ha cambiado nada. Copia esos cambios a GitHub (apps-script/) o descártalos; después se reanuda solo.');
         return 'parado';
       }
     }
-    const changed = AD.FILES.filter(name => norm_(live[name] || '') !== norm_(incoming[name]));
-    if (!changed.length) { props.setProperty('LAST_SHA', sha); log_('Al día con ' + sha.slice(0, 7)); return 'al día'; }
+    const changed = AD.FILES.filter(n => norm_(live[n] || '') !== norm_(incoming[n]));
+    if (!changed.length) {
+      const h = {}; AD.FILES.forEach(n => { h[n] = hash_(incoming[n]); });
+      props.setProperty('DEPLOYED_HASHES', JSON.stringify(h)); props.deleteProperty('LAST_ERROR');
+      log_('Al día con GitHub'); return 'al día';
+    }
 
     // 3) Upload (keep every other file of the project, e.g. appsscript.json).
     const files = content.files.map(f => AD.FILES.indexOf(f.name) !== -1 ? { name: f.name, type: f.type, source: incoming[f.name] } : f);
@@ -101,8 +107,9 @@ function autodeploy() {
     // 4) New version → web app deployment (same URL).
     const dep = api_('get', 'projects/' + AD.TARGET_SCRIPT_ID + '/deployments/' + AD.DEPLOYMENT_ID);
     const prevVersion = dep.deploymentConfig.versionNumber;
-    const ver = api_('post', 'projects/' + AD.TARGET_SCRIPT_ID + '/versions', { description: 'GitHub ' + sha.slice(0, 7) + ' (' + changed.join(', ') + ')' });
-    const cfg = Object.assign({}, dep.deploymentConfig, { versionNumber: ver.versionNumber, description: 'GitHub ' + sha.slice(0, 7) });
+    const stamp = Utilities.formatDate(new Date(), 'Europe/Madrid', 'yyyy-MM-dd HH:mm');
+    const ver = api_('post', 'projects/' + AD.TARGET_SCRIPT_ID + '/versions', { description: 'GitHub ' + stamp + ' (' + changed.join(', ') + ')' });
+    const cfg = Object.assign({}, dep.deploymentConfig, { versionNumber: ver.versionNumber, description: 'GitHub ' + stamp });
     api_('put', 'projects/' + AD.TARGET_SCRIPT_ID + '/deployments/' + AD.DEPLOYMENT_ID, { deploymentConfig: cfg });
 
     // 5) Health check; roll back on failure.
@@ -112,18 +119,23 @@ function autodeploy() {
     try { healthy = healthy && Array.isArray(JSON.parse(res.getContentText()).news); } catch (e) { healthy = false; }
     if (!healthy) {
       api_('put', 'projects/' + AD.TARGET_SCRIPT_ID + '/deployments/' + AD.DEPLOYMENT_ID, { deploymentConfig: Object.assign({}, cfg, { versionNumber: prevVersion }) });
-      log_('FALLO tras ' + sha.slice(0, 7) + ' → vuelta a versión ' + prevVersion);
-      notify_('FALLO — vuelta atrás', 'La web no respondió bien con la versión ' + ver.versionNumber + ' (GitHub ' + sha.slice(0, 7) + '). Se ha vuelto a la versión ' + prevVersion + '. Formularios sin interrupción. Revisar el código.');
+      log_('FALLO → vuelta a versión ' + prevVersion);
+      notify_('FALLO — vuelta atrás', 'La web no respondió bien con la versión ' + ver.versionNumber + '. Se ha vuelto a la versión ' + prevVersion + '. Formularios sin interrupción. Revisar el código en GitHub.');
       return 'fallo';
     }
-    props.setProperty('LAST_SHA', sha);
-    log_('Desplegado ' + sha.slice(0, 7) + ' (' + changed.join(', ') + ') → versión ' + ver.versionNumber);
-    notify_('OK — versión ' + ver.versionNumber, 'Desplegado desde GitHub ' + sha.slice(0, 7) + ': ' + changed.join(', ') + '. La web responde correctamente.');
+    const h = {}; AD.FILES.forEach(n => { h[n] = hash_(incoming[n]); });
+    props.setProperty('DEPLOYED_HASHES', JSON.stringify(h)); props.deleteProperty('LAST_ERROR');
+    log_('Desplegado (' + changed.join(', ') + ') → versión ' + ver.versionNumber);
+    notify_('OK — versión ' + ver.versionNumber, 'Desplegado desde GitHub: ' + changed.join(', ') + '. La web responde correctamente.');
     return 'desplegado ' + ver.versionNumber;
   } catch (e) {
     log_('ERROR ' + e.message);
-    notify_('ERROR', e.message + '\nNo se cambió la implementación salvo que el mensaje diga lo contrario.');
-    throw e;
+    // One e-mail per distinct error, not every 15 minutes.
+    if (props.getProperty('LAST_ERROR') !== e.message) {
+      notify_('ERROR', e.message + '\nNo se cambió la implementación salvo que el mensaje diga lo contrario. Solo se avisa una vez por error.');
+      props.setProperty('LAST_ERROR', e.message);
+    }
+    return 'error';
   } finally {
     lock.releaseLock();
   }
