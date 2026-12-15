@@ -1,7 +1,7 @@
 // INICIA service worker: installable app + basic offline support.
 // Strategy: pages = network first (always fresh content), fallback to cached copy;
 // static files (/assets, /fonts) = cache first. Never touches API / form / other-origin requests.
-const VERSION = "inicia-v2";
+const VERSION = "inicia-v3";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 
