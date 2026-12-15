@@ -70,7 +70,7 @@ const projectBySlug = new Map(projects.map(p => [p.slug, p]));
 const plainText = value => String(value).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 const routes = [
-  "/", "/mision", "/ideologia", "/proyectos", "/alianzas", "/colaborar", "/contacto", "/donar",
+  "/", "/mision", "/fines", "/ideologia", "/proyectos", "/alianzas", "/colaborar", "/contacto", "/donar",
   "/noticias", "/laboratorio", "/economia-social", "/ideas", "/altavoz", "/redes", "/convenios", "/transparencia", "/identidad", "/aviso-legal", "/privacidad", "/cookies",
   ...projects.map(p => `/proyectos/${p.slug}`),
   ...AREA_ROUTES,
