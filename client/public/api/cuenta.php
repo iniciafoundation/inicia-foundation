@@ -235,6 +235,9 @@ function action_sso(): void {
   out(['ok' => true, 'redirect' => $return . (str_contains($return, '?') ? '&' : '?') . 'inicia_code=' . $code]);
 }
 function action_sso_exchange(): void {
+  // Our own sites may exchange the code straight from the browser (see /inicia-login.js).
+  $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+  if ($origin && in_array(strtolower((string)parse_url($origin, PHP_URL_HOST)), SSO_SITES, true)) { header('Access-Control-Allow-Origin: ' . $origin); header('Vary: Origin'); }
   $code = (string)($_GET['code'] ?? '');
   if (!preg_match('/^[A-Za-z0-9_-]{40,60}$/', $code)) out(['ok' => false], 400);
   $db = db();
