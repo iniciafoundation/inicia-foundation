@@ -113,12 +113,13 @@ for (const lang of LANGS) {
   for (const route of routes) {
     const url = urlFor(lang, route);
     const body = await render(url, { projects: langProjects, content, locale: lang });
-    const meta = { ...getSiteMetadata(route) };
+    const meta = { ...getSiteMetadata(route, lang) };
     const project = route.startsWith("/proyectos/") ? langBySlug.get(route.slice("/proyectos/".length)) : undefined;
     if (project) {
       meta.title = fitTitle(project.title);
       meta.description = plainText(project.shortDescription).slice(0, 300);
-    } else if (lang !== "es") {
+    } else if (lang !== "es" && !route.startsWith("/areas/")) {
+      // (Area pages have their own translated title and description in areas.i18n.ts.)
       // Title and description in the page's own language: its main heading and first paragraph.
       const h1 = firstMatch(body, /<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
       const afterH1 = body.split(/<\/h1>/i)[1] ?? "";

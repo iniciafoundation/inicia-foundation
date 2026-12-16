@@ -30,7 +30,7 @@ export function SiteMetadata() {
   useEffect(() => {
     // /en/…, /ru/…, /uk/… are the same public pages: look them up without the language prefix.
     const route = stripLocale(pathname);
-    const metadata = getSiteMetadata(route);
+    const metadata = getSiteMetadata(route, getLocale());
     const canonical = `${publicOrigin}${pathname === "/" ? "/" : pathname.replace(/\/$/, "")}`;
     // A prerendered page already carries its exact title and description
     // (e.g. each project's own name), so keep them on the first load.

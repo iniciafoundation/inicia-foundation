@@ -1,6 +1,6 @@
-import { lazy, Suspense } from "react";
-import { Redirect, Route, Router as WouterRouter, Switch } from "wouter";
-import { localeBase, useLocale } from "@/lib/i18n";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { Redirect, Route, Router as WouterRouter, Switch, useLocation, useSearch } from "wouter";
+import { localeBase, stripLocale, useLocale } from "@/lib/i18n";
 import { ConsentBanner } from "./components/ConsentBanner";
 import { MobileActionBar } from "./components/MobileActionBar";
 import { InstallPrompt } from "./components/InstallPrompt";
@@ -38,7 +38,21 @@ import { OlaArrival } from "./components/Share";
 
 function Router() { return <Switch><Route path="/" component={Home} /><Route path="/mision" component={Mission} /><Route path="/ideologia" component={Ideology} /><Route path="/fines" component={Fines} /><Route path="/cuenta" component={Cuenta} /><Route path="/alianzas" component={Alliances} /><Route path="/galeria">{() => <Redirect to="/alianzas" />}</Route><Route path="/colaborar" component={Collaboration} /><Route path="/contacto" component={Contact} /><Route path="/proyectos" component={Projects} /><Route path="/donar" component={Donate} /><Route path="/laboratorio" component={Laboratory} /><Route path="/economia-social" component={SocialEconomy} /><Route path="/ideas" component={Ideas} /><Route path="/altavoz" component={Altavoz} /><Route path="/redes" component={Redes} /><Route path="/privacidad" component={PrivacyPolicy} /><Route path="/cookies" component={CookiePolicy} /><Route path="/aviso-legal" component={LegalNotice} /><Route path="/noticias" component={News} /><Route path="/convenios" component={Agreements} /><Route path="/transparencia" component={Transparency} /><Route path="/solicitud/socio">{() => <Redirect to="/contacto?tipo=donar" />}</Route><Route path="/solicitud/voluntariado">{() => <Redirect to="/contacto?tipo=voluntariado" />}</Route><Route path="/proyectos/:slug" component={ProjectDetail} /><Route path="/areas/:slug" component={AreaPage} /><Route path="/identidad" component={LegalIdentity} /><Route path="/404" component={NotFound} /><Route component={NotFound} /></Switch>; }
 function PublicAssistant() { return <Suspense fallback={null}><HelpAssistant /></Suspense>; }
-/** /en/…, /ru/…, /uk/… are the same pages in that language: the language prefix is the router base. */
-function LocaleRouter() { const [locale] = useLocale(); return <WouterRouter base={localeBase(locale)}><Router /></WouterRouter>; }
+/** /en/…, /ru/…, /uk/… are the same pages in that language: the language prefix is the router base.
+ * Everything that renders links (pages, bottom action bar, cookie banner, help assistant) sits inside it,
+ * so a link written as "/contacto" becomes "/ru/contacto" for a Russian visitor. */
+function LocaleScope({ children }: { children: ReactNode }) { const [locale] = useLocale(); return <WouterRouter base={localeBase(locale)}><LocaleGuard />{children}</WouterRouter>; }
+/** Safety net: an address without the active language prefix (wouter reports it as "~/…") is moved into it,
+ * instead of leaving the router with no page to show (the black screen). */
+function LocaleGuard() {
+  const [location, navigate] = useLocation();
+  const search = useSearch();
+  useEffect(() => {
+    if (!location.startsWith("~")) return;
+    const path = stripLocale(location.slice(1)) || "/";
+    navigate(path + (search ? `?${search}` : "") + window.location.hash, { replace: true });
+  }, [location, search, navigate]);
+  return null;
+}
 
-export default function App() { return <ErrorBoundary><ThemeProvider defaultTheme="light"><SiteMetadata /><Suspense fallback={<div className="min-h-screen bg-[#F7F3EA]" />}><LocaleRouter /></Suspense><ConsentBanner /><InstallPrompt /><MobileActionBar /><OlaArrival /><PublicAssistant /></ThemeProvider></ErrorBoundary>; }
+export default function App() { return <ErrorBoundary><ThemeProvider defaultTheme="light"><SiteMetadata /><LocaleScope><Suspense fallback={<div className="min-h-screen bg-[#F7F3EA]" />}><Router /></Suspense><ConsentBanner /><InstallPrompt /><MobileActionBar /><OlaArrival /><PublicAssistant /></LocaleScope></ThemeProvider></ErrorBoundary>; }
