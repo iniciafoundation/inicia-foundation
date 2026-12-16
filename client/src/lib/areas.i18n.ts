@@ -1,0 +1,736 @@
+import type { Area } from "@/lib/areas";
+import { contentLocale, type Locale } from "@/lib/i18n";
+
+/**
+ * Area pages in English, Russian and Ukrainian. Same structure and same order as the Spanish data in areas.ts
+ * (related, blocks, items and points follow the Spanish order one by one). Spanish (and Asturian) use areas.ts as is.
+ * Figures must match the Spanish text («Cifras anuales»).
+ */
+type BlockText = { title: string; text?: string; items?: string[]; points?: [string, string][]; note?: string; cta?: string };
+export type AreaText = {
+  seoTitle: string;
+  seoDescription: string;
+  eyebrow: string;
+  title: string;
+  accent: string;
+  intro: string;
+  whatWeDo: string[];
+  forWhom: string[];
+  related?: string[];
+  cta: string;
+  secondaryCta: string;
+  faq: { q: string; a: string }[];
+  blocks?: BlockText[];
+};
+type TranslatedLocale = "en" | "ru" | "uk";
+
+const en: Record<string, AreaText> = {
+  "inclusion-social": {
+    seoTitle: "Help for vulnerable and refugee families in Asturias | INICIA",
+    seoDescription: "We support families displaced by the war in Ukraine, migrants and vulnerable residents of Asturias: paperwork, food aid and guidance. Free of charge.",
+    eyebrow: "Social inclusion and families",
+    title: "No one should start over",
+    accent: "alone.",
+    intro: "Since 2021 we have supported 3,941 families in Asturias: 2,561 Ukrainian families displaced by the war and 1,380 migrant and local families. We guide people through paperwork, connect them with services and provide material aid.",
+    whatWeDo: [
+      "Guidance and support with paperwork: municipal registration (empadronamiento), temporary protection, appointments, documents.",
+      "Food and material aid for families in need.",
+      "Social and social-health support: connecting people with public services and organisations.",
+      "Integration of newly arrived families: language, surroundings, first steps.",
+    ],
+    forWhom: ["Families displaced by the war in Ukraine", "Migrants and refugees", "Residents of Asturias in vulnerable situations"],
+    cta: "I need help",
+    secondaryCta: "Support a family",
+    faq: [
+      { q: "Is the help free?", a: "Yes. Support from INICIA Foundation is free of charge." },
+      { q: "Do you only help Ukrainians?", a: "No. We support displaced families, migrants and residents of Asturias in vulnerable situations." },
+      { q: "How do I ask for help?", a: "Fill in the request form or write to us on WhatsApp at +34 624 86 50 51. We will reply as soon as possible." },
+    ],
+  },
+  "juventud-educacion": {
+    seoTitle: "Free workshops and Erasmus+ for young people in Asturias | INICIA",
+    seoDescription: "Free workshops, training, internships and Erasmus+ European mobility for young people in Gijón and Asturias with INICIA Foundation.",
+    eyebrow: "Youth and education",
+    title: "Learning by doing,",
+    accent: "with Europe by your side.",
+    intro: "We create opportunities for young people to learn, try things out and gain skills: free hands-on workshops, internships and European mobility experiences.",
+    whatWeDo: [
+      "Free hands-on workshops on reuse, creativity and life skills.",
+      "Internships and learning in the association's real projects.",
+      "European mobility and training (Erasmus+ Youth, exchanges and courses).",
+      "Education as an opportunity for those who face the greatest barriers.",
+    ],
+    forWhom: ["Young people in Gijón and Asturias", "Students looking for internships", "Schools and youth organisations"],
+    related: ["Inicia Joven: workshops for young people"],
+    cta: "I want to take part",
+    secondaryCta: "I represent a school or organisation",
+    faq: [
+      { q: "Are the workshops free?", a: "Yes. INICIA Foundation's youth workshops are free for participants." },
+      { q: "Can I do an internship at INICIA Foundation?", a: "Yes, in the association's real projects. Write to us with the name of your school or university and what interests you." },
+    ],
+  },
+  "empleo-economia-social": {
+    seoTitle: "Free job guidance and social economy in Asturias | INICIA",
+    seoDescription: "Free job guidance, social entrepreneurship and new social economy initiatives (a cooperative, a work integration social enterprise) in Asturias.",
+    eyebrow: "Jobs and social economy",
+    title: "Decent work",
+    accent: "changes a life.",
+    intro: "We support people looking for work and are preparing social economy initiatives that create real jobs and help fund our programmes with our own resources.",
+    whatWeDo: [
+      "Job guidance and support on the way to employment.",
+      "Digital skills and mentoring with partner professionals and companies.",
+      "A social entrepreneurship lab for new ideas with impact.",
+      "A cooperative, a work integration social enterprise and charity second-hand shops (in preparation).",
+    ],
+    forWhom: ["People looking for work", "Entrepreneurs with social projects", "Companies that want to hire or collaborate"],
+    related: ["Social Innovation Lab", "Social economy"],
+    cta: "I want job guidance",
+    secondaryCta: "I represent a company",
+    faq: [
+      { q: "Is the job guidance free?", a: "Yes, INICIA Foundation's employment support is free of charge." },
+      { q: "When will the cooperative and the shops open?", a: "They are in preparation. We will publish every step in News; you can already sign up on the Social economy page." },
+    ],
+  },
+  "rural-medio-ambiente": {
+    seoTitle: "Rural development, agroecology and heritage in Asturias | INICIA",
+    seoDescription: "Rural development, agroecology, shared resources and heritage restoration projects with the community in rural Asturias.",
+    eyebrow: "Rural development and environment",
+    title: "A living future",
+    accent: "for our villages.",
+    intro: "We work so that the villages of Asturias have a future: sustainable farming, shared resources, new residents and heritage cared for by its own community.",
+    whatWeDo: [
+      "Agroecological training and social farming.",
+      "A rural resource bank: shared tools, spaces and know-how.",
+      "Heritage restoration with the community and volunteers.",
+      "Initiatives to attract new residents to rural areas and help them stay.",
+    ],
+    forWhom: ["People living in rural areas", "People who want to live or work in the countryside", "Town councils and rural development groups"],
+    cta: "Collaborate on a rural project",
+    secondaryCta: "Volunteer",
+    faq: [
+      { q: "Where do these projects take place?", a: "In rural Asturias, in collaboration with local organisations and town councils." },
+    ],
+  },
+  "digital-ia": {
+    seoTitle: "Digital inclusion and responsible artificial intelligence | INICIA",
+    seoDescription: "Free digital skills, automation for social organisations and open, responsible artificial intelligence for civil society.",
+    eyebrow: "Digital inclusion and AI",
+    title: "Technology",
+    accent: "at the service of people.",
+    intro: "No one should be left out of the digital world, and artificial intelligence should serve the common good: accessible training, open tools and social innovation projects.",
+    whatWeDo: [
+      "Basic and advanced digital skills for those who need them most.",
+      "Digital automation for small social organisations.",
+      "Civic AI Commons: open, community-governed AI for civil society.",
+      "INICIA World: an interactive platform to learn and take part.",
+    ],
+    forWhom: ["People with little digital experience", "Social organisations and associations", "Developers and tech volunteers"],
+    related: ["INICIA World"],
+    cta: "Join as a tech volunteer",
+    secondaryCta: "I represent an organisation",
+    faq: [
+      { q: "What is Civic AI Commons?", a: "An INICIA Foundation initiative to develop open artificial intelligence, governed by the community and useful for civil society organisations." },
+    ],
+  },
+  "derechos-justicia": {
+    seoTitle: "Human rights, violence prevention and justice | INICIA",
+    seoDescription: "INICIA Foundation initiatives for human rights, violence prevention, transparency and civic justice in Spain and Europe.",
+    eyebrow: "Rights and justice",
+    title: "Dignity and justice",
+    accent: "for everyone.",
+    intro: "We defend human rights and a fairer society: violence prevention, monitoring of legality, transparency and civic justice networks.",
+    whatWeDo: [
+      "Violence prevention and protection of people at risk.",
+      "Monitoring of human rights and legality in mobilisation in Ukraine.",
+      "Transparency and the fight against corruption from civil society.",
+      "An international civic justice network and support for human rights defenders.",
+    ],
+    forWhom: ["People whose rights are at risk", "Human rights organisations", "Lawyers, researchers and journalists"],
+    related: ["INICIA Foundation transparency"],
+    cta: "Collaborate with us",
+    secondaryCta: "Volunteer",
+    blocks: [
+      {
+        title: "Join the INICIA Civic Network",
+        text: "Many people lose their rights not because they do not have them, but because no one documents what happens to them, no one verifies the facts and no one stays with them until the end. The INICIA Civic Network is the volunteer community of our Rights and Justice area. You can join in:",
+        items: ["Research and documentation of facts", "Guidance on rights and paperwork", "Pro bono lawyers", "Transparency and public data", "Accompaniment and languages", "Communication and advocacy"],
+        note: "Initial online training and mentoring. From 2 hours a week, online or in your city.",
+        cta: "I want to join",
+      },
+      {
+        title: "How we work",
+        points: [
+          ["Facts, not accusations.", "We document what happened, when and where, with evidence. Assigning responsibility is a matter for the courts and the authorities."],
+          ["We verify before we speak.", "Every piece of data goes through several levels of verification; we only publish what is documented."],
+          ["We protect people.", "Informed consent, confidentiality and compliance with the GDPR."],
+          ["We take each case to whoever can resolve it.", "Legal guidance services, lawyers, the Ombudsman and institutions. We do not replace lawyers: we complement them."],
+          ["Independence.", "No party affiliation; technical and public criteria."],
+        ],
+      },
+      {
+        title: "Rights Point — in preparation",
+        text: "We are preparing a free guidance and support service for people who need to understand their rights, prepare an application to the authorities or reach the legal service they are entitled to.",
+        note: "Inicia Foundation does not provide legal defence or representation in court. If you need a lawyer, we will help you apply for free legal aid at the Bar Association that corresponds to you.",
+        cta: "I need help",
+      },
+    ],
+    faq: [
+      { q: "Where do these initiatives work?", a: "In Spain, and in a network with European and international organisations." },
+      { q: "What is the INICIA Civic Network?", a: "The volunteer community of Inicia Foundation's Rights and Justice area: volunteers research and document facts, give guidance on rights, analyse public data and accompany people." },
+      { q: "Do I need to be a lawyer to take part?", a: "No. We are also looking for people with backgrounds in journalism, social work, data, languages and communication. Registered lawyers can collaborate pro bono by reviewing cases." },
+      { q: "Do you offer legal advice or a lawyer?", a: "We do not provide legal defence or representation in court. We give guidance, help with administrative procedures and refer people to legal guidance services and free legal aid." },
+      { q: "How do you handle the information you receive?", a: "With informed consent, confidentiality and in line with the GDPR. We do not publish personal data; reports use aggregated and verified data." },
+      { q: "Can I take part from outside Spain?", a: "Yes, most tasks are online. In-person activities are organised city by city." },
+      { q: "What training do volunteers receive?", a: "Initial online training on ethics, data protection, documenting rights and verifying information, with mentoring. Depending on participation, it can be accredited with a certificate." },
+    ],
+  },
+  voluntariado: {
+    seoTitle: "Volunteering in Gijón and Asturias: become a volunteer | INICIA",
+    seoDescription: "Become a volunteer in Gijón and Asturias with INICIA Foundation: help families, workshops, rural and digital projects, and communication.",
+    eyebrow: "Volunteering and participation",
+    title: "Your time",
+    accent: "changes stories.",
+    intro: "48 volunteers sustained our work in 2024 and 2025. There is a place for you: a few hours a month, on site or online, doing what you do best.",
+    whatWeDo: [
+      "Supporting families and helping to distribute aid.",
+      "Workshops with young people, languages and digital skills.",
+      "Rural, heritage and environmental projects.",
+      "Communication, design, video and technology, also remotely.",
+    ],
+    forWhom: ["Any adult who wants to help", "Students and retired people", "Professionals who want to share their experience"],
+    related: ["Other ways to collaborate", "Be our voice"],
+    cta: "I want to volunteer",
+    secondaryCta: "Become a member",
+    faq: [
+      { q: "How much time do I need to give?", a: "Whatever you can: from a few hours a month. Together we will find the activity that suits you." },
+      { q: "Can I volunteer online?", a: "Yes: communication, design, translation and technology can be done remotely." },
+    ],
+  },
+  "inicia-lab": {
+    seoTitle: "INICIA Lab: research and social innovation | INICIA",
+    seoDescription: "INICIA Lab brings together Inicia Foundation's research and social innovation: responsible AI, information ethics, applied social sciences and new solutions.",
+    eyebrow: "INICIA Lab",
+    title: "Knowledge that turns",
+    accent: "into opportunities.",
+    intro: "Inicia Foundation's research and innovation lab: we study the causes of social problems and test new solutions, with technology at the service of people and under responsible human control.",
+    whatWeDo: [
+      "Applied research on how people and societies perceive, decide and organise themselves.",
+      "Open, ethical artificial intelligence that is useful for civil society.",
+      "AI and information literacy against disinformation.",
+      "Social innovation pilots evaluated by their real results.",
+    ],
+    forWhom: ["Universities and research centres", "Social organisations and institutions", "Volunteers with a technical or scientific background"],
+    related: ["Digital and AI", "Our purposes"],
+    cta: "Collaborate as a centre or university",
+    secondaryCta: "Join as a volunteer",
+    faq: [
+      { q: "What is INICIA Lab?", a: "It is Inicia Foundation's research and innovation line. It brings together the projects that generate new knowledge and test solutions before scaling them up." },
+      { q: "Can my university or centre collaborate?", a: "Yes. We are looking for academic partners for applied research projects. Write to us through the collaboration form and we will work out together the best way to do it." },
+    ],
+  },
+  "cooperacion-internacional": {
+    seoTitle: "International cooperation and humanitarian action | INICIA",
+    seoDescription: "Cooperation for sustainable development, humanitarian action, solidarity logistics and global citizenship education from Asturias.",
+    eyebrow: "International cooperation and action",
+    title: "Solidarity",
+    accent: "without borders.",
+    intro: "From Asturias, Inicia Foundation cooperates with organisations in other countries so that aid reaches those who need it and so that people understand the global challenges that affect us all.",
+    whatWeDo: [
+      "Cooperation for sustainable development with local partner organisations.",
+      "Humanitarian action and logistics so that resources reach where they are needed.",
+      "Development and global citizenship education in Asturias.",
+      "European youth, volunteering and cooperation programmes.",
+    ],
+    forWhom: ["Communities affected by poverty, conflict or emergencies", "Civil society organisations in other countries", "Citizens, young people and schools in Asturias"],
+    related: ["Our purposes", "Agreements and collaboration"],
+    cta: "Propose a collaboration",
+    secondaryCta: "Support with a donation",
+    faq: [
+      { q: "Where does Inicia Foundation work outside Spain?", a: "Our statutes provide for cooperation in the countries and territories that receive official development assistance and within Europe. Each project is carried out with local partner organisations and according to the resources available." },
+    ],
+  },
+};
+
+const ru: Record<string, AreaText> = {
+  "inclusion-social": {
+    seoTitle: "Помощь уязвимым семьям и беженцам в Астурии | INICIA",
+    seoDescription: "Поддерживаем семьи, вынужденные покинуть дом из-за войны в Украине, мигрантов и уязвимых жителей Астурии: документы, продуктовая помощь, консультации. Бесплатно.",
+    eyebrow: "Социальная инклюзия и семьи",
+    title: "Никто не должен начинать заново",
+    accent: "в одиночку.",
+    intro: "С 2021 года мы поддержали 3 941 семью в Астурии: 2 561 украинскую семью, вынужденную уехать из-за войны, и 1 380 семей мигрантов и местных жителей. Помогаем с документами, связываем с нужными службами и оказываем материальную помощь.",
+    whatWeDo: [
+      "Консультации и сопровождение в оформлении документов: регистрация по месту жительства (empadronamiento), временная защита, записи на приём, справки.",
+      "Продуктовая и материальная помощь нуждающимся семьям.",
+      "Социальное и медико-социальное сопровождение: связь с государственными службами и организациями.",
+      "Интеграция новоприбывших семей: язык, новая среда, первые шаги.",
+    ],
+    forWhom: ["Семьи, вынужденные покинуть дом из-за войны в Украине", "Мигранты и беженцы", "Жители Астурии в трудной жизненной ситуации"],
+    cta: "Мне нужна помощь",
+    secondaryCta: "Поддержать семью",
+    faq: [
+      { q: "Помощь платная?", a: "Нет. Сопровождение INICIA Foundation бесплатное." },
+      { q: "Вы помогаете только украинцам?", a: "Нет. Мы поддерживаем вынужденных переселенцев, мигрантов и жителей Астурии в трудной жизненной ситуации." },
+      { q: "Как попросить о помощи?", a: "Заполните форму заявки или напишите нам в WhatsApp: +34 624 86 50 51. Мы ответим как можно скорее." },
+    ],
+  },
+  "juventud-educacion": {
+    seoTitle: "Бесплатные мастерские и Erasmus+ для молодёжи в Астурии | INICIA",
+    seoDescription: "Бесплатные мастерские, обучение, практика и европейская мобильность Erasmus+ для молодёжи Хихона и Астурии вместе с INICIA Foundation.",
+    eyebrow: "Молодёжь и образование",
+    title: "Учиться на практике,",
+    accent: "вместе с Европой.",
+    intro: "Мы создаём возможности, чтобы молодые люди учились, пробовали новое и развивали навыки: бесплатные практические мастерские, стажировки и европейские программы мобильности.",
+    whatWeDo: [
+      "Бесплатные практические мастерские: повторное использование вещей, творчество и жизненные навыки.",
+      "Практика и обучение в реальных проектах ассоциации.",
+      "Европейская мобильность и обучение (Erasmus+ «Молодёжь», обмены и курсы).",
+      "Образование как шанс для тех, кому труднее всего.",
+    ],
+    forWhom: ["Молодёжь Хихона и Астурии", "Студенты, которые ищут практику", "Учебные заведения и молодёжные организации"],
+    related: ["Inicia Joven: мастерские для молодёжи"],
+    cta: "Хочу участвовать",
+    secondaryCta: "Я из учебного заведения или организации",
+    faq: [
+      { q: "Мастерские бесплатные?", a: "Да. Молодёжные мастерские INICIA Foundation бесплатны для участников." },
+      { q: "Можно пройти практику в INICIA Foundation?", a: "Да, в реальных проектах ассоциации. Напишите нам, укажите своё учебное заведение и что вам интересно." },
+    ],
+  },
+  "empleo-economia-social": {
+    seoTitle: "Бесплатная профориентация и социальная экономика в Астурии | INICIA",
+    seoDescription: "Бесплатная профориентация, социальное предпринимательство и новые инициативы социальной экономики (кооператив, предприятие социальной интеграции) в Астурии.",
+    eyebrow: "Работа и социальная экономика",
+    title: "Достойная работа",
+    accent: "меняет жизнь.",
+    intro: "Мы сопровождаем людей в поиске работы и готовим инициативы социальной экономики, которые создают настоящие рабочие места и позволяют финансировать наши программы из собственных средств.",
+    whatWeDo: [
+      "Профориентация и сопровождение на пути к трудоустройству.",
+      "Цифровые навыки и наставничество вместе с партнёрами — специалистами и компаниями.",
+      "Лаборатория социального предпринимательства для новых идей, которые меняют жизнь к лучшему.",
+      "Кооператив, предприятие социальной интеграции и благотворительные магазины подержанных вещей (в подготовке).",
+    ],
+    forWhom: ["Люди, которые ищут работу", "Предприниматели с социальными проектами", "Компании, которые хотят нанимать сотрудников или сотрудничать"],
+    related: ["Лаборатория социальных инноваций", "Социальная экономика"],
+    cta: "Хочу получить профориентацию",
+    secondaryCta: "Я представляю компанию",
+    faq: [
+      { q: "Профориентация бесплатная?", a: "Да, сопровождение в трудоустройстве INICIA Foundation бесплатное." },
+      { q: "Когда откроются кооператив и магазины?", a: "Они в подготовке. Каждый шаг мы публикуем в «Новостях»; записаться можно уже сейчас на странице «Социальная экономика»." },
+    ],
+  },
+  "rural-medio-ambiente": {
+    seoTitle: "Развитие села, агроэкология и наследие Астурии | INICIA",
+    seoDescription: "Проекты развития села, агроэкологии, общих ресурсов и восстановления наследия вместе с жителями сельской Астурии.",
+    eyebrow: "Развитие села и экология",
+    title: "Живое будущее",
+    accent: "для деревень.",
+    intro: "Мы работаем, чтобы у деревень Астурии было будущее: устойчивое сельское хозяйство, общие ресурсы, новые жители и наследие, о котором заботятся сами местные сообщества.",
+    whatWeDo: [
+      "Обучение агроэкологии и социальное фермерство.",
+      "Банк сельских ресурсов: общие инструменты, помещения и знания.",
+      "Восстановление наследия вместе с жителями и волонтёрами.",
+      "Инициативы, которые привлекают людей в сельскую местность и помогают им там остаться.",
+    ],
+    forWhom: ["Жители сельских районов", "Те, кто хочет жить или работать в деревне", "Муниципалитеты и группы развития сельских территорий"],
+    cta: "Участвовать в сельском проекте",
+    secondaryCta: "Стать волонтёром",
+    faq: [
+      { q: "Где проходят эти проекты?", a: "В сельской Астурии, вместе с местными организациями и муниципалитетами." },
+    ],
+  },
+  "digital-ia": {
+    seoTitle: "Цифровая инклюзия и ответственный искусственный интеллект | INICIA",
+    seoDescription: "Бесплатное обучение цифровым навыкам, автоматизация для социальных организаций, открытый и ответственный искусственный интеллект для гражданского общества.",
+    eyebrow: "Цифровая инклюзия и ИИ",
+    title: "Технологии —",
+    accent: "на службе людей.",
+    intro: "Чтобы никто не остался за бортом цифрового мира, а искусственный интеллект служил общему благу: доступное обучение, открытые инструменты и проекты социальных инноваций.",
+    whatWeDo: [
+      "Базовые и продвинутые цифровые навыки для тех, кому они нужнее всего.",
+      "Цифровая автоматизация для небольших социальных организаций.",
+      "Civic AI Commons: открытый ИИ под управлением сообщества для гражданского общества.",
+      "INICIA World: интерактивная платформа, чтобы учиться и участвовать.",
+    ],
+    forWhom: ["Люди с небольшим цифровым опытом", "Социальные организации и ассоциации", "Разработчики и технические волонтёры"],
+    related: ["INICIA World"],
+    cta: "Стать техническим волонтёром",
+    secondaryCta: "Я представляю организацию",
+    faq: [
+      { q: "Что такое Civic AI Commons?", a: "Инициатива INICIA Foundation по созданию открытого искусственного интеллекта, которым управляет сообщество и который полезен организациям гражданского общества." },
+    ],
+  },
+  "derechos-justicia": {
+    seoTitle: "Права человека, профилактика насилия и правосудие | INICIA",
+    seoDescription: "Инициативы INICIA Foundation в защиту прав человека, профилактики насилия, прозрачности и гражданского правосудия в Испании и Европе.",
+    eyebrow: "Права и справедливость",
+    title: "Достоинство и справедливость",
+    accent: "для каждого.",
+    intro: "Мы защищаем права человека и строим более справедливое общество: профилактика насилия, контроль за соблюдением закона, прозрачность и сети гражданского правосудия.",
+    whatWeDo: [
+      "Профилактика насилия и защита людей, находящихся в опасности.",
+      "Мониторинг соблюдения прав человека и законности при мобилизации в Украине.",
+      "Прозрачность и борьба с коррупцией силами гражданского общества.",
+      "Международная сеть гражданского правосудия и поддержка правозащитников.",
+    ],
+    forWhom: ["Люди, чьи права под угрозой", "Правозащитные организации", "Юристы, исследователи и журналисты"],
+    related: ["Прозрачность INICIA Foundation"],
+    cta: "Сотрудничать с нами",
+    secondaryCta: "Стать волонтёром",
+    blocks: [
+      {
+        title: "Присоединяйтесь к Гражданской сети INICIA",
+        text: "Многие люди теряют свои права не потому, что у них их нет, а потому, что никто не фиксирует, что с ними происходит, никто не проверяет факты и никто не идёт с ними до конца. Гражданская сеть INICIA — это волонтёрское сообщество нашего направления «Права и справедливость». Вы можете помогать в таких сферах:",
+        items: ["Расследование и документирование фактов", "Консультации о правах и процедурах", "Юристы pro bono", "Прозрачность и открытые данные", "Сопровождение и языки", "Коммуникации и адвокация"],
+        note: "Вводное онлайн-обучение и наставничество. От 2 часов в неделю, онлайн или в вашем городе.",
+        cta: "Хочу присоединиться",
+      },
+      {
+        title: "Как мы работаем",
+        points: [
+          ["Факты, а не обвинения.", "Мы фиксируем, что произошло, когда и где, с доказательствами. Устанавливать ответственность — дело судов и государственных органов."],
+          ["Проверяем, прежде чем говорить.", "Каждый факт проходит несколько уровней проверки; публикуем только задокументированное."],
+          ["Защищаем людей.", "Информированное согласие, конфиденциальность и соблюдение GDPR (RGPD)."],
+          ["Передаём каждый случай тем, кто может его решить.", "Службы юридических консультаций, адвокаты, Защитник народа (омбудсмен) и государственные учреждения. Мы не заменяем адвокатов, а дополняем их работу."],
+          ["Независимость.", "Никакой партийной принадлежности; критерии профессиональные и открытые."],
+        ],
+      },
+      {
+        title: "Пункт защиты прав — в подготовке",
+        text: "Мы готовим бесплатную службу консультаций и сопровождения для людей, которым нужно разобраться в своих правах, подготовить обращение в государственные органы или попасть в положенную им юридическую службу.",
+        note: "Inicia Foundation не оказывает адвокатскую защиту и не представляет интересы в суде. Если вам нужен адвокат, мы подскажем, как запросить бесплатную юридическую помощь в вашей коллегии адвокатов.",
+        cta: "Мне нужна помощь",
+      },
+    ],
+    faq: [
+      { q: "На какой территории работают эти инициативы?", a: "В Испании, а также в сети с европейскими и международными организациями." },
+      { q: "Что такое Гражданская сеть INICIA?", a: "Сообщество волонтёров направления «Права и справедливость» Inicia Foundation: они расследуют и документируют факты, консультируют о правах, анализируют открытые данные и сопровождают людей." },
+      { q: "Нужно ли быть юристом, чтобы участвовать?", a: "Нет. Нам нужны также журналисты, социальные работники, специалисты по данным, языкам и коммуникациям. Практикующие юристы могут помогать pro bono, разбирая случаи." },
+      { q: "Вы даёте юридические консультации или предоставляете адвоката?", a: "Мы не оказываем адвокатскую защиту и не представляем интересы в суде. Мы консультируем, помогаем с административными процедурами и направляем в службу юридических консультаций и к бесплатной юридической помощи." },
+      { q: "Как вы обращаетесь с информацией, которую получаете?", a: "С информированного согласия, конфиденциально и в соответствии с GDPR (RGPD). Мы не публикуем персональные данные; в отчётах используются обобщённые и проверенные данные." },
+      { q: "Можно ли участвовать не из Испании?", a: "Да, большинство задач выполняются онлайн. Очные мероприятия проходят в разных городах." },
+      { q: "Какое обучение проходят волонтёры?", a: "Вводное онлайн-обучение по этике, защите данных, документированию нарушений прав и проверке информации, с наставником. В зависимости от участия можно получить сертификат." },
+    ],
+  },
+  voluntariado: {
+    seoTitle: "Волонтёрство в Хихоне и Астурии: станьте волонтёром | INICIA",
+    seoDescription: "Станьте волонтёром в Хихоне и Астурии вместе с INICIA Foundation: помощь семьям, мастерские, сельские и цифровые проекты, коммуникации.",
+    eyebrow: "Волонтёрство и участие",
+    title: "Ваше время",
+    accent: "меняет судьбы.",
+    intro: "В 2024 и 2025 годах нашу работу поддерживали 48 волонтёров. Для вас тоже найдётся место: несколько часов в месяц, очно или онлайн, в том, что у вас получается лучше всего.",
+    whatWeDo: [
+      "Сопровождение семей и помощь в раздаче помощи.",
+      "Мастерские для молодёжи, языки и цифровые навыки.",
+      "Сельские и экологические проекты, сохранение наследия.",
+      "Коммуникации, дизайн, видео и технологии, в том числе удалённо.",
+    ],
+    forWhom: ["Любой совершеннолетний человек, который хочет помогать", "Студенты и пенсионеры", "Специалисты, готовые поделиться опытом"],
+    related: ["Другие способы помочь", "Станьте нашим рупором"],
+    cta: "Хочу стать волонтёром",
+    secondaryCta: "Стать членом фонда",
+    faq: [
+      { q: "Сколько времени нужно уделять?", a: "Сколько можете: от нескольких часов в месяц. Вместе подберём занятие, которое вам подойдёт." },
+      { q: "Можно ли быть волонтёром онлайн?", a: "Да: коммуникациями, дизайном, переводами и технологиями можно заниматься удалённо." },
+    ],
+  },
+  "inicia-lab": {
+    seoTitle: "INICIA Lab: исследования и социальные инновации | INICIA",
+    seoDescription: "INICIA Lab объединяет исследования и социальные инновации Inicia Foundation: ответственный ИИ, информационная этика, прикладные социальные науки и новые решения.",
+    eyebrow: "INICIA Lab",
+    title: "Знания, которые превращаются",
+    accent: "в возможности.",
+    intro: "Лаборатория исследований и инноваций Inicia Foundation: мы изучаем причины социальных проблем и испытываем новые решения, где технологии служат людям и остаются под ответственным контролем человека.",
+    whatWeDo: [
+      "Прикладные исследования того, как люди и общества воспринимают мир, принимают решения и организуются.",
+      "Открытый, этичный и полезный для гражданского общества искусственный интеллект.",
+      "Грамотность в сфере ИИ и информации против дезинформации.",
+      "Пилотные проекты социальных инноваций, которые оцениваются по реальным результатам.",
+    ],
+    forWhom: ["Университеты и исследовательские центры", "Социальные организации и учреждения", "Волонтёры с техническим или научным профилем"],
+    related: ["Цифра и ИИ", "Наши уставные цели"],
+    cta: "Сотрудничать как центр или университет",
+    secondaryCta: "Стать волонтёром",
+    faq: [
+      { q: "Что такое INICIA Lab?", a: "Это направление исследований и инноваций Inicia Foundation. Оно объединяет проекты, которые создают новые знания и проверяют решения, прежде чем масштабировать их." },
+      { q: "Может ли мой университет или центр сотрудничать с вами?", a: "Да. Мы ищем академических партнёров для прикладных исследований. Напишите нам через форму сотрудничества, и мы вместе найдём лучший формат." },
+    ],
+  },
+  "cooperacion-internacional": {
+    seoTitle: "Международное сотрудничество и гуманитарная помощь | INICIA",
+    seoDescription: "Сотрудничество в целях устойчивого развития, гуманитарная помощь, логистика солидарности и просвещение для глобальной гражданственности из Астурии.",
+    eyebrow: "Международное сотрудничество",
+    title: "Солидарность",
+    accent: "без границ.",
+    intro: "Из Астурии Inicia Foundation сотрудничает с организациями других стран, чтобы помощь доходила до тех, кто в ней нуждается, а люди понимали глобальные вызовы, которые касаются всех нас.",
+    whatWeDo: [
+      "Сотрудничество в целях устойчивого развития с местными партнёрскими организациями.",
+      "Гуманитарная помощь и логистика, чтобы ресурсы попадали туда, где они нужны.",
+      "Просвещение в области развития и глобальной гражданственности в Астурии.",
+      "Европейские программы для молодёжи, волонтёрства и сотрудничества.",
+    ],
+    forWhom: ["Сообщества, пострадавшие от бедности, конфликтов или чрезвычайных ситуаций", "Организации гражданского общества других стран", "Жители, молодёжь и учебные заведения Астурии"],
+    related: ["Наши уставные цели", "Соглашения и сотрудничество"],
+    cta: "Предложить сотрудничество",
+    secondaryCta: "Поддержать пожертвованием",
+    faq: [
+      { q: "Где Inicia Foundation работает за пределами Испании?", a: "Наш устав предусматривает сотрудничество в странах и территориях — получателях официальной помощи в целях развития, а также в Европе. Каждый проект реализуется с местными партнёрскими организациями и в пределах доступных ресурсов." },
+    ],
+  },
+};
+
+const uk: Record<string, AreaText> = {
+  "inclusion-social": {
+    seoTitle: "Допомога вразливим родинам і біженцям в Астурії | INICIA",
+    seoDescription: "Підтримуємо родини, вимушено переміщені через війну в Україні, мігрантів і вразливих мешканців Астурії: документи, продуктова допомога, консультації. Безкоштовно.",
+    eyebrow: "Соціальна інклюзія та родини",
+    title: "Ніхто не має починати спочатку",
+    accent: "наодинці.",
+    intro: "З 2021 року ми підтримали 3 941 родину в Астурії: 2 561 українську родину, вимушено переміщену через війну, і 1 380 родин мігрантів і місцевих мешканців. Допомагаємо з документами, з'єднуємо з потрібними службами та надаємо матеріальну допомогу.",
+    whatWeDo: [
+      "Консультації та супровід в оформленні документів: реєстрація за місцем проживання (empadronamiento), тимчасовий захист, записи на прийом, довідки.",
+      "Продуктова та матеріальна допомога родинам, які її потребують.",
+      "Соціальний і медико-соціальний супровід: зв'язок із державними службами та організаціями.",
+      "Інтеграція новоприбулих родин: мова, нове середовище, перші кроки.",
+    ],
+    forWhom: ["Родини, вимушено переміщені через війну в Україні", "Мігранти та біженці", "Мешканці Астурії у складних життєвих обставинах"],
+    cta: "Мені потрібна допомога",
+    secondaryCta: "Підтримати родину",
+    faq: [
+      { q: "Допомога платна?", a: "Ні. Супровід INICIA Foundation безкоштовний." },
+      { q: "Ви допомагаєте лише українцям?", a: "Ні. Ми підтримуємо вимушених переселенців, мігрантів і мешканців Астурії у складних життєвих обставинах." },
+      { q: "Як звернутися по допомогу?", a: "Заповніть форму заявки або напишіть нам у WhatsApp: +34 624 86 50 51. Ми відповімо якнайшвидше." },
+    ],
+  },
+  "juventud-educacion": {
+    seoTitle: "Безкоштовні майстерні та Erasmus+ для молоді в Астурії | INICIA",
+    seoDescription: "Безкоштовні майстерні, навчання, практика та європейська мобільність Erasmus+ для молоді Хіхона й Астурії разом з INICIA Foundation.",
+    eyebrow: "Молодь та освіта",
+    title: "Навчатися на практиці,",
+    accent: "разом із Європою.",
+    intro: "Ми створюємо можливості, щоб молоді люди навчалися, пробували нове й розвивали навички: безкоштовні практичні майстерні, стажування та європейські програми мобільності.",
+    whatWeDo: [
+      "Безкоштовні практичні майстерні: повторне використання речей, творчість і життєві навички.",
+      "Практика та навчання в реальних проєктах асоціації.",
+      "Європейська мобільність і навчання (Erasmus+ «Молодь», обміни та курси).",
+      "Освіта як шанс для тих, кому найважче.",
+    ],
+    forWhom: ["Молодь Хіхона та Астурії", "Студенти, які шукають практику", "Навчальні заклади та молодіжні організації"],
+    related: ["Inicia Joven: майстерні для молоді"],
+    cta: "Хочу взяти участь",
+    secondaryCta: "Я з навчального закладу чи організації",
+    faq: [
+      { q: "Майстерні безкоштовні?", a: "Так. Молодіжні майстерні INICIA Foundation безкоштовні для учасників." },
+      { q: "Чи можна пройти практику в INICIA Foundation?", a: "Так, у реальних проєктах асоціації. Напишіть нам, вкажіть свій навчальний заклад і що вас цікавить." },
+    ],
+  },
+  "empleo-economia-social": {
+    seoTitle: "Безкоштовна профорієнтація та соціальна економіка в Астурії | INICIA",
+    seoDescription: "Безкоштовна профорієнтація, соціальне підприємництво та нові ініціативи соціальної економіки (кооператив, підприємство соціальної інтеграції) в Астурії.",
+    eyebrow: "Робота та соціальна економіка",
+    title: "Гідна робота",
+    accent: "змінює життя.",
+    intro: "Ми супроводжуємо людей у пошуку роботи та готуємо ініціативи соціальної економіки, які створюють справжні робочі місця й дають змогу фінансувати наші програми власним коштом.",
+    whatWeDo: [
+      "Профорієнтація та супровід на шляху до працевлаштування.",
+      "Цифрові навички та наставництво разом із партнерами — фахівцями й компаніями.",
+      "Лабораторія соціального підприємництва для нових ідей, що змінюють життя на краще.",
+      "Кооператив, підприємство соціальної інтеграції та благодійні магазини вживаних речей (у підготовці).",
+    ],
+    forWhom: ["Люди, які шукають роботу", "Підприємці із соціальними проєктами", "Компанії, які хочуть наймати працівників або співпрацювати"],
+    related: ["Лабораторія соціальних інновацій", "Соціальна економіка"],
+    cta: "Хочу отримати профорієнтацію",
+    secondaryCta: "Я представляю компанію",
+    faq: [
+      { q: "Профорієнтація безкоштовна?", a: "Так, супровід у працевлаштуванні INICIA Foundation безкоштовний." },
+      { q: "Коли відкриються кооператив і магазини?", a: "Вони в підготовці. Кожен крок ми публікуємо в «Новинах»; записатися можна вже зараз на сторінці «Соціальна економіка»." },
+    ],
+  },
+  "rural-medio-ambiente": {
+    seoTitle: "Розвиток села, агроекологія та спадщина Астурії | INICIA",
+    seoDescription: "Проєкти розвитку села, агроекології, спільних ресурсів і відновлення спадщини разом із громадами сільської Астурії.",
+    eyebrow: "Розвиток села та довкілля",
+    title: "Живе майбутнє",
+    accent: "для сіл.",
+    intro: "Ми працюємо, щоб села Астурії мали майбутнє: стале сільське господарство, спільні ресурси, нові мешканці та спадщина, про яку дбає сама громада.",
+    whatWeDo: [
+      "Навчання агроекології та соціальне фермерство.",
+      "Банк сільських ресурсів: спільні інструменти, приміщення та знання.",
+      "Відновлення спадщини разом із громадою та волонтерами.",
+      "Ініціативи, що приваблюють людей у сільську місцевість і допомагають їм там залишитися.",
+    ],
+    forWhom: ["Мешканці сільських районів", "Ті, хто хоче жити чи працювати в селі", "Муніципалітети та групи розвитку сільських територій"],
+    cta: "Долучитися до сільського проєкту",
+    secondaryCta: "Стати волонтером",
+    faq: [
+      { q: "Де відбуваються ці проєкти?", a: "У сільській Астурії, разом із місцевими організаціями та муніципалітетами." },
+    ],
+  },
+  "digital-ia": {
+    seoTitle: "Цифрова інклюзія та відповідальний штучний інтелект | INICIA",
+    seoDescription: "Безкоштовне навчання цифрових навичок, автоматизація для соціальних організацій, відкритий і відповідальний штучний інтелект для громадянського суспільства.",
+    eyebrow: "Цифрова інклюзія та ШІ",
+    title: "Технології —",
+    accent: "на службі людей.",
+    intro: "Щоб ніхто не залишився осторонь цифрового світу, а штучний інтелект служив спільному благу: доступне навчання, відкриті інструменти та проєкти соціальних інновацій.",
+    whatWeDo: [
+      "Базові та просунуті цифрові навички для тих, кому вони найпотрібніші.",
+      "Цифрова автоматизація для невеликих соціальних організацій.",
+      "Civic AI Commons: відкритий ШІ під управлінням спільноти для громадянського суспільства.",
+      "INICIA World: інтерактивна платформа, щоб навчатися й брати участь.",
+    ],
+    forWhom: ["Люди з невеликим цифровим досвідом", "Соціальні організації та асоціації", "Розробники та технічні волонтери"],
+    related: ["INICIA World"],
+    cta: "Стати технічним волонтером",
+    secondaryCta: "Я представляю організацію",
+    faq: [
+      { q: "Що таке Civic AI Commons?", a: "Ініціатива INICIA Foundation зі створення відкритого штучного інтелекту, яким керує спільнота і який корисний організаціям громадянського суспільства." },
+    ],
+  },
+  "derechos-justicia": {
+    seoTitle: "Права людини, запобігання насильству та правосуддя | INICIA",
+    seoDescription: "Ініціативи INICIA Foundation на захист прав людини, запобігання насильству, прозорості та громадянського правосуддя в Іспанії та Європі.",
+    eyebrow: "Права та справедливість",
+    title: "Гідність і справедливість",
+    accent: "для кожного.",
+    intro: "Ми захищаємо права людини та будуємо справедливіше суспільство: запобігання насильству, нагляд за дотриманням закону, прозорість і мережі громадянського правосуддя.",
+    whatWeDo: [
+      "Запобігання насильству та захист людей, які перебувають у небезпеці.",
+      "Моніторинг дотримання прав людини й законності під час мобілізації в Україні.",
+      "Прозорість і боротьба з корупцією силами громадянського суспільства.",
+      "Міжнародна мережа громадянського правосуддя та підтримка правозахисників.",
+    ],
+    forWhom: ["Люди, чиї права під загрозою", "Правозахисні організації", "Юристи, дослідники та журналісти"],
+    related: ["Прозорість INICIA Foundation"],
+    cta: "Співпрацювати з нами",
+    secondaryCta: "Стати волонтером",
+    blocks: [
+      {
+        title: "Долучайтеся до Громадянської мережі INICIA",
+        text: "Багато людей втрачають свої права не тому, що їх не мають, а тому, що ніхто не фіксує, що з ними відбувається, ніхто не перевіряє факти і ніхто не йде з ними до кінця. Громадянська мережа INICIA — це волонтерська спільнота нашого напряму «Права та справедливість». Ви можете допомагати в таких сферах:",
+        items: ["Розслідування та документування фактів", "Консультації щодо прав і процедур", "Юристи pro bono", "Прозорість і відкриті дані", "Супровід і мови", "Комунікації та адвокація"],
+        note: "Вступне онлайн-навчання та наставництво. Від 2 годин на тиждень, онлайн або у вашому місті.",
+        cta: "Хочу долучитися",
+      },
+      {
+        title: "Як ми працюємо",
+        points: [
+          ["Факти, а не звинувачення.", "Ми фіксуємо, що сталося, коли і де, з доказами. Встановлювати відповідальність — справа судів і державних органів."],
+          ["Перевіряємо, перш ніж говорити.", "Кожен факт проходить кілька рівнів перевірки; публікуємо лише задокументоване."],
+          ["Захищаємо людей.", "Поінформована згода, конфіденційність і дотримання GDPR (RGPD)."],
+          ["Передаємо кожен випадок тим, хто може його розв'язати.", "Служби юридичних консультацій, адвокати, Захисник народу (омбудсмен) і державні установи. Ми не замінюємо адвокатів, а доповнюємо їхню роботу."],
+          ["Незалежність.", "Жодної партійної належності; критерії фахові та відкриті."],
+        ],
+      },
+      {
+        title: "Пункт захисту прав — у підготовці",
+        text: "Ми готуємо безкоштовну службу консультацій і супроводу для людей, яким потрібно розібратися у своїх правах, підготувати звернення до державних органів або потрапити до юридичної служби, на яку вони мають право.",
+        note: "Inicia Foundation не надає адвокатського захисту й не представляє інтереси в суді. Якщо вам потрібен адвокат, ми підкажемо, як подати запит на безоплатну правничу допомогу у вашій колегії адвокатів.",
+        cta: "Мені потрібна допомога",
+      },
+    ],
+    faq: [
+      { q: "На якій території працюють ці ініціативи?", a: "В Іспанії, а також у мережі з європейськими та міжнародними організаціями." },
+      { q: "Що таке Громадянська мережа INICIA?", a: "Спільнота волонтерів напряму «Права та справедливість» Inicia Foundation: вони розслідують і документують факти, консультують щодо прав, аналізують відкриті дані та супроводжують людей." },
+      { q: "Чи потрібно бути юристом, щоб узяти участь?", a: "Ні. Нам також потрібні журналісти, соціальні працівники, фахівці з даних, мов і комунікацій. Практикуючі юристи можуть допомагати pro bono, розглядаючи випадки." },
+      { q: "Ви надаєте юридичні консультації чи адвоката?", a: "Ми не надаємо адвокатського захисту й не представляємо інтереси в суді. Ми консультуємо, допомагаємо з адміністративними процедурами та скеровуємо до служби юридичних консультацій і безоплатної правничої допомоги." },
+      { q: "Як ви поводитеся з інформацією, яку отримуєте?", a: "З поінформованої згоди, конфіденційно та відповідно до GDPR (RGPD). Ми не публікуємо персональні дані; у звітах використовуються узагальнені та перевірені дані." },
+      { q: "Чи можна брати участь не з Іспанії?", a: "Так, більшість завдань виконуються онлайн. Очні заходи проходять у різних містах." },
+      { q: "Яке навчання проходять волонтери?", a: "Вступне онлайн-навчання з етики, захисту даних, документування порушень прав і перевірки інформації, з наставником. Залежно від участі можна отримати сертифікат." },
+    ],
+  },
+  voluntariado: {
+    seoTitle: "Волонтерство в Хіхоні та Астурії: станьте волонтером | INICIA",
+    seoDescription: "Станьте волонтером у Хіхоні та Астурії разом з INICIA Foundation: допомога родинам, майстерні, сільські й цифрові проєкти, комунікації.",
+    eyebrow: "Волонтерство та участь",
+    title: "Ваш час",
+    accent: "змінює долі.",
+    intro: "У 2024 і 2025 роках нашу роботу підтримували 48 волонтерів. Для вас теж знайдеться місце: кілька годин на місяць, очно чи онлайн, у тому, що вам вдається найкраще.",
+    whatWeDo: [
+      "Супровід родин і допомога в роздачі допомоги.",
+      "Майстерні для молоді, мови та цифрові навички.",
+      "Сільські та екологічні проєкти, збереження спадщини.",
+      "Комунікації, дизайн, відео та технології, зокрема дистанційно.",
+    ],
+    forWhom: ["Будь-яка повнолітня людина, яка хоче допомагати", "Студенти та пенсіонери", "Фахівці, готові поділитися досвідом"],
+    related: ["Інші способи допомогти", "Станьте нашим голосом"],
+    cta: "Хочу стати волонтером",
+    secondaryCta: "Стати членом фонду",
+    faq: [
+      { q: "Скільки часу потрібно приділяти?", a: "Скільки можете: від кількох годин на місяць. Разом доберемо заняття, яке вам підійде." },
+      { q: "Чи можна волонтерити онлайн?", a: "Так: комунікаціями, дизайном, перекладами та технологіями можна займатися дистанційно." },
+    ],
+  },
+  "inicia-lab": {
+    seoTitle: "INICIA Lab: дослідження та соціальні інновації | INICIA",
+    seoDescription: "INICIA Lab об'єднує дослідження та соціальні інновації Inicia Foundation: відповідальний ШІ, інформаційна етика, прикладні соціальні науки та нові рішення.",
+    eyebrow: "INICIA Lab",
+    title: "Знання, що перетворюються",
+    accent: "на можливості.",
+    intro: "Лабораторія досліджень та інновацій Inicia Foundation: ми вивчаємо причини соціальних проблем і випробовуємо нові рішення, де технології служать людям і залишаються під відповідальним контролем людини.",
+    whatWeDo: [
+      "Прикладні дослідження того, як люди та суспільства сприймають світ, ухвалюють рішення й організовуються.",
+      "Відкритий, етичний і корисний для громадянського суспільства штучний інтелект.",
+      "Грамотність у сфері ШІ та інформації проти дезінформації.",
+      "Пілотні проєкти соціальних інновацій, які оцінюються за реальними результатами.",
+    ],
+    forWhom: ["Університети та дослідницькі центри", "Соціальні організації та установи", "Волонтери з технічним або науковим профілем"],
+    related: ["Цифра та ШІ", "Наші статутні цілі"],
+    cta: "Співпрацювати як центр або університет",
+    secondaryCta: "Стати волонтером",
+    faq: [
+      { q: "Що таке INICIA Lab?", a: "Це напрям досліджень та інновацій Inicia Foundation. Він об'єднує проєкти, що створюють нові знання й перевіряють рішення, перш ніж масштабувати їх." },
+      { q: "Чи може мій університет або центр співпрацювати з вами?", a: "Так. Ми шукаємо академічних партнерів для прикладних досліджень. Напишіть нам через форму співпраці, і ми разом знайдемо найкращий формат." },
+    ],
+  },
+  "cooperacion-internacional": {
+    seoTitle: "Міжнародна співпраця та гуманітарна допомога | INICIA",
+    seoDescription: "Співпраця заради сталого розвитку, гуманітарна допомога, логістика солідарності та освіта для глобальної громадянськості з Астурії.",
+    eyebrow: "Міжнародна співпраця",
+    title: "Солідарність",
+    accent: "без кордонів.",
+    intro: "З Астурії Inicia Foundation співпрацює з організаціями інших країн, щоб допомога доходила до тих, хто її потребує, а люди розуміли глобальні виклики, що стосуються всіх нас.",
+    whatWeDo: [
+      "Співпраця заради сталого розвитку з місцевими партнерськими організаціями.",
+      "Гуманітарна допомога та логістика, щоб ресурси потрапляли туди, де вони потрібні.",
+      "Освіта в галузі розвитку та глобальної громадянськості в Астурії.",
+      "Європейські програми для молоді, волонтерства та співпраці.",
+    ],
+    forWhom: ["Громади, що постраждали від бідності, конфліктів або надзвичайних ситуацій", "Організації громадянського суспільства інших країн", "Мешканці, молодь і навчальні заклади Астурії"],
+    related: ["Наші статутні цілі", "Угоди та співпраця"],
+    cta: "Запропонувати співпрацю",
+    secondaryCta: "Підтримати пожертвою",
+    faq: [
+      { q: "Де Inicia Foundation працює за межами Іспанії?", a: "Наш статут передбачає співпрацю в країнах і територіях — отримувачах офіційної допомоги на розвиток, а також у Європі. Кожен проєкт реалізується з місцевими партнерськими організаціями та в межах наявних ресурсів." },
+    ],
+  },
+};
+
+export const AREA_TEXT: Record<TranslatedLocale, Record<string, AreaText>> = { en, ru, uk };
+
+/** The area in the visitor's language: Spanish data from areas.ts with the translated texts on top (links stay the same). */
+export function localizeArea(area: Area, locale: Locale): Area {
+  const lang = contentLocale(locale);
+  if (lang === "es") return area;
+  const t = AREA_TEXT[lang][area.slug];
+  if (!t) return area;
+  return {
+    ...area,
+    seoTitle: t.seoTitle,
+    seoDescription: t.seoDescription,
+    eyebrow: t.eyebrow,
+    title: t.title,
+    accent: t.accent,
+    intro: t.intro,
+    whatWeDo: t.whatWeDo,
+    forWhom: t.forWhom,
+    related: area.related?.map((r, i) => ({ ...r, label: t.related?.[i] ?? r.label })),
+    cta: { ...area.cta, label: t.cta },
+    secondaryCta: { ...area.secondaryCta, label: t.secondaryCta },
+    faq: t.faq,
+    blocks: area.blocks?.map((b, i) => {
+      const tb = t.blocks?.[i];
+      if (!tb) return b;
+      return { ...b, title: tb.title, text: tb.text ?? b.text, items: tb.items ?? b.items, points: tb.points ?? b.points, note: tb.note ?? b.note, cta: b.cta && { ...b.cta, label: tb.cta ?? b.cta.label } };
+    }),
+  };
+}

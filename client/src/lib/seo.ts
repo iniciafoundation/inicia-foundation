@@ -1,4 +1,6 @@
 import { areaBySlug } from "./areas";
+import { localizeArea } from "./areas.i18n";
+import type { Locale } from "./i18n";
 
 export type SiteMetadata = {
   title: string;
@@ -100,7 +102,7 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
   },
 };
 
-export function getSiteMetadata(pathname: string): SiteMetadata {
+export function getSiteMetadata(pathname: string, locale: Locale = "es"): SiteMetadata {
   if (pathname === "/admin" || pathname === "/login") {
     return { title: `CRM privado | ${brand}`, description: "Acceso administrativo restringido de INICIA Foundation.", robots: "noindex,nofollow,noarchive" };
   }
@@ -112,7 +114,7 @@ export function getSiteMetadata(pathname: string): SiteMetadata {
   }
   if (pathname.startsWith("/areas/")) {
     const area = areaBySlug.get(pathname.slice("/areas/".length));
-    if (area) return { title: area.seoTitle, description: area.seoDescription, robots: "index,follow" };
+    if (area) { const local = localizeArea(area, locale); return { title: local.seoTitle, description: local.seoDescription, robots: "index,follow" }; }
   }
   if (pathname.startsWith("/proyectos/")) {
     return { title: `Proyecto social | ${brand}`, description: "Información verificada sobre un proyecto de INICIA Foundation, su finalidad, territorio y estado declarado.", robots: "index,follow" };
