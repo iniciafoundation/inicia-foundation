@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INICIA World — del globo a las calles</title>
+<meta name="claude:search" content="Prototipo de INICIA World con un globo terrestre 3D realista: texturas satelitales, luces de ciudades de noche, nubes, el Sol y la Luna en su posición real y el reflejo de la Luna rizándose sobre el océano. Un modo holograma muestra la Tierra como puntos de luz azules con proyectos en rojo y arcos entre Asturias y Europa. Se puede girar, acercar y mover la hora y la fecha; al acercarse más, el globo pasa a un mapa satelital con calles y edificios 3D.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+:root{--black:#05070a;--deep:#0a1622;--panel:#0d1b29e6;--blue:#6cc7ee;--green:#22b57c;--orange:#ff8a2b;--ink:#eef3f5;--soft:#9fb2bf;--line:#ffffff1f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--black);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Sora,Manrope,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:600;z-index:9;background:var(--black);transition:opacity 1s}
+#load b{color:var(--green)}
+.lbl{position:fixed;left:0;top:0;z-index:4;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid var(--line);background:#05070ab8;backdrop-filter:blur(6px);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity .3s;will-change:transform}
+.lbl i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.lbl:focus-visible{outline:2px solid var(--blue)}
+</style>
+<canvas id="gl" aria-label="Globo terrestre interactivo"></canvas>
+<div id="load">Cargando el mundo… <b id="pct">0%</b></div>
+<div id="lbls"></div>
+
+<style>
+.b3d{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;border:0;border-radius:999px;font:700 16px Manrope,sans-serif;cursor:pointer;color:#05070a;background:var(--green);text-decoration:none;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 6px 0 #0d6b48,0 12px 28px #0008}
+.b3d.o{background:var(--orange);box-shadow:0 6px 0 #a3501a,0 12px 28px #0008}
+.b3d .ring{position:absolute;left:50%;top:50%;width:128%;aspect-ratio:1;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotateX(74deg);transition:opacity .35s}
+.b3d .ring i{position:absolute;inset:0;border-radius:50%;border:2px dashed var(--blue);box-shadow:0 0 18px var(--blue)}
+.b3d .ring b{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue);top:-5px;left:calc(50% - 5px)}
+.b3d:hover,.b3d:focus-visible,.b3d.on{transform:perspective(500px) rotateX(16deg) rotateY(-14deg) translateZ(18px) scale(1.04)}
+.b3d:hover .ring,.b3d:focus-visible .ring,.b3d.on .ring{opacity:1;animation:orb 1.6s linear infinite}
+.b3d:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@keyframes orb{to{transform:translate(-50%,-50%) rotateX(74deg) rotateZ(360deg)}}
+.hero{transition:opacity .8s;position:fixed;left:clamp(16px,4vw,56px);top:clamp(16px,7vh,80px);z-index:5;max-width:440px;pointer-events:none}
+.hero>*{pointer-events:auto}
+.hero .k{color:var(--orange);font-weight:700;margin:0 0 10px}
+.hero h1{font-size:clamp(40px,6.4vw,76px);letter-spacing:-.02em}
+.hero h1 span{color:var(--green)}
+.hero p{color:var(--soft);font-size:17px;margin:14px 0 22px;text-shadow:0 2px 12px #000}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:760px){.hero{right:16px;top:14px}.hero p{display:none}.hero h1{font-size:38px}.cta .b3d{min-height:44px;padding:10px 18px;font-size:15px}}
+</style>
+<div class="hero">
+ <p class="k">Inicia Foundation presenta</p>
+ <h1>INICIA <span>World</span></h1>
+ <p>La Tierra tal como está ahora mismo: el Sol, la Luna y la noche en su sitio real. Cada luz es un proyecto que crece, de Asturias al mundo.</p>
+ <div class="cta">
+  <a class="b3d" href="#" id="cExp"><span class="ring"><i></i><b></b></span>Explorar el mundo</a>
+  <a class="b3d o" href="#"><span class="ring"><i></i><b></b></span>Quiero participar</a>
+ </div>
+</div>
+
+<style>
+.bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;width:min(960px,calc(100vw - 24px));display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;border-radius:22px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#ffffff0d}
+.seg button{min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:none;font-weight:700;font-size:14px;cursor:pointer;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--black)}
+.seg button:focus-visible{outline:2px solid var(--blue)}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;font-size:13px;color:var(--soft)}
+.time b{color:var(--ink);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--orange);min-height:28px}
+#now{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#now button{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:700;font-size:13px}
+@media(max-width:760px){.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);bottom:10px;gap:10px;padding:10px}.time{grid-column:1/-1}.seg button{padding:6px 9px;font-size:13px}}
+</style>
+<div class="bar">
+ <div class="seg" id="mode"><button data-v="0" aria-pressed="true">Realista</button><button data-v="1" aria-pressed="false">Holograma</button></div>
+ <div class="seg" id="view"><button data-v="home">Asturias</button><button data-v="moon">Reflejo lunar</button><button data-v="eu">Europa</button><button data-v="street">Calles</button><button data-v="fly">Vuelo 3D</button></div>
+ <div class="time">
+  <span>Hora</span><input type="range" id="th" min="-24" max="24" step=".25" value="0" aria-label="Desplazar la hora">
+  <span>Día</span><input type="range" id="td" min="-182" max="182" step="1" value="0" aria-label="Desplazar la fecha">
+  <div id="now"><b id="clock">…</b><span id="mphase"></span><button id="reset">Ahora</button></div>
+ </div>
+</div>
+
+<style>
+#info{position:fixed;right:clamp(12px,3vw,40px);top:clamp(80px,14vh,140px);z-index:6;width:min(340px,calc(100vw - 24px));padding:22px;border-radius:22px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);transform:translateX(20px);opacity:0;pointer-events:none;transition:.4s}
+#info.on{transform:none;opacity:1;pointer-events:auto}
+#info .st{font-weight:700;font-size:14px;color:var(--c)}
+#info h3{font-size:24px;margin:6px 0 10px}
+#info ul{margin:0 0 16px;padding-left:18px;color:var(--soft)}
+#info .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff12;cursor:pointer;font-size:18px}
+.note{position:fixed;right:14px;top:10px;z-index:5;font-size:12px;color:var(--soft);opacity:.75;max-width:60vw;text-align:right}
+@media(max-width:760px){#info{top:auto;bottom:178px;right:12px}.note{display:none}}
+</style>
+<aside id="info" aria-live="polite"><button class="x" id="ix" aria-label="Cerrar">×</button><div id="ib"></div></aside>
+<p class="note">Prototipo · Tierra y Luna: NASA · mapas: OpenStreetMap, PNOA © IGN, Sentinel-2 cloudless (EOX) · puntos de personas ilustrativos</p>
+<style>
+#mapw{position:fixed;inset:0;z-index:7;opacity:0;pointer-events:none;transition:opacity .9s;background:var(--black)}
+#mapw.on{opacity:1;pointer-events:auto}
+#map{position:absolute;inset:0}
+.mtool{position:absolute;left:12px;top:12px;z-index:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:calc(100vw - 70px)}
+.mtool>button,.mtool .seg{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px)}
+.mtool>button{min-height:44px;padding:8px 16px;border-radius:14px;font-weight:700;cursor:pointer}
+.mk{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid var(--line);background:#05070ad0;font:700 13px Manrope,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.mk i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.maplibregl-ctrl-attrib{font-size:11px}
+#hint{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--soft);pointer-events:none}
+@media(max-width:760px){#hint{top:auto;bottom:190px}}
+</style>
+<p id="hint">Acerca el globo al máximo o pulsa un lugar para bajar a las calles</p>
+<div id="mapw" aria-label="Mapa satelital con calles">
+ <div id="map"></div>
+ <div class="mtool">
+  <button id="mBack">← Globo</button>
+  <a class="b3d o" href="ciudad-3d/" style="min-height:44px;padding:8px 16px;font-size:14px"><span class="ring"><i></i><b></b></span>Vuelo 3D</a>
+  <div class="seg" id="mStyle"><button data-v="sat" aria-pressed="true">Satélite</button><button data-v="calles" aria-pressed="false">Calles 3D</button></div>
+  <div class="seg" id="mGo"><button data-v="gij">Gijón</button><button data-v="cab">Cabranes</button><button data-v="bru">Bruselas</button></div>
+ </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),D=Math.PI/180,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ll2v=(lat,lon,r=1)=>new THREE.Vector3(Math.cos(lat*D)*Math.cos(lon*D),Math.sin(lat*D),-Math.cos(lat*D)*Math.sin(lon*D)).multiplyScalar(r);
+const wrap=x=>((x+540)%360)-180;
+
+/* real sun / moon sub-points (low-precision almanac) */
+function astro(ms){
+ const n=(ms-946728000000)/864e5,eps=(23.439-4e-7*n)*D,gm=((18.697374558+24.06570982441908*n)%24)*15;
+ const g=(357.528+.9856003*n)*D,ls=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*D;
+ const sra=Math.atan2(Math.cos(eps)*Math.sin(ls),Math.cos(ls)),sde=Math.asin(Math.sin(eps)*Math.sin(ls));
+ const M=(134.963+13.064993*n)*D,F=(93.272+13.22935*n)*D,lm=(218.316+13.176396*n+6.289*Math.sin(M))*D,bm=5.128*Math.sin(F)*D;
+ const mra=Math.atan2(Math.sin(lm)*Math.cos(eps)-Math.tan(bm)*Math.sin(eps),Math.cos(lm)),mde=Math.asin(Math.sin(bm)*Math.cos(eps)+Math.cos(bm)*Math.sin(eps)*Math.sin(lm));
+ const sun=[sde/D,wrap(sra/D-gm)],moon=[mde/D,wrap(mra/D-gm)];
+ const lit=(1-ll2v(...sun).dot(ll2v(...moon)))/2;
+ return{sun,moon,lit};
+}
+
+/* scene */
+const cv=$('gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.05,200);
+const root=new THREE.Group(),G=new THREE.Group();root.add(G);S.add(root);G.rotation.order='XYZ';
+const mgr=new THREE.LoadingManager(),TL=new THREE.TextureLoader(mgr);
+mgr.onProgress=(u,a,b)=>$('pct').textContent=Math.round(a/b*100)+'%';
+mgr.onLoad=()=>{$('load').style.opacity=0;setTimeout(()=>$('load').remove(),1000)};
+const tex=f=>{const t=TL.load('img/'+f);t.anisotropy=8;return t};
+const T={day:tex('day.jpg'),night:tex('night.jpg'),water:tex('water.jpg'),clouds:tex('clouds.jpg'),nrm:tex('normal.jpg'),moon:tex('moon.jpg'),sky:tex('sky.jpg')};
+T.clouds.wrapS=THREE.RepeatWrapping;
+
+const U={day:{value:T.day},night:{value:T.night},water:{value:T.water},clouds:{value:T.clouds},nrm:{value:T.nrm},
+ sunW:{value:new THREE.Vector3(1,0,0)},moonW:{value:new THREE.Vector3(0,0,1)},upW:{value:new THREE.Vector3(0,1,0)},lit:{value:.5},holo:{value:0},t:{value:0}};
+const VS=`varying vec2 vUv;varying vec3 vN,vW;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const earth=new THREE.Mesh(new THREE.SphereGeometry(1,160,120),new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:`
+uniform sampler2D day,night,water,clouds,nrm;uniform vec3 sunW,moonW,upW;uniform float lit,holo,t;varying vec2 vUv;varying vec3 vN,vW;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){
+ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),Tn=normalize(cross(upW,N)),B=cross(N,Tn);
+ vec3 nm=texture2D(nrm,vUv).xyz*2.-1.;vec3 Nl=normalize(Tn*nm.x*.7+B*nm.y*.7+N*nm.z);
+ float wat=texture2D(water,vUv).r,cl=texture2D(clouds,vUv+vec2(t*.0004,0.)).r;
+ vec2 q=vUv*vec2(320.,160.);
+ vec2 wv=vec2(vn(q+vec2(t*.9,t*.4))-.5+.6*(vn(q*2.3-vec2(t*1.3,0.))-.5),vn(q.yx+vec2(-t*.7,t*.5))-.5+.6*(vn(q*2.1+vec2(0.,t*1.1))-.5));
+ vec3 Nw=normalize(N+(Tn*wv.x+B*wv.y)*.045);
+ vec3 Ns=mix(Nl,Nw,wat);
+ float ds=dot(N,sunW),dl=max(dot(Ns,sunW),0.),dayF=smoothstep(-.12,.18,ds);
+ vec3 dcol=texture2D(day,vUv).rgb;
+ vec3 col=dcol*(dl*1.2+.025);
+ col=mix(col,vec3(.96)*(dl*1.1+.02),cl*.85);
+ vec3 Hs=normalize(sunW+V);float hs=max(dot(Nw,Hs),0.),hs0=max(dot(N,Hs),0.);float sg=pow(hs,700.)*1.3+pow(hs0,90.)*.22+pow(hs0,14.)*.05;
+ col+=vec3(1.,.9,.72)*sg*wat*dayF*(1.-cl);
+ vec3 nl=texture2D(night,vUv).rgb;nl=pow(nl,vec3(1.4))*vec3(1.,.78,.5)*2.2*(1.-cl*.85);
+ float dm=max(dot(N,moonW),0.);
+ vec3 ncol=nl+dcol*.035*dm*lit+vec3(.5,.55,.65)*cl*.05*dm*lit;
+ vec3 Hm=normalize(moonW+V);float hm=max(dot(Nw,Hm),0.);
+ float hm0=max(dot(N,Hm),0.);float mg=pow(hm,900.)*1.8+pow(hm0,140.)*.2+pow(hm0,45.)*.1;
+ ncol+=vec3(.82,.88,1.)*mg*wat*lit*(1.-cl)*step(0.,dot(N,moonW));
+ col=mix(ncol,col,dayF);
+ col+=vec3(1.,.45,.15)*exp(-pow(ds*14.,2.))*.06*(1.-wat*.5);
+ float rim=pow(1.-max(dot(N,V),0.),3.);
+ col+=vec3(.35,.62,1.)*rim*(.12+.5*dayF);
+ vec3 hc=vec3(.004,.012,.024)+vec3(.05,.35,.75)*rim*.9;
+ gl_FragColor=vec4(mix(col,hc,holo),1.);
+}`}));
+G.add(earth);
+
+/* atmosphere */
+const atm=new THREE.Mesh(new THREE.SphereGeometry(1.055,96,64),new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,vertexShader:VS,fragmentShader:`
+uniform vec3 sunW;uniform float holo;varying vec3 vN,vW;
+void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);float i=pow(max(.72+dot(N,V),0.),3.2)*1.15;
+ float s=clamp(dot(-N,sunW)+.35,0.,1.);vec3 c=mix(vec3(.25,.55,1.)*(.25+s*1.1),vec3(.15,.6,1.),holo);gl_FragColor=vec4(c*i,1.);}`}));
+G.add(atm);
+
+/* moon: real texture, sun-lit (phase is automatic) */
+const moon=new THREE.Mesh(new THREE.SphereGeometry(.2,96,64),new THREE.ShaderMaterial({uniforms:{map:{value:T.moon},sunW:U.sunW,holo:U.holo},vertexShader:VS,fragmentShader:`
+uniform sampler2D map;uniform vec3 sunW;uniform float holo;varying vec2 vUv;varying vec3 vN,vW;
+void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);vec3 c=texture2D(map,vUv).rgb;float d=max(dot(N,sunW),0.);
+ vec3 col=c*(pow(d,.8)*1.25+.012);float rim=pow(1.-max(dot(N,V),0.),2.5);
+ gl_FragColor=vec4(mix(col,vec3(.1,.5,.9)*(.15+rim),holo),1.);}`}));
+G.add(moon);
+
+/* sun glow + stars */
+const glowTex=(c0,c1)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,c0);g.addColorStop(.2,c1);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)};
+const sunS=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('#fffdf2','rgba(255,190,110,.55)'),blending:THREE.AdditiveBlending,depthWrite:false}));sunS.scale.setScalar(5);G.add(sunS);
+T.sky.encoding=THREE.sRGBEncoding;
+const sky=new THREE.Mesh(new THREE.SphereGeometry(80,48,32),new THREE.MeshBasicMaterial({map:T.sky,side:THREE.BackSide,color:0x8f9aa8}));S.add(sky);
+
+/* places (real coordinates) */
+const PL=[
+ {id:'ast',n:'Asturias',lat:43.45,lon:-5.6,go:[43.5436,-5.6637,15.5],c:'#22b57c',st:'Sede · Gijón',h:'El primer continente',li:['INICIA Lab — empleo y nuevos ingresos','Acompañamiento a familias','Reutiliza y forma Joven','INICIA Rural Lab — Cabranes','Reciclaje in situ y restos verdes']},
+ {id:'bru',n:'Bruselas',lat:50.85,lon:4.35,go:[50.8467,4.3525,15.5],c:'#6cc7ee',st:'Unión Europea',h:'Proyectos europeos',li:['Erasmus+ y Cuerpo Europeo de Solidaridad','Civic AI Commons — IA responsable']},
+ {id:'str',n:'Estrasburgo',lat:48.58,lon:7.75,go:[48.5947,7.7713,15.5],c:'#6cc7ee',st:'Consejo de Europa',h:'Encuentros juveniles',li:['Fundación Europea de la Juventud','Intercambios con jóvenes de toda Europa']},
+ {id:'ukr',n:'Ucrania',lat:50.45,lon:30.52,go:[50.4501,30.5234,13],c:'#ff8a2b',st:'Familias acompañadas',h:'2.561 familias ucranianas',li:['Ayuda material y orientación en Asturias','Encuentros con jóvenes de Ucrania']}];
+const lblBox=$('lbls');
+PL.forEach(p=>{p.v=ll2v(p.lat,p.lon,1.006);
+ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('#ffffff',p.c),blending:THREE.AdditiveBlending,depthWrite:false}));m.scale.setScalar(.05);m.position.copy(p.v);G.add(m);p.s=m;
+ const b=document.createElement('button');b.className='lbl';b.style.setProperty('--c',p.c);b.innerHTML='<i></i>';b.append(p.n);b.onclick=()=>show(p);lblBox.append(b);p.el=b;p.dy=p.id=='str'?22:p.id=='bru'?-12:0});
+function show(p){$('ib').innerHTML=`<p class="st" style="--c:${p.c}">${p.st}</p><h3>${p.h}</h3><ul>${p.li.map(x=>`<li>${x}</li>`).join('')}</ul><div class="cta"><button class="b3d" id="toStreets"><span class="ring"><i></i><b></b></span>Ver las calles</button><a class="b3d o" href="#"><span class="ring"><i></i><b></b></span>Quiero ayudar aquí</a></div>`;$('info').classList.add('on');go(p.lat,p.lon);$('toStreets').onclick=()=>enterMap(...p.go)}
+$('ix').onclick=()=>$('info').classList.remove('on');
+
+/* arcs from Asturias with travelling light */
+const arcs=PL.slice(1).map(p=>{const a=PL[0].v,b=p.v,mid=a.clone().add(b).multiplyScalar(.5),len=a.distanceTo(b);mid.setLength(1+len*.45);
+ const cu=new THREE.QuadraticBezierCurve3(a,mid,b);const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(cu.getPoints(64)),new THREE.LineBasicMaterial({color:0xff8a2b,transparent:true,opacity:.55,blending:THREE.AdditiveBlending}));G.add(ln);
+ const dot=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('#ffffff','rgba(255,138,43,.8)'),blending:THREE.AdditiveBlending,depthWrite:false}));dot.scale.setScalar(.06);G.add(dot);return{cu,ln,dot,o:Math.random()}});
+
+/* hologram layer: land as points, people blue, projects red */
+const holo=new THREE.Group();G.add(holo);holo.visible=false;
+const ptsMat=(col,size)=>new THREE.PointsMaterial({color:col,size,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,map:glowTex('#ffffff','rgba(255,255,255,.6)')});
+let rnd=7;const rand=()=>(rnd=(rnd*16807)%2147483647)/2147483647,gs=()=>{let s=0;for(let i=0;i<4;i++)s+=rand();return s/2-1};
+fetch('img/land.json').then(r=>r.json()).then(a=>{const p=[];for(let i=0;i<a.length;i+=2){const v=ll2v(a[i],a[i+1],1.003);p.push(v.x,v.y,v.z)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));holo.add(new THREE.Points(g,ptsMat(0x2f8cff,.02)))}).catch(()=>{});
+const cloud=(n,lat,lon,sp)=>{const p=[];for(let i=0;i<n;i++){const v=ll2v(lat+gs()*sp,lon+gs()*sp*1.4,1.006);p.push(v.x,v.y,v.z)}return p};
+const ppl=[...cloud(260,43.4,-5.7,.9),...cloud(160,49.5,31,4),...cloud(40,50.8,4.4,1.6),...cloud(30,48.6,7.7,1.3),...cloud(90,46,2,9)];
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(ppl,3));const peopleM=ptsMat(0x8fdcff,.022);holo.add(new THREE.Points(pg,peopleM));
+const projM=ptsMat(0xff3b2b,.09);const prg=new THREE.BufferGeometry().setFromPoints(PL.map(p=>p.v.clone().setLength(1.01)));holo.add(new THREE.Points(prg,projM));
+for(let la=-60;la<=60;la+=30){const r=Math.cos(la*D),c=new THREE.EllipseCurve(0,0,r*1.008,r*1.008),g=new THREE.BufferGeometry().setFromPoints(c.getPoints(120));const l=new THREE.LineLoop(g,new THREE.LineBasicMaterial({color:0x2f8cff,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));l.rotation.x=Math.PI/2;l.position.y=Math.sin(la*D)*1.008;holo.add(l)}
+for(let lo=0;lo<180;lo+=30){const c=new THREE.EllipseCurve(0,0,1.008,1.008),g=new THREE.BufferGeometry().setFromPoints(c.getPoints(120));const l=new THREE.LineLoop(g,new THREE.LineBasicMaterial({color:0x2f8cff,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));l.rotation.y=lo*D;holo.add(l)}
+const scan=new THREE.Mesh(new THREE.TorusGeometry(1,.0025,8,200),new THREE.MeshBasicMaterial({color:0x6cc7ee,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));scan.rotation.x=Math.PI/2;holo.add(scan);
+
+/* time */
+let off=0;const nowMs=()=>Date.now()+off;
+const fmt=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function setOff(){off=($('th').value*3600+$('td').value*86400)*1000}
+$('th').oninput=$('td').oninput=setOff;
+$('reset').onclick=()=>{$('th').value=0;$('td').value=0;setOff()};
+let A=astro(nowMs());
+
+/* view control */
+const rot={x:0,y:0,tx:0,ty:0},cam={z:3.6,tz:3.6};let idle=0;
+function go(lat,lon){rot.tx=lat*D;let ty=-Math.PI/2-lon*D;while(ty-rot.y>Math.PI)ty-=2*Math.PI;while(ty-rot.y<-Math.PI)ty+=2*Math.PI;rot.ty=ty;idle=0}
+go(40,-4);rot.x=rot.tx;rot.y=rot.ty-.6;
+const hero=o=>document.querySelector('.hero').style.opacity=o?1:.12;
+$('view').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v!='moon')hero(1);
+ if(v=='home'){go(43.4,-5.6);cam.tz=3;rx=null}
+ if(v=='eu'){go(48,8);cam.tz=3.3;rx=null}
+ if(v=='moon'){moonView()}
+ if(v=='street'){enterCenter(12)}
+ if(v=='fly'){location.href='ciudad-3d/'}};
+function moonView(){
+ /* find a moment (from now, up to 30 days) when the moon shines on a night-time ocean */
+ const isW=(lat,lon)=>{const c=wctx;if(!c)return true;const x=Math.floor((lon+180)/360*c.canvas.width)%c.canvas.width,y=Math.floor((90-lat)/180*c.canvas.height);return c.getImageData(x,y,1,1).data[0]>128};
+ const base=Date.now();let best=null;
+ for(let hh=0;hh<24*30;hh+=1){const ms=base+off+hh*36e5,a=astro(ms),s=ll2v(...a.sun),m=ll2v(...a.moon);
+  const away=Math.sign(wrap(a.moon[1]-a.sun[1]))||1,lat=a.moon[0],lon=wrap(a.moon[1]+16*away);
+  if(s.dot(m)<-.55&&isW(lat,lon)&&isW(a.moon[0],a.moon[1])){best={ms,a};break}}
+ if(best){const dh=(best.ms-base)/36e5,dd=Math.round(dh/24);$('td').value=Math.max(-182,Math.min(182,dd));$('th').value=Math.max(-24,Math.min(24,Math.round((dh-dd*24)*4)/4));setOff();A=astro(nowMs())}
+ const aw=Math.sign(wrap(A.moon[1]-A.sun[1]))||1;go(Math.max(-60,A.moon[0]-22),wrap(A.moon[1]+32*aw));cam.tz=4.3;rx=.1;hero(0)}
+let wctx=null;{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=400;c.height=200;wctx=c.getContext('2d',{willReadFrequently:true});wctx.drawImage(im,0,0,400,200)};im.src='img/water.jpg'}
+
+/* pointer: drag rotate, wheel / pinch zoom */
+const pts=new Map();let pd=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);idle=0});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const [px,py]=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd){if(cam.tz<=1.81&&d>pd*1.04){pts.clear();pd=0;enterCenter(6);return}cam.tz=Math.min(6,Math.max(1.8,cam.tz*pd/d))}pd=d;return}
+ const k=.0045*cam.z/3.6;rot.ty+=(e.clientX-px)*k;rot.tx=Math.max(-1.35,Math.min(1.35,rot.tx+(e.clientY-py)*k))});
+const up=e=>{pts.delete(e.pointerId);pd=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+let zin=0;cv.addEventListener('wheel',e=>{e.preventDefault();if(cam.tz<=1.81&&e.deltaY<0){zin-=e.deltaY;if(zin>260){zin=0;enterCenter(6)}}else zin=0;cam.tz=Math.min(6,Math.max(1.8,cam.tz*(1+e.deltaY*.001)))},{passive:false});
+
+/* mode */
+let hTarget=0;
+$('mode').onclick=e=>{const v=e.target.dataset.v;if(v==null)return;hTarget=+v;if(+v){go(47,6);cam.tz=3.2;rx=null}$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))};
+$('cExp').onclick=e=>{e.preventDefault();show(PL[0])};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b3d');if(!b||e.pointerType=='mouse')return;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),900)});
+document.addEventListener('click',e=>{if(e.target.closest('a.b3d[href="#"]'))e.preventDefault()});
+
+/* layout */
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();wide=w/h>1.15;root.position.set(wide?.55:0,wide?0:-.32,0)}
+let wide=true,rx=null;
+addEventListener('resize',size);size();
+
+/* loop */
+const q=new THREE.Quaternion(),tmp=new THREE.Vector3(),clk=new THREE.Clock();let last=0;
+function loop(){
+ const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
+ if(t-last>1){A=astro(nowMs());$('clock').textContent=fmt.format(new Date(nowMs()))+' · Madrid';$('mphase').textContent='Luna '+Math.round(A.lit*100)+'% iluminada';last=t}
+ idle+=dt;if(idle>8&&!RM&&!pts.size)rot.ty+=dt*.02;
+ rot.x+=(rot.tx-rot.x)*Math.min(1,dt*4);rot.y+=(rot.ty-rot.y)*Math.min(1,dt*4);cam.z+=(cam.tz-cam.z)*Math.min(1,dt*4);
+ G.rotation.set(rot.x,rot.y,0);if(wide){const tx=rx??.55;root.position.x+=(tx-root.position.x)*Math.min(1,dt*3)}C.position.set(0,0,cam.z);C.lookAt(0,0,0);
+ const sv=ll2v(...A.sun),mv=ll2v(...A.moon);
+ moon.position.copy(mv).multiplyScalar(1.95);moon.lookAt(0,0,0);moon.rotateY(Math.PI/2);
+ sunS.position.copy(sv).multiplyScalar(14);
+ G.updateMatrixWorld();G.getWorldQuaternion(q);
+ U.sunW.value.copy(sv).applyQuaternion(q);U.moonW.value.copy(moon.position).sub(earth.position).normalize().applyQuaternion(q);
+ U.upW.value.set(0,1,0).applyQuaternion(q);U.lit.value=A.lit;U.t.value=RM?0:t;
+ U.holo.value+=(hTarget-U.holo.value)*Math.min(1,dt*2.5);const hv=U.holo.value;
+ holo.visible=hv>.01;holo.children.forEach(o=>{if(o.material&&o!==scan)o.material.opacity=hv*(o.material===projM?.6+.4*Math.sin(t*4):o.isLineLoop?.18:1)});
+ scan.material.opacity=hv*.8;const ph=Math.sin(t*.6);scan.position.y=ph;scan.scale.setScalar(Math.sqrt(1-ph*ph)*1.01+.001);
+ sky.material.color.setScalar(.55-.45*hv);sunS.material.opacity=1-hv*.8;
+ arcs.forEach(a=>{const u=((t*.18+a.o)%1);a.dot.position.copy(a.cu.getPoint(u));a.ln.material.opacity=.35+.4*hv;a.ln.material.color.set(hv>.5?0xff3b2b:0xff8a2b)});
+ if(mapOn){requestAnimationFrame(loop);return}
+ R.render(S,C);
+ /* labels */
+ const cd=tmp.copy(C.position).normalize();
+ PL.forEach(p=>{const w=p.v.clone().applyMatrix4(G.matrixWorld),n=w.clone().sub(root.position).normalize(),vis=n.dot(C.position.clone().sub(w).normalize());
+  const s=w.project(C);p.el.style.transform=`translate(${(s.x+1)/2*innerWidth+10}px,${(1-s.y)/2*innerHeight-14+p.dy}px)`;p.el.style.opacity=vis>.15?1:0;p.el.style.pointerEvents=vis>.15?'auto':'none'});
+ requestAnimationFrame(loop)}
+
+/* globe -> satellite map with streets (MapLibre, free open sources) */
+let map=null,mapOn=false,mStyle='sat',lib=null,ml=null;
+const PNOA='https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&TileRow={y}&TileCol={x}';
+async function styleFor(m){
+ if(!lib)lib=await(await fetch('https://tiles.openfreemap.org/styles/liberty')).json();
+ const L=structuredClone(lib);
+ L.layers.forEach(l=>{const t=l.layout&&l.layout['text-field'];if(t&&JSON.stringify(t).includes('name'))l.layout['text-field']=['coalesce',['get','name:es'],['get','name']]});
+ const base={...L,projection:{type:'globe'},sky:{'sky-color':'#05070a','horizon-color':'#0a1622','fog-color':'#0a1622','atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,5,1,8,0]}};
+ if(m=='calles')return base;
+ const keep=L.layers.filter(l=>l.type=='symbol'||(l.type=='line'&&/road|highway|bridge|tunnel|boundary/.test(l.id)));
+ keep.forEach(l=>{if(l.type=='line')l.paint={...l.paint,'line-opacity':.4};else if(l.layout&&l.layout['text-field'])l.paint={...l.paint,'text-color':'#f4f7f9','text-halo-color':'rgba(0,0,0,.8)','text-halo-width':1.4}});
+ return{...base,sources:{...L.sources,
+  s2:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14,attribution:'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017)'},
+  pnoa:{type:'raster',tiles:[PNOA],tileSize:256,minzoom:6,maxzoom:20,bounds:[-18.5,27.5,4.5,44],attribution:'PNOA cedido por © <a href="https://www.ign.es">Instituto Geográfico Nacional</a>'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#16283a'}},{id:'s2',type:'raster',source:'s2'},{id:'pnoa',type:'raster',source:'pnoa',minzoom:7},...keep]};
+}
+function enterCenter(z){enterMap(rot.x/D,wrap((-Math.PI/2-rot.y)/D),z)}
+async function enterMap(lat,lon,z=15){
+ $('info').classList.remove('on');$('mapw').classList.add('on');mapOn=true;
+ document.querySelector('.hero').style.opacity=0;document.querySelector('.bar').style.opacity=0;$('lbls').style.display='none';
+ try{
+ if(!map){ml=await import('./lib/maplibre-gl.mjs');
+  map=new ml.Map({container:'map',style:await styleFor(mStyle),center:[lon,lat],zoom:2.2,maxPitch:78,attributionControl:{compact:true}});
+  map.addControl(new ml.NavigationControl({visualizePitch:true}),'top-right');
+  PL.forEach(p=>{const b=document.createElement('button');b.className='mk';b.style.setProperty('--c',p.c);b.innerHTML='<i></i>';b.append(p.n);b.onclick=()=>map.flyTo({center:[p.go[1],p.go[0]],zoom:p.go[2],pitch:55,duration:4000});new ml.Marker({element:b}).setLngLat([p.lon,p.lat]).addTo(map)});
+  map.on('zoomend',()=>{if(mapOn&&map.getZoom()<1.6)exitMap()});
+  await new Promise(r=>map.once('load',r));
+ }else map.jumpTo({center:[lon,lat],zoom:2.2,pitch:0,bearing:0});
+ map.flyTo({center:[lon,lat],zoom:z,pitch:z>12?55:0,bearing:z>12?-15:0,duration:RM?0:6500,essential:true});
+ }catch(err){console.error(err);exitMap()}
+}
+function exitMap(){
+ if(map){const c=map.getCenter();go(c.lat,c.lng);rot.x=rot.tx;rot.y=rot.ty}
+ cam.z=1.85;cam.tz=2.6;mapOn=false;$('mapw').classList.remove('on');
+ document.querySelector('.hero').style.opacity=1;document.querySelector('.bar').style.opacity=1;$('lbls').style.display='';
+}
+$('mBack').onclick=exitMap;
+$('mStyle').onclick=async e=>{const v=e.target.dataset.v;if(!v||!map)return;mStyle=v;$('mStyle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));map.setStyle(await styleFor(v))};
+$('mGo').onclick=e=>{const v=e.target.dataset.v;if(!v||!map)return;const T={gij:[43.5436,-5.6637,16],cab:[43.4066,-5.4148,15],bru:[50.8467,4.3525,16]}[v];map.flyTo({center:[T[1],T[0]],zoom:T[2],pitch:60,bearing:-20,duration:5000})};
+loop();
+}
+</script>
+</body>
+</html>

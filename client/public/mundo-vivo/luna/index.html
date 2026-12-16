@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INICIA World — Luna y mar</title>
+<meta name="claude:search" content="Prototipo del sitio INICIA World con una Luna 3D realista que flota sobre la página, iluminada con la fase real del día, y una franja de océano animado al pie de la pantalla donde la luz de la Luna se riza en las olas. Debajo, el contenido normal del sitio: proyectos, pasos, cifras, formulario y socios, en negro, azul profundo, verde y naranja.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--black:#04070b;--deep:#0a1622;--panel:#0b1825cc;--blue:#6cc7ee;--green:#22b57c;--orange:#ff8a2b;--ink:#eef3f5;--soft:#a3b4c0;--line:#ffffff1a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(120% 80% at 80% 0%,#12263b 0%,#081320 45%,var(--black) 80%) fixed}
+h1,h2,h3{font-family:Sora,Manrope,sans-serif;line-height:1.06;margin:0 0 .5em}
+h2{font-size:clamp(28px,4.2vw,46px)}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+section{position:relative;z-index:2;padding:90px 0}
+.lead{color:var(--soft);max-width:60ch;font-size:17px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#sea-pad{height:30vh}
+.b3d{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;border:0;border-radius:999px;font:700 16px Manrope,sans-serif;cursor:pointer;color:#04070b;background:var(--green);text-decoration:none;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 6px 0 #0d6b48,0 12px 28px #0008}
+.b3d.o{background:var(--orange);box-shadow:0 6px 0 #a3501a,0 12px 28px #0008}
+.b3d.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.b3d .ring{position:absolute;left:50%;top:50%;width:128%;aspect-ratio:1;pointer-events:none;opacity:0;transform:translate(-50%,-50%) rotateX(74deg);transition:opacity .35s}
+.b3d .ring i{position:absolute;inset:0;border-radius:50%;border:2px dashed var(--blue);box-shadow:0 0 18px var(--blue)}
+.b3d .ring b{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue);top:-5px;left:calc(50% - 5px)}
+.b3d:hover,.b3d:focus-visible,.b3d.on{transform:perspective(500px) rotateX(16deg) rotateY(-14deg) translateZ(18px) scale(1.04)}
+.b3d:hover .ring,.b3d:focus-visible .ring,.b3d.on .ring{opacity:1;animation:orb 1.6s linear infinite}
+.b3d:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@keyframes orb{to{transform:translate(-50%,-50%) rotateX(74deg) rotateZ(360deg)}}
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(10px);background:#04070b99;border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{font:700 18px Sora,sans-serif;text-decoration:none;margin-right:auto}
+.logo span{color:var(--green)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{padding:10px 12px;border-radius:999px;text-decoration:none;font-weight:600;color:var(--soft)}
+nav a:hover{color:var(--ink);background:var(--line)}
+@media(max-width:820px){nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}nav a{flex:none}}
+</style>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header><div class="w">
+ <a class="logo" href="#top">INICIA <span>World</span></a>
+ <nav><a href="#mundos">Mundos</a><a href="#como">Cómo funciona</a><a href="#unete">Únete</a><a href="#socios">Socios</a></nav>
+ <a class="b3d o" href="#unete" style="min-height:44px;padding:8px 18px;font-size:15px"><span class="ring"><i></i><b></b></span>Súmate</a>
+</div></header>
+
+<style>
+#top{min-height:calc(70vh - 64px);display:flex;align-items:center;padding:60px 0}
+#top .k{color:var(--orange);font-weight:700;margin:0 0 12px}
+#top h1{font-size:clamp(44px,7.4vw,92px);letter-spacing:-.02em;max-width:9ch}
+#top h1 span{color:var(--green)}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+#phase{margin-top:26px;display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 8px 8px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--soft)}
+#phase b{color:var(--ink)}
+#phase button{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:700 13px Manrope,sans-serif;cursor:pointer}
+#phase button[aria-pressed=true]{background:var(--ink);color:var(--black)}
+</style>
+<section id="top"><div class="w">
+ <p class="k">Inicia Foundation presenta</p>
+ <h1>INICIA <span>World</span></h1>
+ <p class="lead">Un mundo interactivo donde cada proyecto social es un territorio que crece: de Asturias al resto del planeta.</p>
+ <div class="cta">
+  <a class="b3d" href="#mundos"><span class="ring"><i></i><b></b></span>Explorar los mundos</a>
+  <a class="b3d g" href="#unete"><span class="ring"><i></i><b></b></span>Quiero participar</a>
+ </div>
+ <div id="phase"><span>Luna de hoy: <b id="pct">…</b></span><button id="pToday" aria-pressed="true">Hoy</button><button id="pFull" aria-pressed="false">Luna llena</button></div>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:30px}
+.card{padding:24px;border-radius:22px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card:hover{transform:perspective(700px) rotateX(6deg) rotateY(-8deg) translateZ(10px)}
+.card .st{font-size:14px;font-weight:700;color:var(--c);margin:0 0 6px}
+.card p{color:var(--soft);margin:0}
+</style>
+<section id="mundos"><div class="w">
+ <h2>Los mundos</h2>
+ <p class="lead">Siete proyectos, cada uno en su fase. Elige el tuyo.</p>
+ <div class="cards" id="cards"></div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:30px}
+.step{padding:24px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.step .n{font:700 38px Sora,sans-serif;color:var(--orange)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px}
+.nums b{display:block;font:700 clamp(30px,4vw,50px) Sora,sans-serif;color:var(--green)}
+.nums span{color:var(--soft)}
+@media(max-width:820px){.steps,.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="como"><div class="w">
+ <h2>Cómo funciona</h2>
+ <p class="lead">Un juego de rol cooperativo en el mundo real: cada paso suma a un territorio concreto.</p>
+ <div class="steps" id="steps"></div>
+ <div class="nums">
+  <div><b>3.941</b><span>familias apoyadas (2021–2025)</span></div>
+  <div><b>2.561</b><span>familias ucranianas apoyadas</span></div>
+  <div><b>48</b><span>voluntarios (2024–2025)</span></div>
+  <div><b>2021</b><span>año de fundación</span></div>
+ </div>
+</div></section>
+
+<style>
+form{display:grid;gap:14px;max-width:620px;margin-top:26px;padding:26px;border-radius:24px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px)}
+label{font-weight:600}
+input,select{width:100%;font:16px Manrope,sans-serif;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#04070b;color:var(--ink);min-height:48px}
+input:focus-visible,select:focus-visible{outline:3px solid var(--blue)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--soft)}
+.chk input{width:22px;min-height:22px;margin-top:2px}
+#ok{color:var(--green);font-weight:700;min-height:1.5em;margin:0}
+</style>
+<section id="unete"><div class="w">
+ <h2>Únete a la construcción</h2>
+ <p class="lead">Elige tu papel y te escribimos. Solo usamos tus datos para responderte.</p>
+ <form id="f">
+  <div><label for="fn">Nombre</label><input id="fn" name="fn" required autocomplete="name"></div>
+  <div><label for="fe">Correo</label><input id="fe" name="fe" type="email" required autocomplete="email"></div>
+  <div><label for="fr">Tu papel</label><select id="fr" name="fr"><option>Voluntariado</option><option>Desarrollo / programación</option><option>Diseño / 3D</option><option>Mentoría</option><option>Socio / entidad</option></select></div>
+  <label class="chk"><input id="fc" name="fc" type="checkbox" required>Acepto que Inicia Foundation use mis datos solo para responderme.</label>
+  <div><button class="b3d" type="submit"><span class="ring"><i></i><b></b></span>Enviar</button></div>
+  <p id="ok" role="status"></p>
+ </form>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:30px 0}
+.three div{padding:24px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.three p{color:var(--soft);margin:0}
+footer{position:relative;z-index:2;padding:30px 0;color:var(--soft)}
+footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;padding:18px 20px;border-radius:20px;background:var(--panel)}
+.credit{font-size:13px;opacity:.8}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="socios"><div class="w">
+ <h2>Para socios y financiadores</h2>
+ <div class="three">
+  <div><h3>Proyectos europeos</h3><p>Erasmus+, Cuerpo Europeo de Solidaridad y Fundación Europea de la Juventud: intercambios, formación y encuentros juveniles.</p></div>
+  <div><h3>Tecnología abierta</h3><p>Construimos el mundo interactivo y herramientas digitales abiertas para ONG.</p></div>
+  <div><h3>Impacto local</h3><p>Empresas y fundaciones que apoyan un proyecto concreto del mapa.</p></div>
+ </div>
+ <a class="b3d o" href="mailto:direccion@iniciafoundation.org"><span class="ring"><i></i><b></b></span>Proponer una colaboración</a>
+ <p class="lead">direccion@iniciafoundation.org</p>
+</div></section>
+<footer><div class="w"><span>© 2026 · <a href="https://iniciafoundation.org">iniciafoundation.org</a></span><span class="credit">Prototipo · Luna: imagen NASA, fase real calculada para hoy</span></div></footer>
+<div id="sea-pad"></div>
+
+<script src="../lib/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),D=Math.PI/180,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ST={m:['En marcha','#22b57c'],c:['En construcción','#ff8a2b'],i:['Idea abierta','#6cc7ee']};
+$('cards').innerHTML=[['INICIA Lab','m','Laboratorio de empleo y nuevas fuentes de ingresos para personas vulnerables.'],['Acompañamiento a familias','m','Ayuda alimentaria y material, orientación y apoyo a familias, también desplazadas de Ucrania.'],['Reutiliza y forma Joven','m','Talleres prácticos de reutilización y economía circular para jóvenes.'],['INICIA Rural Lab','c','Agroecología, agroturismo y economía social contra la despoblación rural.'],['Reciclaje in situ y restos verdes','c','Reciclaje de residuos de obra y restos verdes urbanos, con formación y empleo.'],['Civic AI Commons','i','IA responsable y herramientas digitales abiertas para la ciudadanía y las ONG.'],['Encuentros juveniles europeos','i','Intercambios con jóvenes de toda Europa y Ucrania.']].map(w=>`<article class="card" style="--c:${ST[w[1]][1]}"><p class="st">${ST[w[1]][0]}</p><h3>${w[0]}</h3><p>${w[2]}</p></article>`).join('');
+$('steps').innerHTML=[['Explora','Descubre los proyectos en el mapa de Asturias y del mundo.'],['Únete','Elige tu papel: voluntariado, desarrollo, diseño, mentoría o socio.'],['Construye','Aporta tiempo, ideas o recursos a un mundo concreto.'],['Desbloquea','Cuando un proyecto llega a su meta, se abre un territorio nuevo.']].map((s,i)=>`<div class="step"><div class="n">${i+1}</div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+$('f').addEventListener('submit',e=>{e.preventDefault();$('ok').textContent='Prototipo: el formulario no envía nada todavía.';e.target.reset()});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b3d');if(!b||e.pointerType=='mouse')return;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),900)});
+
+/* real moon phase today (elongation from the sun) */
+function phaseNow(){const n=(Date.now()-946728000000)/864e5,g=(357.528+.9856003*n)*D,ls=280.46+.9856474*n+1.915*Math.sin(g),M=(134.963+13.064993*n)*D,lm=218.316+13.176396*n+6.289*Math.sin(M);return((lm-ls)%360+360)%360}
+let elong=phaseNow();const today=elong;
+const setPct=()=>$('pct').textContent=Math.round((1-Math.cos(elong*D))/2*100)+'% iluminada'+(elong<180?', creciente':', menguante');setPct();
+const pb=v=>{elong=v;$('pToday').setAttribute('aria-pressed',v==today);$('pFull').setAttribute('aria-pressed',v!=today);setPct()};
+$('pToday').onclick=()=>pb(today);$('pFull').onclick=()=>pb(179.5);
+
+/* scene */
+const cv=$('gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0,0);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.1,400);
+const camY=2.2;C.position.set(0,camY,0);C.rotation.order='YXZ';
+
+/* stars */
+{const p=[];for(let i=0;i<900;i++){const a=Math.random()*Math.PI-Math.PI/2+Math.PI,e=Math.random()*.9+.02;p.push(Math.cos(e)*Math.sin(a)*150,Math.sin(e)*150+camY,Math.cos(e)*Math.cos(a)*150)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));S.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfe3ff,size:.35,transparent:true,opacity:.7,sizeAttenuation:true})))}
+
+/* moon */
+const mtex=new THREE.TextureLoader().load('../img/moon.jpg');mtex.anisotropy=8;
+const MU={map:{value:mtex},sun:{value:new THREE.Vector3(1,0,0)}};
+const moon=new THREE.Mesh(new THREE.SphereGeometry(1,128,96),new THREE.ShaderMaterial({uniforms:MU,transparent:true,vertexShader:`varying vec2 vUv;varying vec3 vN,vW;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform sampler2D map;uniform vec3 sun;varying vec2 vUv;varying vec3 vN,vW;
+ void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);vec3 c=texture2D(map,vUv).rgb;float d=dot(N,sun);
+ float lit=smoothstep(-.04,.12,d)*pow(max(d,0.),.55);vec3 col=c*(lit*1.35+.035)*vec3(1.,.98,.94);
+ col+=vec3(.6,.75,1.)*pow(1.-max(dot(N,V),0.),3.)*.18*smoothstep(-.2,.3,d);gl_FragColor=vec4(col,1.);}`}));
+S.add(moon);
+const gc=document.createElement('canvas');gc.width=gc.height=256;{const x=gc.getContext('2d'),g=x.createRadialGradient(128,128,40,128,128,128);g.addColorStop(0,'rgba(190,215,255,.35)');g.addColorStop(.4,'rgba(150,190,255,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));S.add(halo);
+
+/* ocean: Gerstner waves + fine ripples, moonlight path */
+const OU={t:{value:0},moonDir:{value:new THREE.Vector3(0,.3,-1)},moonK:{value:.5},camPos:{value:C.position}};
+const WV=`
+uniform float t;varying vec3 vW;varying vec3 vNg;
+vec3 gw(vec2 p,vec2 d,float A,float L,float sp,inout vec3 T,inout vec3 B){float k=6.2832/L,f=k*(dot(d,p)-sp*t),Q=.55;
+ T+=vec3(-Q*d.x*d.x*A*k*sin(f),d.x*A*k*cos(f),-Q*d.x*d.y*A*k*sin(f));B+=vec3(-Q*d.x*d.y*A*k*sin(f),d.y*A*k*cos(f),-Q*d.y*d.y*A*k*sin(f));
+ return vec3(Q*A*d.x*cos(f),A*sin(f),Q*A*d.y*cos(f));}
+void main(){vec3 p=(modelMatrix*vec4(position,1.)).xyz;vec3 T=vec3(1,0,0),B=vec3(0,0,1);vec2 q=p.xz;
+ p+=gw(q,normalize(vec2(.2,1.)),.16,9.,1.6,T,B);p+=gw(q,normalize(vec2(-.6,.8)),.09,5.,1.2,T,B);p+=gw(q,normalize(vec2(.8,.5)),.05,3.1,1.,T,B);p+=gw(q,normalize(vec2(-.3,-1.)),.025,1.7,.8,T,B);
+ vNg=normalize(cross(B,T));vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+const FS=`
+uniform float t,moonK;uniform vec3 moonDir,camPos;varying vec3 vW;varying vec3 vNg;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+vec2 rip(vec2 p){vec2 a=vec2(vn(p+vec2(t*.6,t*.9)),vn(p.yx-vec2(t*.8,t*.5)))-.5;vec2 b=vec2(vn(p*2.7+vec2(-t*1.4,t)),vn(p.yx*2.9+vec2(t,t*1.3)))-.5;return a+b*.55;}
+void main(){
+ vec3 V=normalize(camPos-vW);float dist=length(camPos-vW);
+ vec2 r=rip(vW.xz*3.2);vec3 N=normalize(vNg+vec3(r.x,0.,r.y)*.35*exp(-dist*.02));
+ float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);
+ vec3 deep=vec3(.006,.018,.032),sky=vec3(.05,.11,.19);
+ vec3 col=mix(deep,sky,fr);
+ vec3 Rf=reflect(-V,N);float m=max(dot(Rf,moonDir),0.);
+ float spark=pow(m,1400.)*7.+pow(m,240.)*1.1;float broad=pow(max(dot(reflect(-V,normalize(vNg)),moonDir),0.),18.)*.22;
+ col+=vec3(.86,.9,1.)*(spark+broad)*moonK;
+ float fog=1.-exp(-dist*.028);col=mix(col,vec3(.035,.075,.12),fog);
+ float a=smoothstep(140.,90.,dist);
+ gl_FragColor=vec4(col,a);}`;
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(260,180,300,220),new THREE.ShaderMaterial({uniforms:OU,vertexShader:WV,fragmentShader:FS,transparent:true}));
+sea.rotation.x=-Math.PI/2;sea.position.z=-80;S.add(sea);
+
+/* layout: horizon low on screen, moon top right */
+let mx=0,my=0,sc=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+addEventListener('scroll',()=>sc=scrollY,{passive:true});
+let pitch=0;
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.fov=w<700?62:50;C.updateProjectionMatrix();
+ const horizon=w<700?.76:.7;pitch=Math.atan((horizon-.5)*2*Math.tan(C.fov*D/2))}
+addEventListener('resize',size);size();
+
+const clk=new THREE.Clock(),tmp=new THREE.Vector3(),ndc=new THREE.Vector3();let px=0,py=0;
+function loop(){
+ const t=RM?0:clk.getElapsedTime();px+=(mx-px)*.04;py+=(my-py)*.04;
+ C.rotation.set(pitch-py*.02,-px*.05,0);C.updateMatrixWorld();
+ /* moon sits at a fixed spot on screen: top-right, drifts up as the page scrolls */
+ const small=innerWidth<700,sx=small?.5:.62,sy=small?.7:.6-Math.min(sc/innerHeight,1)*.08;
+ ndc.set(sx,sy,.5).unproject(C);const dir=ndc.sub(C.position).normalize();
+ const dist=small?26:22;moon.position.copy(C.position).addScaledVector(dir,dist);
+ moon.lookAt(C.position);moon.rotateY(-Math.PI/2+Math.sin(t*.05)*.03);
+ const s=small?1.55:1.9;moon.scale.setScalar(s);halo.position.copy(moon.position);halo.scale.setScalar(s*5.5);
+ /* sun direction gives the true phase: waxing lit on the right */
+ const toCam=tmp.copy(C.position).sub(moon.position).normalize(),right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),toCam).normalize();
+ const ph=(180-elong)*D;MU.sun.value.copy(toCam).multiplyScalar(Math.cos(ph)).addScaledVector(right,Math.sin(ph)*(elong<180?1:-1)).normalize();
+ const k=(1-Math.cos(elong*D))/2;halo.material.opacity=.25+.75*k;
+ OU.moonDir.value.copy(dir);OU.moonDir.value.y=Math.max(OU.moonDir.value.y,.08);OU.moonDir.value.normalize();
+ OU.moonK.value=.25+.9*k;OU.t.value=t;
+ R.render(S,C);requestAnimationFrame(loop)}
+loop();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
