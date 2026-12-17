@@ -94,6 +94,7 @@ const SETTINGS = [
   ['social_x', '', 'Enlace a X (Twitter)'],
   ['social_telegram', '', 'Enlace al canal de Telegram'],
   ['social_whatsapp_canal', '', 'Enlace al canal de WhatsApp'],
+  ['whatsapp_comunidad_invitacion', 'https://chat.whatsapp.com/FSywocpGp400svrQFtCrbu', 'Invitación a la comunidad de WhatsApp «IF». Solo se muestra tras enviar el formulario de voluntariado, socio o participante (no es un icono público). Vacío = no se muestra.'],
   ['social_threads', '', 'Enlace a Threads'],
   ['social_bluesky', '', 'Enlace a Bluesky'],
   ['pago_bizum_codigo', '', 'Código Bizum ONG (5 cifras) que da el banco'],
