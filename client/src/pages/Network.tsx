@@ -1,4 +1,4 @@
-import { Handshake, Eye, HeartHandshake, Scale, ShieldCheck, Sprout } from "lucide-react";
+import { Handshake, Eye, HeartHandshake, Scale, ShieldCheck } from "lucide-react";
 import { CtaBand } from "@/components/CtaBand";
 import { OriginalSiteNavigation } from "@/components/OriginalSiteNavigation";
 import { PageHero } from "@/components/PageHero";
@@ -105,17 +105,30 @@ const copy: Record<Locale, Copy> = {
   },
 };
 
+/** Original illustration: partner organisations (small nodes) linked around Inicia (centre). */
+function NetworkArt() {
+  const nodes: [number, number, number][] = [[60, 60, 9], [340, 50, 11], [380, 170, 8], [320, 285, 10], [120, 290, 9], [30, 180, 8], [200, 25, 7], [215, 315, 7]];
+  return <svg viewBox="0 0 420 340" role="img" aria-hidden className="mx-auto h-auto w-full max-w-md">
+    <defs><radialGradient id="net-glow"><stop offset="0" stopColor="#D6B25E" stopOpacity=".55" /><stop offset="1" stopColor="#D6B25E" stopOpacity="0" /></radialGradient></defs>
+    <circle cx="210" cy="170" r="120" fill="url(#net-glow)" />
+    {nodes.map(([x, y], i) => <line key={`l${i}`} x1="210" y1="170" x2={x} y2={y} stroke="#D6B25E" strokeOpacity=".55" strokeWidth="1.5" />)}
+    {nodes.map(([x, y], i) => { const [nx, ny] = nodes[(i + 1) % nodes.length]; return <line key={`r${i}`} x1={x} y1={y} x2={nx} y2={ny} stroke="#F0D893" strokeOpacity=".2" strokeWidth="1" strokeDasharray="4 5" />; })}
+    {nodes.map(([x, y, r], i) => <circle key={`n${i}`} cx={x} cy={y} r={r} fill="#0C1320" stroke="#F0D893" strokeWidth="2" />)}
+    <circle cx="210" cy="170" r="30" fill="#D6B25E" /><circle cx="210" cy="170" r="14" fill="#0C1320" /><circle cx="210" cy="170" r="5" fill="#F0D893" />
+  </svg>;
+}
+
 const PRINCIPLE_ICONS = [HeartHandshake, Handshake, Eye, ShieldCheck];
 
 export default function Network() {
   const t = useT(copy);
   return <main className="min-h-screen bg-[#060A12] text-[#EEE7D7]"><OriginalSiteNavigation dark />
-    <PageHero photo="community" alt={t.alt} eyebrow={t.eyebrow} title={t.title} accent={t.accent} intro={t.intro}>
+    <PageHero photo="team" alt={t.alt} eyebrow={t.eyebrow} title={t.title} accent={t.accent} intro={t.intro}>
       <a href="#unete" className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D6B25E] px-7 py-3 text-base font-bold text-[#120D05] shadow-[0_6px_18px_rgba(214,178,94,.25)] transition hover:bg-[#F0D893]"><Handshake className="h-5 w-5" />{t.cta}</a>
     </PageHero>
     <div className="mx-auto max-w-6xl space-y-16 px-5 py-16">
       <section aria-labelledby="red-why" className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
-        <div><Sprout aria-hidden className="h-9 w-9 text-[#D6B25E]" /><h2 id="red-why" className="mt-4 font-serif text-4xl">{t.whyTitle}</h2></div>
+        <div><h2 id="red-why" className="font-serif text-4xl">{t.whyTitle}</h2><div className="mt-6"><NetworkArt /></div></div>
         <div className="space-y-4 text-lg leading-8 text-slate-200">{t.why.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
       </section>
 
