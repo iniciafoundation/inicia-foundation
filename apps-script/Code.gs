@@ -32,6 +32,8 @@ const CONFIG = {
     colabora_lab: 'projects@iniciafoundation.org',
     economia: 'projects@iniciafoundation.org',
     idea: 'projects@iniciafoundation.org',
+    cursos_cyl: 'projects@iniciafoundation.org',
+    cursos_cyl_entidad: 'projects@iniciafoundation.org',
     otro: 'contacto@iniciafoundation.org',
   },
   /** SEPA Core direct debit for membership fees. */
@@ -64,6 +66,8 @@ const REQUEST_TABS = {
   colabora_lab: { tab: 'Lab - Colaborar', fields: ['tipo_entidad', 'entidad', 'cargo', 'colaboracion', 'sector', 'mensaje', 'novedades'], program: true },
   economia: { tab: 'Economía social', fields: ['iniciativa', 'participacion', 'experiencia', 'propuesta', 'novedades'], program: true },
   idea: { tab: 'Ideas', fields: ['idea', 'tipo_idea', 'participar', 'novedades'], program: true },
+  cursos_cyl: { tab: 'Cursos CyL - Participantes', fields: ['curso', 'anio_nacimiento', 'empadronado', 'garantia', 'situacion', 'estudios', 'equipo', 'horario', 'grupo', 'como_conocio', 'novedades'], program: true },
+  cursos_cyl_entidad: { tab: 'Cursos CyL - Entidades', fields: ['tipo_entidad', 'entidad', 'cargo', 'curso', 'colaboracion', 'jovenes', 'mensaje', 'novedades'], program: true },
 };
 
 /** Personal share links ("Tu ola"): one row per code, no personal data. */
@@ -112,7 +116,8 @@ const SETTINGS = [
 ];
 
 const TYPE_NAMES = { ayuda: 'Necesita ayuda', voluntariado: 'Voluntariado', organizacion: 'Organización', donar: 'Apoyo / donación', otro: 'Otra consulta',
-  aprender: 'Laboratorio · Quiero aprender', ensenar: 'Laboratorio · Quiero enseñar', colabora_lab: 'Laboratorio · Quiero colaborar', economia: 'Economía social', idea: 'Idea / propuesta' };
+  aprender: 'Laboratorio · Quiero aprender', ensenar: 'Laboratorio · Quiero enseñar', colabora_lab: 'Laboratorio · Quiero colaborar', economia: 'Economía social', idea: 'Idea / propuesta',
+  cursos_cyl: 'Cursos CyL · Participante', cursos_cyl_entidad: 'Cursos CyL · Entidad / grupo' };
 
 /** Reply for the programme forms: no promised deadline, and an open invitation to send ideas. */
 const PROGRAM_REPLY = {

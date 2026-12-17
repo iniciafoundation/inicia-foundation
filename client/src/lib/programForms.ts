@@ -69,3 +69,36 @@ export const IDEA: ProgramFormConfig = {
     { name: "participar", label: "¿Te gustaría ayudar a hacerla realidad?", kind: "one", options: ["Sí", "Quizá", "No, solo la comparto"] },
   ],
 };
+
+const COMO = ["Redes sociales", "Web", "Recomendación", "Servicio de empleo", "Centro de juventud o entidad", "Otro"];
+
+/** Cursos gratuitos de competencias digitales para jóvenes de Castilla y León: participants. */
+export const CURSOS_CYL: ProgramFormConfig = {
+  tipo: "cursos_cyl", submit: "Quiero apuntarme", done: "Hemos recibido tu solicitud. Te escribiremos cuando se forme el grupo de tu curso y tengamos las fechas y el lugar.",
+  fields: [
+    { name: "curso", label: "¿Qué curso te interesa?", kind: "one", required: true, options: ["Básico · Palencia", "Básico · Valladolid", "Avanzado · Valladolid", "Aún no lo sé"] },
+    { name: "anio_nacimiento", label: "Año de nacimiento", kind: "text", required: true },
+    { name: "empadronado", label: "¿Estás empadronado/a en Castilla y León?", kind: "one", required: true, options: ["Sí", "No"] },
+    { name: "garantia", label: "¿Estás inscrito/a en Garantía Juvenil?", kind: "one", required: true, options: ["Sí, ya estoy inscrito/a", "No, necesito ayuda para inscribirme", "No lo sé"] },
+    { name: "situacion", label: "¿Cuál es tu situación actual?", kind: "one", options: ["Desempleado/a", "Trabajando", "Estudiando"] },
+    { name: "estudios", label: "Nivel de estudios", kind: "one", options: ["Sin titulación", "ESO o equivalente", "Bachillerato o FP", "Estudios universitarios"] },
+    { name: "equipo", label: "¿Tienes ordenador en casa?", kind: "one", options: ["Sí", "Solo móvil", "No"] },
+    { name: "horario", label: "Horario preferido", kind: "one", options: ["Mañanas", "Tardes", "Me da igual"] },
+    { name: "grupo", label: "¿Quieres apuntarte con otras personas?", kind: "one", options: ["Voy solo/a", "Voy con 1–3 personas", "Puedo reunir un grupo"] },
+    { name: "como_conocio", label: "¿Cómo nos has conocido?", kind: "one", options: COMO },
+  ],
+};
+
+/** Same courses: organisations and people who can bring a group, spread the word or lend a classroom. */
+export const CURSOS_CYL_ENTIDAD: ProgramFormConfig = {
+  tipo: "cursos_cyl_entidad", submit: "Quiero colaborar", done: "Hemos recibido tu propuesta. Te escribiremos para concretar cómo colaborar y cuándo.",
+  fields: [
+    { name: "tipo_entidad", label: "Colaboro como", kind: "one", required: true, options: ["Entidad social", "Administración o servicio de juventud", "Centro educativo", "Empresa", "Persona a título individual"] },
+    { name: "entidad", label: "Nombre de la entidad", kind: "text" },
+    { name: "cargo", label: "Tu cargo", kind: "text" },
+    { name: "curso", label: "¿En qué ciudad?", kind: "many", required: true, options: ["Palencia", "Valladolid", "Otra localidad de Castilla y León"] },
+    { name: "colaboracion", label: "¿Cómo te gustaría colaborar?", kind: "many", required: true, options: ["Reunir un grupo de jóvenes", "Difundir los cursos", "Ceder un aula con ordenadores", "Otra"] },
+    { name: "jovenes", label: "¿Cuántos jóvenes podrían participar?", kind: "one", options: ["Menos de 10", "10–25", "Más de 25"] },
+    { name: "mensaje", label: "Cuéntanos tu idea o propuesta", kind: "textarea" },
+  ],
+};

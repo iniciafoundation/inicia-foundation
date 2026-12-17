@@ -48,6 +48,10 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
     title: `Donar | ${brand} · Bizum y transferencia`,
     description: "Apoya a INICIA Foundation con Bizum, transferencia bancaria, material o alimentos. Cada aportación sostiene el acompañamiento a familias en Asturias.",
   },
+  "/formacion-digital-cyl": {
+    title: `Cursos gratuitos de competencias digitales para jóvenes en Palencia y Valladolid | ${brand}`,
+    description: "Cursos presenciales y gratuitos de 60 horas de competencias digitales para jóvenes de Castilla y León en Palencia y Valladolid. Apúntate o ayúdanos a formar grupos.",
+  },
   "/laboratorio": {
     title: `Laboratorio de empleo y formación en Asturias | ${brand}`,
     description: "Nuevos caminos hacia el empleo en Asturias: acompañamiento, competencias digitales y mentoría. Participa como alumno/a, mentor/a o empresa colaboradora.",
