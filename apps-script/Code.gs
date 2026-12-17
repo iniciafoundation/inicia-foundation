@@ -481,7 +481,26 @@ function readContent_() {
     .map(r => ({ fecha: iso(r.fecha), titulo: String(r.titulo).slice(0, 160), descripcion: String(r.descripcion || '').slice(0, 800), area: String(r.area || '').toLowerCase().trim(),
       lugar: String(r.lugar || '').slice(0, 120), modalidad: String(r.modalidad || '').slice(0, 60), idioma: String(r.idioma || 'todos'), enlace: String(r.enlace || '') }))
     .slice(0, 40);
-  return { news, fundraising, events, faq, settings, comunidad, opportunities, features: { sepa: true, programa: true, ola: true }, updated: new Date().toISOString() };
+  const cupos = cursosCupos_(active(REQUEST_TABS.cursos_cyl.tab));
+  return { news, fundraising, events, faq, settings, comunidad, cupos, opportunities, features: { sepa: true, programa: true, ola: true }, updated: new Date().toISOString() };
+}
+
+/** Places per course of «Competencias digitales CyL» (BDNS 938946). */
+const CURSOS_CYL_PLAZAS = { 'Básico · Palencia': 25, 'Básico · Valladolid': 25, 'Avanzado · Valladolid': 20 };
+
+/**
+ * Occupancy indicator of each course. Only a level and a percentage rounded to tens are published, never the number
+ * of applicants or any personal data. One person counts once per course; rows marked «Descartada» or «PRUEBA» are ignored.
+ */
+function cursosCupos_(solicitudes) {
+  const validas = solicitudes.filter(r => String(r.estado || '').trim().toLowerCase() !== 'prueba');
+  return Object.keys(CURSOS_CYL_PLAZAS).map(curso => {
+    const emails = validas.filter(r => String(r.curso || '').indexOf(curso) !== -1).map((r, i) => String(r.email || i).trim().toLowerCase());
+    const ratio = unique_(emails).length / CURSOS_CYL_PLAZAS[curso];
+    const nivel = ratio >= 1 ? 'espera' : ratio >= 0.7 ? 'pocas' : 'abierto';
+    const pct = ratio >= 1 ? 100 : Math.min(90, Math.ceil(ratio * 10) * 10);
+    return { curso, nivel, pct };
+  });
 }
 
 /** Turns a Google Drive share link into a direct image URL (the file must be shared "anyone with the link"). */
