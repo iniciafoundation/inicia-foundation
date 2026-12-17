@@ -53,7 +53,7 @@ const CONFIG = {
 const COMMON_START = ['fecha', 'referencia', 'estado', 'responsable', 'notas', 'nombre', 'email', 'telefono', 'canal', 'ciudad', 'idioma', 'proyecto'];
 const COMMON_END = ['pagina'];
 /** Added later: kept at the end so existing rows stay aligned. */
-const EXTRA_END = ['zona', 'plan', 'entidad', 'pago', 'mandato', 'ola', 'consentimiento'];
+const EXTRA_END = ['zona', 'plan', 'entidad', 'pago', 'mandato', 'ola', 'consentimiento', 'red', 'visibilidad'];
 
 const REQUEST_TABS = {
   ayuda: { tab: 'Ayuda', fields: ['necesidad', 'personas', 'urgente', 'mensaje'] },

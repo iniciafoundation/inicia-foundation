@@ -46,7 +46,7 @@ function Chips({ label, options, value, onChange, multiple = false, required, er
   </fieldset>;
 }
 
-export function RequestForm({ initialType, project, compact = false }: { initialType?: RequestType; project?: string; compact?: boolean }) {
+export function RequestForm({ initialType, project, compact = false, network = false }: { initialType?: RequestType; project?: string; compact?: boolean; network?: boolean }) {
   const [locale] = useLocale();
   const t = requestCopy[locale];
   const sc = sepaCopy[locale];
@@ -59,7 +59,9 @@ export function RequestForm({ initialType, project, compact = false }: { initial
     // Deep links such as /contacto?tipo=donar&modo=socio&plan=colaborador preselect options.
     const params = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
     const start: Values = { canal: "whatsapp", sepa_pais: "España" };
-    const modo = params.get("modo"); if (modo && ["dinero", "especie", "socio"].includes(modo)) start.modo = modo;
+    // Sent from the network page (/red) or a link with modo=red: the request is flagged so it is handled as a network application.
+    if (network || params.get("modo") === "red") start.red = "si";
+    const modo = params.get("modo"); if (modo && modo !== "red" && ["dinero", "especie", "socio"].includes(modo)) start.modo = modo;
     const plan = params.get("plan"); if (plan && ["pleno", "colaborador", "reducida", "empresa"].includes(plan)) { start.modo = "socio"; start.plan = plan; }
     const zona = params.get("zona"); if (zona && (ZONES as readonly string[]).includes(zona)) start.zona = [zona];
     const area = params.get("area"); if (area && /^[a-z_]{3,30}$/.test(area)) start.areas = [area];
@@ -183,7 +185,7 @@ export function RequestForm({ initialType, project, compact = false }: { initial
     }
   };
 
-  const reset = () => { setValues({ canal: "whatsapp", sepa_pais: "España" }); setReference(undefined); setType(initialType); setStep(initialType ? 2 : 1); setShowRequired(false); setTouched({}); };
+  const reset = () => { setValues({ canal: "whatsapp", sepa_pais: "España", ...(network ? { red: "si" } : {}) }); setReference(undefined); setType(initialType); setStep(initialType ? 2 : 1); setShowRequired(false); setTouched({}); };
 
   if (reference) return <div className="scroll-mt-28 rounded-3xl bg-[#0C1320] p-8 text-center shadow-sm ring-1 ring-[#D6B25E]/20">
     <CheckCircle2 className="mx-auto h-14 w-14 text-[#D6B25E]" />
@@ -239,6 +241,7 @@ export function RequestForm({ initialType, project, compact = false }: { initial
         <Chips label={t.organizacion.entityType} options={t.organizacion.entityTypes} value={v("tipo_entidad") as string} onChange={set("tipo_entidad")} required error={err("tipo_entidad")} />
         <Chips label={t.organizacion.offerLabel} options={t.organizacion.offers} value={v("colaboracion") as string[]} onChange={set("colaboracion")} multiple />
         <Field label={t.organizacion.role}><input className={fieldClass} value={s("cargo")} onChange={e => set("cargo")(e.target.value)} /></Field>
+        <div><Chips label={t.organizacion.visibilityLabel} options={t.organizacion.visibility} value={v("visibilidad") as string} onChange={set("visibilidad")} /><p className="mt-2 text-xs leading-5 text-slate-400">{t.organizacion.visibilityHint}</p></div>
         <Field label={t.organizacion.message} required error={err("mensaje")}><textarea className={`${fieldClass} min-h-32`} value={s("mensaje")} onChange={e => set("mensaje")(e.target.value)} onBlur={touch("mensaje")} /></Field>
       </>}
 

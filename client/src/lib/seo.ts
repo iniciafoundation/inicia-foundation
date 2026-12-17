@@ -68,6 +68,10 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
     title: `Tu cuenta Inicia: voluntariado y comunidad | ${brand}`,
     description: "Crea tu cuenta gratuita en Inicia Foundation: perfil de voluntariado, CV, áreas en las que quieres colaborar y control total de tus datos. Sin contraseñas.",
   },
+  "/red": {
+    title: `Red de organizaciones: súmate | ${brand}`,
+    description: "Asociaciones, fundaciones y organizaciones que quieren ayudar a las personas: creemos una red abierta y transparente para llegar más lejos juntos. Súmate.",
+  },
   "/redes": {
     title: `Síguenos en redes | ${brand}`,
     description: "Todas las redes oficiales de Inicia Foundation en un solo lugar: Instagram, Facebook, LinkedIn, YouTube, TikTok, X, Telegram, Threads y Bluesky.",

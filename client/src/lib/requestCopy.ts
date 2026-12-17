@@ -18,7 +18,7 @@ export type RequestCopy = {
   change: string;
   ayuda: { needLabel: string; needs: Option[]; people: string; urgent: string; urgentNote: string; message: string; messageHint: string };
   voluntariado: { areasLabel: string; areas: Option[]; whenLabel: string; when: Option[]; modeLabel: string; modes: Option[]; languages: string; adult: string; minorNote: string; message: string };
-  organizacion: { entity: string; entityType: string; entityTypes: Option[]; web: string; role: string; offerLabel: string; offers: Option[]; message: string };
+  organizacion: { entity: string; entityType: string; entityTypes: Option[]; web: string; role: string; offerLabel: string; offers: Option[]; message: string; visibilityLabel: string; visibilityHint: string; visibility: Option[] };
   donar: { modeLabel: string; modes: Option[]; moneyText: string; moneyCta: string; goodsLabel: string; goods: Option[]; goodsDesc: string; deliveryLabel: string; delivery: Option[]; planLabel: string; plans: { key: string; title: string; price: string; text: string }[]; feeLabel: string; fees: Option[]; otherAmount: string; companyFees: Option[]; companyOther: string; companyName: string; periodLabel: string; periods: Option[]; socioNote: string };
   otro: { topicLabel: string; topics: Option[]; message: string };
   contact: { name: string; email: string; phone: string; channelLabel: string; channels: Option[]; city: string; zoneLabel: string; zones: Option[]; consent: string; privacyLink: string; sensitive: string };
@@ -72,6 +72,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       offerLabel: "¿Qué tipo de colaboración propones?",
       offers: [["financiacion", "Financiación o patrocinio"], ["proyecto", "Proyecto conjunto"], ["voluntariado_corporativo", "Voluntariado corporativo"], ["especie", "Donación de material"], ["espacio", "Cesión de espacio"], ["prensa", "Prensa y difusión"]],
       message: "Cuéntanos tu propuesta",
+      visibilityLabel: "¿Podemos mostrar tu organización en nuestra web? (opcional)", visibilityHint: "Solo con tu permiso; puedes cambiarlo cuando quieras escribiéndonos.", visibility: [["privada", "No mostrarla"], ["miembros", "Solo entre miembros de la red"], ["publica", "Sí, públicamente"]],
     },
     donar: {
       modeLabel: "¿Cómo quieres apoyar?",
@@ -160,6 +161,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       offerLabel: "What kind of collaboration do you propose?",
       offers: [["financiacion", "Funding or sponsorship"], ["proyecto", "Joint project"], ["voluntariado_corporativo", "Corporate volunteering"], ["especie", "In-kind donation"], ["espacio", "Space or premises"], ["prensa", "Press and outreach"]],
       message: "Tell us about your proposal",
+      visibilityLabel: "May we show your organisation on our website? (optional)", visibilityHint: "Only with your permission; you can change it any time by writing to us.", visibility: [["privada", "Do not show it"], ["miembros", "Only to network members"], ["publica", "Yes, publicly"]],
     },
     donar: {
       modeLabel: "How would you like to support us?",
@@ -248,6 +250,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       offerLabel: "Какое сотрудничество вы предлагаете?",
       offers: [["financiacion", "Финансирование или спонсорство"], ["proyecto", "Совместный проект"], ["voluntariado_corporativo", "Корпоративное волонтёрство"], ["especie", "Передача вещей или оборудования"], ["espacio", "Помещение"], ["prensa", "Пресса и продвижение"]],
       message: "Расскажите о вашем предложении",
+      visibilityLabel: "Можем ли мы показывать вашу организацию на сайте? (необязательно)", visibilityHint: "Только с вашего разрешения; вы можете изменить решение в любой момент, написав нам.", visibility: [["privada", "Не показывать"], ["miembros", "Только участникам сети"], ["publica", "Да, публично"]],
     },
     donar: {
       modeLabel: "Как вы хотите помочь?",
@@ -336,6 +339,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       offerLabel: "Яку співпрацю ви пропонуєте?",
       offers: [["financiacion", "Фінансування або спонсорство"], ["proyecto", "Спільний проєкт"], ["voluntariado_corporativo", "Корпоративне волонтерство"], ["especie", "Передача речей або обладнання"], ["espacio", "Приміщення"], ["prensa", "Преса та просування"]],
       message: "Розкажіть про вашу пропозицію",
+      visibilityLabel: "Чи можемо ми показувати вашу організацію на сайті? (необов’язково)", visibilityHint: "Лише з вашого дозволу; ви можете змінити рішення будь-коли, написавши нам.", visibility: [["privada", "Не показувати"], ["miembros", "Лише учасникам мережі"], ["publica", "Так, публічно"]],
     },
     donar: {
       modeLabel: "Як ви хочете допомогти?",
@@ -424,6 +428,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       offerLabel: "¿Qué triba de collaboración propones?",
       offers: [["financiacion", "Financiación o patrociniu"], ["proyecto", "Proyectu conxuntu"], ["voluntariado_corporativo", "Voluntariáu corporativu"], ["especie", "Donación de material"], ["espacio", "Cesión d'espaciu"], ["prensa", "Prensa y espardimientu"]],
       message: "Cuéntanos la to propuesta",
+      visibilityLabel: "¿Podemos amosar la to organización na nuesa web? (opcional)", visibilityHint: "Namái col to permisu; pues cambialo cuando quieras escribiéndonos.", visibility: [["privada", "Non amosala"], ["miembros", "Namái ente miembros de la rede"], ["publica", "Sí, públicamente"]],
     },
     donar: {
       modeLabel: "¿Cómo quies sofitar?",
