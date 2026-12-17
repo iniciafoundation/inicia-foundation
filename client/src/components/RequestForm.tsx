@@ -1,7 +1,8 @@
 import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { AlertCircle, ArrowLeft, ArrowRight, Building2, CheckCircle2, HandHeart, HeartHandshake, LifeBuoy, Loader2, MessageCircle, Send } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Building2, ChevronDown, CheckCircle2, HandHeart, HeartHandshake, LifeBuoy, Loader2, MessageCircle, Send } from "lucide-react";
 import { useLocale } from "@/lib/i18n";
+import { useProjects } from "@/lib/projects";
 import { requestCopy } from "@/lib/requestCopy";
 import { type RequestType, flatten, makeReference, sendRequest } from "@/lib/requests";
 import { CONTACT, MEMBERSHIP, ZONES } from "@/lib/siteConfig";
@@ -49,6 +50,7 @@ function Chips({ label, options, value, onChange, multiple = false, required, er
 export function RequestForm({ initialType, project, compact = false, network = false }: { initialType?: RequestType; project?: string; compact?: boolean; network?: boolean }) {
   const [locale] = useLocale();
   const t = requestCopy[locale];
+  const { data: catalogue = [] } = useProjects(locale);
   const sc = sepaCopy[locale];
   // SEPA is offered only once the Google Apps Script that stores signed mandates is deployed.
   const { data: content } = useSiteContent();
@@ -240,6 +242,12 @@ export function RequestForm({ initialType, project, compact = false, network = f
         <div className="grid gap-5 sm:grid-cols-2"><Field label={t.organizacion.entity} required error={err("entidad")}><input className={fieldClass} value={s("entidad")} onChange={e => set("entidad")(e.target.value)} onBlur={touch("entidad")} /></Field><Field label={t.organizacion.web}><input type="url" inputMode="url" className={fieldClass} value={s("web")} onChange={e => set("web")(e.target.value)} /></Field></div>
         <Chips label={t.organizacion.entityType} options={t.organizacion.entityTypes} value={v("tipo_entidad") as string} onChange={set("tipo_entidad")} required error={err("tipo_entidad")} />
         <Chips label={t.organizacion.offerLabel} options={t.organizacion.offers} value={v("colaboracion") as string[]} onChange={set("colaboracion")} multiple />
+        <details className="group rounded-2xl border border-[#D6B25E]/25 bg-[#0C1320]/60 open:border-[#D6B25E]/60">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#EEE7D7] [&::-webkit-details-marker]:hidden">{t.organizacion.projectsLabel}<ChevronDown aria-hidden className="h-5 w-5 shrink-0 text-[#D6B25E] transition group-open:rotate-180" /></summary>
+          <div className="max-h-72 overflow-y-auto px-4 pb-4"><p className="mb-3 text-xs text-slate-400">{t.organizacion.projectsHint}</p>
+            <Chips label="" multiple options={[...catalogue.map(p => [p.slug, p.title] as [string, string]), ["otro", t.organizacion.projectsOther]]} value={v("proyectos_interes") as string[]} onChange={set("proyectos_interes")} />
+          </div>
+        </details>
         <Field label={t.organizacion.role}><input className={fieldClass} value={s("cargo")} onChange={e => set("cargo")(e.target.value)} /></Field>
         <div><Chips label={t.organizacion.visibilityLabel} options={t.organizacion.visibility} value={v("visibilidad") as string} onChange={set("visibilidad")} /><p className="mt-2 text-xs leading-5 text-slate-400">{t.organizacion.visibilityHint}</p></div>
         <Field label={t.organizacion.message} required error={err("mensaje")}><textarea className={`${fieldClass} min-h-32`} value={s("mensaje")} onChange={e => set("mensaje")(e.target.value)} onBlur={touch("mensaje")} /></Field>
