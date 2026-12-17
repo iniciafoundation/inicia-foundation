@@ -34,8 +34,12 @@ export function MobileActionBar() {
     <nav aria-label={t.label} className="fixed inset-x-0 bottom-0 z-30 border-t border-[#D6B25E]/25 bg-[#060A12]/95 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2 backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-xl gap-1">{links.map(({ href, short, Icon, main }) => <Link key={href} href={href} className={`flex min-h-12 min-w-0 flex-1 items-center justify-center gap-1 rounded-full px-1 text-[11.5px] font-bold leading-tight sm:gap-1.5 sm:px-2 sm:text-[13px] ${cls(main)}`}><Icon className="hidden h-4 w-4 shrink-0 min-[400px]:block" /><span className="truncate">{short}</span></Link>)}</div>
     </nav>
-    <nav aria-label={t.label} className="fixed bottom-4 left-4 z-30 hidden w-52 flex-col items-stretch gap-1.5 rounded-3xl border border-[#D6B25E]/30 bg-[#060A12]/90 p-1.5 shadow-2xl backdrop-blur lg:flex">
-      {links.map(({ href, label, Icon, main }) => <Link key={href} href={href} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition ${cls(main)}`}><Icon className="h-4 w-4 shrink-0" />{label}</Link>)}
+    <nav aria-label={t.label} className="fixed bottom-3 left-1.5 z-30 hidden flex-col gap-1 rounded-full border border-[#D6B25E]/30 bg-[#060A12]/90 p-1 shadow-xl backdrop-blur lg:flex">
+      {links.map(({ href, label, Icon, main }) => <div key={href} className="group relative">
+        <Link href={href} aria-label={label} className={`flex h-10 w-10 items-center justify-center rounded-full transition ${cls(main)}`}><Icon className="h-[18px] w-[18px]" /></Link>
+        {/* Full name slides out to the right on hover or keyboard focus, so the closed panel stays a thin icon strip. */}
+        <span aria-hidden className="pointer-events-none absolute left-full top-1/2 ml-2 -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#D6B25E] px-4 py-2 text-sm font-bold text-[#120D05] opacity-0 shadow-xl transition duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:translate-x-0 group-focus-within:opacity-100">{label}</span>
+      </div>)}
     </nav>
   </>;
 }
