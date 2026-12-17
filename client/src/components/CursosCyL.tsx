@@ -8,11 +8,13 @@ import { CURSOS_CYL, DOCENTES_CYL } from "@/lib/programForms";
 export const CURSOS_CYL_SLUG = "competencias-digitales-castilla-y-leon";
 const PROJECT_NAME = "Competencias digitales para jóvenes de Castilla y León";
 
-/** Only the two logos, nothing else (Junta de Castilla y León and «Cofinanciado por la Unión Europea»). */
+/** Logos only, no text: Junta de Castilla y León, EU flag, Valladolid, Palencia (FSE+ to be added once the file is available). */
 export function CursosLogos({ compact = false }: { compact?: boolean }) {
-  return <aside aria-label="Logos" className={`flex flex-wrap items-center justify-center gap-x-10 gap-y-5 rounded-3xl bg-white ${compact ? "p-4" : "p-6"}`}>
+  return <aside aria-label="Logos" className={`flex flex-wrap items-center justify-center gap-x-12 gap-y-6 rounded-3xl bg-white ${compact ? "p-4" : "p-6"}`}>
     <img src="/assets/partners/junta-cyl.png" width={130} height={82} alt="Junta de Castilla y León" className="h-[82px] w-auto" />
-    <img src="/assets/partners/eu-cofinanciado-480.webp" srcSet="/assets/partners/eu-cofinanciado-480.webp 480w, /assets/partners/eu-cofinanciado-960.webp 960w" sizes="260px" width={260} height={55} alt="Cofinanciado por la Unión Europea" className="h-auto w-[220px] sm:w-[260px]" />
+    <img src="/assets/partners/eu-flag.svg" width={123} height={82} alt="Unión Europea" className="h-[82px] w-auto" />
+    <img src="/assets/partners/valladolid.webp" width={78} height={82} alt="Valladolid" className="h-[82px] w-auto" />
+    <img src="/assets/partners/palencia.svg" width={89} height={82} alt="Palencia" className="h-[82px] w-auto" />
   </aside>;
 }
 
