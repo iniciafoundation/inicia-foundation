@@ -64,7 +64,8 @@ export function useSettings() {
   const url = (key: string) => safeUrl(s[key]);
   return {
     social: SOCIAL_NETWORKS.map(n => ({ ...n, href: url(n.key) })).filter(n => n.href),
-    communityInvite: /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(url("whatsapp_comunidad_invitacion")) ? url("whatsapp_comunidad_invitacion") : "",
+    /** WhatsApp group, community or channel link for one form's own space (see CommunityInvite). */
+    whatsappLink: (key: string) => { const u = url(key); return /^https:\/\/(chat\.whatsapp\.com\/[A-Za-z0-9]+|(www\.)?whatsapp\.com\/channel\/[A-Za-z0-9]+)$/.test(u) ? u : ""; },
     bizumCode: (s.pago_bizum_codigo || "").replace(/[^0-9]/g, "").slice(0, 8),
     cardLink: url("pago_tarjeta_enlace"),
     paypalLink: url("pago_paypal_enlace"),

@@ -77,7 +77,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   social_linkedin: "https://www.linkedin.com/company/iniciafoundation",
   social_youtube: "https://www.youtube.com/@IniciaFoundation",
   social_whatsapp_canal: "https://whatsapp.com/channel/0029Vb9X7hgJP210G7xdy02r",
-  /** WhatsApp community «IF» (volunteers' common space). Shown only after a form is sent, never as a public icon. */
+  /** WhatsApp community «IF»: general announcements. Not shown on forms; each form has its own space (CommunityInvite). */
   whatsapp_comunidad_invitacion: "https://chat.whatsapp.com/FSywocpGp400svrQFtCrbu",
   pago_bizum_codigo: DONATION.bizumCode,
   pago_tarjeta_enlace: DONATION.cardLink,

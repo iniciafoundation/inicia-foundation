@@ -101,7 +101,7 @@ export function ProgramForm({ config, project, contactFirst = false }: { config:
     <h3 className="mt-4 font-serif text-4xl text-[#EEE7D7]">{tr("¡Gracias por sumarte!")}</h3>
     <p className="mx-auto mt-4 max-w-md leading-7 text-slate-300">{tr(config.done)}</p>
     <p className="mt-4 text-sm text-slate-400">{tr("Referencia")}: <span className="font-mono font-semibold text-[#EEE7D7]">{reference}</span></p>
-    <CommunityInvite source="form_programa" />
+    <CommunityInvite settingKey={`whatsapp_${config.tipo}`} kind={config.tipo === "cursos_cyl" || config.tipo === "aprender" ? "participant" : config.tipo === "cursos_cyl_docente" || config.tipo === "ensenar" ? "trainer" : "programme"} source={`form_${config.tipo}`} />
     <AltavozInvite />
   </div>;
 
