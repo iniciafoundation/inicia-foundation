@@ -10,10 +10,12 @@ export type EventItem = { fecha: string; hora: string; titulo: string; lugar: st
 export type FaqItem = { idioma: string; pregunta: string; palabras_clave: string; respuesta: string; enlace: string };
 /** features: what the deployed Apps Script supports (e.g. sepa = signed SEPA mandates), so the site never offers something the backend cannot store. */
 /** Community figures counted by the Apps Script from the request tabs (shown only when "contador_mostrar" = "si"). */
+/** Occupancy of one course: a level and a rounded percentage, never the number of applicants. */
+export type CourseSlot = { curso: string; nivel: "abierto" | "pocas" | "espera"; pct: number };
 export type Community = { socios: number; voluntarios: number; mentores: number; participantes: number };
 /** features: what the deployed Apps Script supports (sepa = signed SEPA mandates, programa = programme forms, ola = personal share links). */
 export type Opportunity = { fecha: string; titulo: string; descripcion: string; area: string; lugar: string; modalidad: string; idioma: string; enlace: string };
-export type SiteContent = { opportunities?: Opportunity[]; news: NewsItem[]; fundraising: Fundraiser[]; events: EventItem[]; faq: FaqItem[]; settings: Record<string, string>; features?: { sepa?: boolean; programa?: boolean; ola?: boolean }; comunidad?: Community };
+export type SiteContent = { opportunities?: Opportunity[]; news: NewsItem[]; fundraising: Fundraiser[]; events: EventItem[]; faq: FaqItem[]; settings: Record<string, string>; features?: { sepa?: boolean; programa?: boolean; ola?: boolean }; comunidad?: Community; cupos?: CourseSlot[] };
 
 const EMPTY: SiteContent = { news: [], fundraising: [], events: [], faq: [], settings: {} };
 
@@ -28,7 +30,7 @@ export function useSiteContent(endpoint = SHEETS_ENDPOINT) {
       const response = await fetch(`${endpoint}?action=content`);
       if (!response.ok) throw new Error(`Content ${response.status}`);
       const data = await response.json();
-      return { news: data.news ?? [], fundraising: data.fundraising ?? [], events: data.events ?? [], faq: data.faq ?? [], settings: data.settings ?? {}, features: data.features ?? {}, comunidad: data.comunidad, opportunities: data.opportunities ?? [] };
+      return { news: data.news ?? [], fundraising: data.fundraising ?? [], events: data.events ?? [], faq: data.faq ?? [], settings: data.settings ?? {}, features: data.features ?? {}, comunidad: data.comunidad, cupos: data.cupos, opportunities: data.opportunities ?? [] };
     },
     placeholderData: EMPTY,
   });
