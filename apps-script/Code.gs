@@ -32,8 +32,9 @@ const CONFIG = {
     colabora_lab: 'projects@iniciafoundation.org',
     economia: 'projects@iniciafoundation.org',
     idea: 'projects@iniciafoundation.org',
-    cursos_cyl: 'projects@iniciafoundation.org',
-    cursos_cyl_entidad: 'projects@iniciafoundation.org',
+    // Courses for young people in Castilla y León: their own mailboxes, separate from volunteers (copy to direccion@ is automatic).
+    cursos_cyl: 'cursos@iniciafoundation.org',
+    cursos_cyl_docente: 'docentes@iniciafoundation.org',
     otro: 'contacto@iniciafoundation.org',
   },
   /** SEPA Core direct debit for membership fees. */
@@ -66,8 +67,8 @@ const REQUEST_TABS = {
   colabora_lab: { tab: 'Lab - Colaborar', fields: ['tipo_entidad', 'entidad', 'cargo', 'colaboracion', 'sector', 'mensaje', 'novedades'], program: true },
   economia: { tab: 'Economía social', fields: ['iniciativa', 'participacion', 'experiencia', 'propuesta', 'novedades'], program: true },
   idea: { tab: 'Ideas', fields: ['idea', 'tipo_idea', 'participar', 'novedades'], program: true },
-  cursos_cyl: { tab: 'Cursos CyL - Participantes', fields: ['curso', 'anio_nacimiento', 'empadronado', 'garantia', 'situacion', 'estudios', 'equipo', 'horario', 'grupo', 'como_conocio', 'novedades'], program: true },
-  cursos_cyl_entidad: { tab: 'Cursos CyL - Entidades', fields: ['tipo_entidad', 'entidad', 'cargo', 'curso', 'colaboracion', 'jovenes', 'mensaje', 'novedades'], program: true },
+  cursos_cyl: { tab: 'Cursos CyL - Participantes', fields: ['curso', 'aprender', 'edad', 'empadronado', 'garantia', 'situacion', 'estudios', 'equipo', 'horario', 'grupo', 'como_conocio', 'novedades'], program: true },
+  cursos_cyl_docente: { tab: 'Cursos CyL - Formadores', fields: ['curso', 'perfil', 'nivel', 'titulacion', 'experiencia', 'disponibilidad', 'colaboracion', 'modalidad', 'como_conocio', 'novedades'], program: true },
 };
 
 /** Personal share links ("Tu ola"): one row per code, no personal data. */
@@ -117,12 +118,18 @@ const SETTINGS = [
 
 const TYPE_NAMES = { ayuda: 'Necesita ayuda', voluntariado: 'Voluntariado', organizacion: 'Organización', donar: 'Apoyo / donación', otro: 'Otra consulta',
   aprender: 'Laboratorio · Quiero aprender', ensenar: 'Laboratorio · Quiero enseñar', colabora_lab: 'Laboratorio · Quiero colaborar', economia: 'Economía social', idea: 'Idea / propuesta',
-  cursos_cyl: 'Cursos CyL · Participante', cursos_cyl_entidad: 'Cursos CyL · Entidad / grupo' };
+  cursos_cyl: 'Cursos CyL · Participante', cursos_cyl_docente: 'Cursos CyL · Formador/a' };
 
 /** Reply for the programme forms: no promised deadline, and an open invitation to send ideas. */
 const PROGRAM_REPLY = {
   subject: 'Hemos recibido tu solicitud',
   body: (name, ref) => `Hola ${name}:\n\nGracias por tu interés en Inicia Foundation. Hemos recibido tu solicitud con la referencia ${ref}.\n\nNuestro equipo la estudiará y te escribiremos cuando encaje con alguna actividad o necesidad del programa.\n\nSi tienes propuestas para que el proyecto avance y llegue a más personas, o quieres añadir información, responde a este correo: todas las ideas son bienvenidas.\n\nUn saludo,\n${CONFIG.ORG_NAME}\n${CONFIG.SITE_URL}`,
+};
+
+/** Replies for the Castilla y León courses (participants and trainers). */
+const COURSES_REPLY = {
+  cursos_cyl: { subject: 'Hemos recibido tu solicitud', body: (name, ref) => `Hola ${name}:\n\nGracias por apuntarte a los cursos gratuitos de competencias digitales de Inicia Foundation. Hemos recibido tu solicitud con la referencia ${ref}.\n\nCuando se forme el grupo de tu curso te escribiremos con las fechas y el lugar.\n\nSi quieres añadir algo o traer a otras personas, responde a este correo.\n\nUn saludo,\n${CONFIG.ORG_NAME}\n${CONFIG.SITE_URL}` },
+  cursos_cyl_docente: { subject: 'Hemos recibido tu candidatura', body: (name, ref) => `Hola ${name}:\n\nGracias por querer enseñar en los cursos de competencias digitales de Inicia Foundation. Hemos recibido tu candidatura con la referencia ${ref}.\n\nTe escribiremos para conocernos y contarte los siguientes pasos. Si lo tienes a mano, puedes responder a este correo adjuntando tu currículum.\n\nUn saludo,\n${CONFIG.ORG_NAME}\n${CONFIG.SITE_URL}` },
 };
 
 const AUTOREPLY = {
@@ -250,7 +257,7 @@ function doPost(e) {
     if (isOlaCode_(data.ola)) olaAdd_(data.ola, 'unidos');
     if (mandate) sepaReply_(email, clean_(data.nombre), ref, mandate, data.idioma);
     if (convenio) convenioReply_(email, clean_(data.nombre), ref, convenio);
-    else if (conf.program) programReply_(email, clean_(data.nombre), ref);
+    else if (conf.program) programReply_(email, clean_(data.nombre), ref, data.tipo);
     else autoReply_(email, clean_(data.nombre), ref, data.idioma);
     return json_({ ok: true, referencia: ref, mandato: mandate ? mandate.ref : undefined });
   } catch (error) {
@@ -328,8 +335,9 @@ function followLine_(lang) {
   return `\n\n${FOLLOW_LINE[lang] || FOLLOW_LINE.es}: ${CONFIG.SITE_URL}/redes?utm_source=email&utm_medium=confirmacion&utm_campaign=siguenos`;
 }
 
-function programReply_(email, name, ref) {
-  queueReply_({ to: email, subject: `${PROGRAM_REPLY.subject} · ${ref}`, body: PROGRAM_REPLY.body(name.split(' ')[0] || '', ref) + followLine_('es'), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
+function programReply_(email, name, ref, tipo) {
+  const reply = COURSES_REPLY[tipo] || PROGRAM_REPLY;
+  queueReply_({ to: email, subject: `${reply.subject} · ${ref}`, body: reply.body(name.split(' ')[0] || '', ref) + followLine_('es'), name: CONFIG.ORG_NAME, replyTo: CONFIG.NOTIFY_EMAIL });
 }
 
 function autoReply_(email, name, ref, lang) {

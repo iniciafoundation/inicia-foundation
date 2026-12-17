@@ -70,35 +70,41 @@ export const IDEA: ProgramFormConfig = {
   ],
 };
 
-const COMO = ["Redes sociales", "Web", "Recomendación", "Servicio de empleo", "Centro de juventud o entidad", "Otro"];
+const SEVERAL = "Opcional. Puedes elegir varias.";
+const ONE = "Opcional. Elige una.";
+const COMO = ["Instagram", "TikTok", "Facebook", "WhatsApp", "Web de Inicia", "Amigos o familia", "Servicio de empleo (ECYL)", "Centro de juventud o entidad", "Cámara de Comercio", "Un/a voluntario/a de Inicia", "Búsqueda en Google", "Otro"];
 
-/** Cursos gratuitos de competencias digitales para jóvenes de Castilla y León: participants. */
+/** Cursos gratuitos de competencias digitales para jóvenes de Castilla y León: participants.
+ *  Only name, e-mail and the course are required; every other question is optional and answered by choosing. */
 export const CURSOS_CYL: ProgramFormConfig = {
   tipo: "cursos_cyl", submit: "Quiero apuntarme", done: "Hemos recibido tu solicitud. Te escribiremos cuando se forme el grupo de tu curso y tengamos las fechas y el lugar.",
   fields: [
-    { name: "curso", label: "¿Qué curso te interesa?", kind: "one", required: true, options: ["Básico · Palencia", "Básico · Valladolid", "Avanzado · Valladolid", "Aún no lo sé"] },
-    { name: "anio_nacimiento", label: "Año de nacimiento", kind: "text", required: true },
-    { name: "empadronado", label: "¿Estás empadronado/a en Castilla y León?", kind: "one", required: true, options: ["Sí", "No"] },
-    { name: "garantia", label: "¿Estás inscrito/a en Garantía Juvenil?", kind: "one", required: true, options: ["Sí, ya estoy inscrito/a", "No, necesito ayuda para inscribirme", "No lo sé"] },
-    { name: "situacion", label: "¿Cuál es tu situación actual?", kind: "one", options: ["Desempleado/a", "Trabajando", "Estudiando"] },
-    { name: "estudios", label: "Nivel de estudios", kind: "one", options: ["Sin titulación", "ESO o equivalente", "Bachillerato o FP", "Estudios universitarios"] },
-    { name: "equipo", label: "¿Tienes ordenador en casa?", kind: "one", options: ["Sí", "Solo móvil", "No"] },
-    { name: "horario", label: "Horario preferido", kind: "one", options: ["Mañanas", "Tardes", "Me da igual"] },
-    { name: "grupo", label: "¿Quieres apuntarte con otras personas?", kind: "one", options: ["Voy solo/a", "Voy con 1–3 personas", "Puedo reunir un grupo"] },
-    { name: "como_conocio", label: "¿Cómo nos has conocido?", kind: "one", options: COMO },
+    { name: "curso", label: "¿Qué curso te interesa?", kind: "many", required: true, hint: "Puedes elegir varios.", options: ["Básico · Palencia", "Básico · Valladolid", "Avanzado · Valladolid", "Aún no lo sé"] },
+    { name: "aprender", label: "¿Qué te gustaría aprender?", kind: "many", hint: SEVERAL, options: ["Buscar empleo por internet", "Currículum y perfil profesional", "Trámites online (Cl@ve, certificado digital)", "Correo y videollamadas", "Seguridad en internet", "Documentos y hojas de cálculo", "Inteligencia artificial", "Programación"] },
+    { name: "edad", label: "Tu edad", kind: "one", hint: ONE, options: ["Menos de 18", "18–24", "25–29", "30 o más"] },
+    { name: "empadronado", label: "¿Estás empadronado/a en Castilla y León?", kind: "one", hint: ONE, options: ["Sí", "No"] },
+    { name: "garantia", label: "¿Estás inscrito/a en Garantía Juvenil?", kind: "one", hint: ONE, options: ["Sí, ya estoy inscrito/a", "No, necesito ayuda para inscribirme", "No lo sé"] },
+    { name: "situacion", label: "¿Cuál es tu situación actual?", kind: "many", hint: SEVERAL, options: ["Desempleado/a", "Trabajando", "Estudiando"] },
+    { name: "estudios", label: "Nivel de estudios", kind: "one", hint: ONE, options: ["Sin titulación", "ESO o equivalente", "Bachillerato o FP", "Estudios universitarios"] },
+    { name: "equipo", label: "¿Con qué cuentas en casa?", kind: "many", hint: SEVERAL, options: ["Ordenador", "Móvil con internet", "Wi-Fi", "No tengo equipo"] },
+    { name: "horario", label: "Horario preferido", kind: "many", hint: SEVERAL, options: ["Mañanas", "Tardes", "Fines de semana", "Me da igual"] },
+    { name: "grupo", label: "¿Quieres apuntarte con otras personas?", kind: "many", hint: SEVERAL, options: ["Voy solo/a", "Voy con 1–3 personas", "Puedo reunir un grupo", "Represento a una entidad que puede reunir jóvenes"] },
+    { name: "como_conocio", label: "¿Cómo nos has conocido?", kind: "many", hint: SEVERAL, options: COMO },
   ],
 };
 
-/** Same courses: organisations and people who can bring a group, spread the word or lend a classroom. */
-export const CURSOS_CYL_ENTIDAD: ProgramFormConfig = {
-  tipo: "cursos_cyl_entidad", submit: "Quiero colaborar", done: "Hemos recibido tu propuesta. Te escribiremos para concretar cómo colaborar y cuándo.",
+/** Same courses: people who want to teach them. Only name, e-mail and place are required. */
+export const DOCENTES_CYL: ProgramFormConfig = {
+  tipo: "cursos_cyl_docente", submit: "Quiero ser formador/a", done: "Hemos recibido tu candidatura. Te escribiremos para conocernos y contarte los siguientes pasos.",
   fields: [
-    { name: "tipo_entidad", label: "Colaboro como", kind: "one", required: true, options: ["Entidad social", "Administración o servicio de juventud", "Centro educativo", "Empresa", "Persona a título individual"] },
-    { name: "entidad", label: "Nombre de la entidad", kind: "text" },
-    { name: "cargo", label: "Tu cargo", kind: "text" },
-    { name: "curso", label: "¿En qué ciudad?", kind: "many", required: true, options: ["Palencia", "Valladolid", "Otra localidad de Castilla y León"] },
-    { name: "colaboracion", label: "¿Cómo te gustaría colaborar?", kind: "many", required: true, options: ["Reunir un grupo de jóvenes", "Difundir los cursos", "Ceder un aula con ordenadores", "Otra"] },
-    { name: "jovenes", label: "¿Cuántos jóvenes podrían participar?", kind: "one", options: ["Menos de 10", "10–25", "Más de 25"] },
-    { name: "mensaje", label: "Cuéntanos tu idea o propuesta", kind: "textarea" },
+    { name: "curso", label: "¿Dónde podrías dar clase?", kind: "many", required: true, hint: "Puedes elegir varios.", options: ["Palencia", "Valladolid", "Otra localidad de Castilla y León"] },
+    { name: "perfil", label: "Tu especialidad", kind: "many", hint: SEVERAL, options: ["Informática o telecomunicaciones", "Formación o docencia", "Orientación laboral", "Ciberseguridad", "Inteligencia artificial", "Administración electrónica", "Competencias digitales", "Otra"] },
+    { name: "nivel", label: "¿Qué curso podrías impartir?", kind: "many", hint: SEVERAL, options: ["Curso básico", "Curso avanzado"] },
+    { name: "titulacion", label: "Tu formación", kind: "many", hint: SEVERAL, options: ["FP Superior", "Grado universitario", "Máster", "Certificado de profesionalidad docente", "Certificaciones digitales (DigComp, Google, Microsoft…)", "Otra"] },
+    { name: "experiencia", label: "Experiencia como formador/a", kind: "one", hint: ONE, options: ["Sin experiencia aún", "Menos de 3 años", "3–10 años", "Más de 10 años"] },
+    { name: "disponibilidad", label: "Disponibilidad", kind: "many", hint: SEVERAL, options: ["Mañanas", "Tardes", "Fines de semana"] },
+    { name: "colaboracion", label: "¿Cómo te gustaría colaborar?", kind: "many", hint: SEVERAL, options: ["Dar clase", "Preparar materiales", "Coordinar un grupo", "Orientar a participantes"] },
+    { name: "modalidad", label: "Forma de colaboración", kind: "many", hint: SEVERAL, options: ["Contrato", "Factura como autónomo/a", "Prefiero hablarlo"] },
+    { name: "como_conocio", label: "¿Cómo nos has conocido?", kind: "many", hint: SEVERAL, options: COMO },
   ],
 };

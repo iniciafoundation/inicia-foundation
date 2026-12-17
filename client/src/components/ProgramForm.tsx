@@ -17,7 +17,7 @@ import { AltavozInvite } from "./Share";
 export type ProgramFieldKind = "text" | "email" | "tel" | "textarea" | "one" | "many";
 export type ProgramField = { name: string; label: string; kind: ProgramFieldKind; required?: boolean; options?: string[]; placeholder?: string; hint?: string };
 export type ProgramFormConfig = {
-  tipo: "aprender" | "ensenar" | "colabora_lab" | "economia" | "idea" | "cursos_cyl" | "cursos_cyl_entidad";
+  tipo: "aprender" | "ensenar" | "colabora_lab" | "economia" | "idea" | "cursos_cyl" | "cursos_cyl_docente";
   fields: ProgramField[];
   /** Ask the person to confirm they are 18 or older. */
   adult?: boolean;
