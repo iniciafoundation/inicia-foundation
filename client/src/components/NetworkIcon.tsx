@@ -3,17 +3,24 @@ import { brandOf } from "@/lib/socialBrand";
 
 type Generic = ComponentType<{ className?: string }>;
 
-/** Generic line icon at rest; on hover (parent must have the "group" class) it is replaced by the network's official emblem. */
-export function NetworkIcon({ netKey, Icon, className = "h-4 w-4" }: { netKey: string; Icon: Generic; className?: string }) {
+/** Round icon button for an official network. At rest: a plain line icon in the site's own style.
+ *  On hover or keyboard focus: it lifts (the neighbours rise a little too, like a dock) and the network's
+ *  phone-app icon appears: brand-coloured rounded square with the white emblem. Wrap the buttons in a ".dock" container. */
+export function NetworkButton({ netKey, Icon, href, label, onClick, size = "lg", light = false }: {
+  netKey: string; Icon: Generic; href: string; label: string; onClick?: () => void; size?: "lg" | "sm"; light?: boolean;
+}) {
   const brand = brandOf(netKey);
-  return <span className={`relative inline-grid shrink-0 place-items-center ${className}`} aria-hidden="true">
-    <Icon className={`${className} col-start-1 row-start-1 transition duration-200 ${brand?.path ? "group-hover:scale-75 group-hover:opacity-0" : ""}`} />
-    {brand?.path && <svg viewBox="0 0 24 24" fill="currentColor" className={`${className} col-start-1 row-start-1 scale-75 opacity-0 transition duration-200 group-hover:scale-100 group-hover:opacity-100`}><path d={brand.path} /></svg>}
-  </span>;
+  const box = size === "lg" ? "h-14 w-14" : "h-10 w-10";
+  const glyph = size === "lg" ? "h-6 w-6" : "h-[18px] w-[18px]";
+  return <a href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} onClick={onClick} className={`dock-item group relative grid place-items-center ${box}`}>
+    <span className={`absolute inset-0 grid place-items-center rounded-full border bg-[#0C1320] transition duration-200 group-hover:scale-75 group-hover:opacity-0 group-focus-visible:scale-75 group-focus-visible:opacity-0 ${light ? "border-white/35 text-white" : "border-[#D6B25E]/25 text-[#EEE7D7]"}`}>
+      <Icon className={glyph} />
+    </span>
+    <span aria-hidden="true" style={{ background: brand?.bg ?? "#D6B25E" } as CSSProperties} className="absolute inset-0 grid scale-75 place-items-center rounded-[24%] opacity-0 shadow-lg shadow-black/60 ring-1 ring-white/20 transition duration-200 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100">
+      {brand?.path
+        ? <svg viewBox="0 0 24 24" fill="#fff" className={glyph}><path d={brand.path} /></svg>
+        : <Icon className={`${glyph} text-white`} />}
+    </span>
+    <span className="pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-semibold text-slate-100 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">{label}</span>
+  </a>;
 }
-
-/** CSS variables used by the hover colours (brand colour and the ink colour that stays readable on it). */
-export const brandVars = (netKey: string): CSSProperties => {
-  const b = brandOf(netKey);
-  return { "--brand": b?.color ?? "#D6B25E", "--ink": b?.ink ?? "#120D05" } as CSSProperties;
-};
