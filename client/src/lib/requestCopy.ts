@@ -89,7 +89,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       plans: [
         { key: "pleno", title: "Socio/a de pleno derecho", price: "100 € al mes", text: "Formas parte activa de INICIA y participas en sus programas y actividades." },
         { key: "colaborador", title: "Socio/a colaborador/a", price: "Desde 5 €", text: "Eliges tu cuota y la frecuencia. Apoyas los programas y recibes información sobre su impacto." },
-        { key: "reducida", title: "Cuota reducida", price: "10 € al mes", text: "Para estudiantes, personas en desempleo o pensionistas. Mismos derechos de participación que la cuota completa." },
+        { key: "reducida", title: "Cuota reducida", price: "10 € al mes", text: "Para estudiantes, personas en desempleo o pensionistas." },
         { key: "empresa", title: "Empresa o entidad socia", price: "Desde 50 € al mes", text: "Mención en «Alianzas» con vuestro consentimiento, informe anual de impacto y certificado de colaboración." },
       ],
       feeLabel: "Tu cuota",
@@ -179,7 +179,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       plans: [
         { key: "pleno", title: "Full member", price: "€100 a month", text: "You are an active part of INICIA and take part in its programmes and activities." },
         { key: "colaborador", title: "Supporting member", price: "From €5", text: "You choose the amount and frequency. You support the programmes and receive updates on their impact." },
-        { key: "reducida", title: "Reduced fee", price: "€10 a month", text: "For students, unemployed people or pensioners. The same participation rights as the full fee." },
+        { key: "reducida", title: "Reduced fee", price: "€10 a month", text: "For students, unemployed people or pensioners." },
         { key: "empresa", title: "Company or organisation member", price: "From €50 a month", text: "Mention on the Partners page with your consent, annual impact report and certificate of collaboration." },
       ],
       feeLabel: "Your fee",
@@ -269,7 +269,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       plans: [
         { key: "pleno", title: "Полноправный член", price: "100 € в месяц", text: "Вы активно участвуете в жизни INICIA, её программах и мероприятиях." },
         { key: "colaborador", title: "Член-попечитель", price: "От 5 €", text: "Вы сами выбираете сумму и периодичность. Поддерживаете программы и получаете отчёты об их результатах." },
-        { key: "reducida", title: "Льготный взнос", price: "10 € в месяц", text: "Для студентов, безработных и пенсионеров. Те же права участия, что и при полном взносе." },
+        { key: "reducida", title: "Льготный взнос", price: "10 € в месяц", text: "Для студентов, безработных и пенсионеров." },
         { key: "empresa", title: "Компания или организация", price: "От 50 € в месяц", text: "Упоминание в разделе «Партнёры» с вашего согласия, годовой отчёт о результатах и сертификат о сотрудничестве." },
       ],
       feeLabel: "Ваш взнос",
@@ -359,7 +359,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       plans: [
         { key: "pleno", title: "Повноправний член", price: "100 € на місяць", text: "Ви активно берете участь у житті INICIA, її програмах і заходах." },
         { key: "colaborador", title: "Член-меценат", price: "Від 5 €", text: "Ви самі обираєте суму та періодичність. Підтримуєте програми й отримуєте звіти про їхні результати." },
-        { key: "reducida", title: "Пільговий внесок", price: "10 € на місяць", text: "Для студентів, безробітних і пенсіонерів. Ті самі права участі, що й за повного внеску." },
+        { key: "reducida", title: "Пільговий внесок", price: "10 € на місяць", text: "Для студентів, безробітних і пенсіонерів." },
         { key: "empresa", title: "Компанія або організація", price: "Від 50 € на місяць", text: "Згадка в розділі «Партнери» за вашою згодою, річний звіт про результати та сертифікат про співпрацю." },
       ],
       feeLabel: "Ваш внесок",
@@ -449,7 +449,7 @@ export const requestCopy: Record<Locale, RequestCopy> = {
       plans: [
         { key: "pleno", title: "Sociu/a de plenu derechu", price: "100 € al mes", text: "Yes parte activa d'INICIA y participes nos sos programes y actividaes." },
         { key: "colaborador", title: "Sociu/a collaborador/a", price: "Dende 5 €", text: "Escueyes la to cuota y la frecuencia. Sofites los programes y recibes información sobre'l so impactu." },
-        { key: "reducida", title: "Cuota amenorgada", price: "10 € al mes", text: "Pa estudiantes, persones en desempléu o pensionistes. Los mesmos derechos de participación que la cuota completa." },
+        { key: "reducida", title: "Cuota amenorgada", price: "10 € al mes", text: "Pa estudiantes, persones en desempléu o pensionistes." },
         { key: "empresa", title: "Empresa o entidá socia", price: "Dende 50 € al mes", text: "Mención en «Alianzes» col vuesu consentimientu, informe añal d'impactu y certificáu de collaboración." },
       ],
       feeLabel: "La to cuota",
