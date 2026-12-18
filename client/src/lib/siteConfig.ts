@@ -19,7 +19,7 @@ export const CONTACT = {
 
 /** Donation details. Leave a value empty ("") to show "coming soon" for that method. */
 /** Membership plans shown on the site. Change amounts here (one republish) — see the "socio" step of the form. */
-export const MEMBERSHIP = { fullAmount: 30, fullPeriod: "mensual" as const, reducedAmount: 10, companyMin: 50, minAmount: 5, flexibleAmounts: [5, 10, 25, 30, 50, 100] };
+export const MEMBERSHIP = { fullAmount: 100, fullPeriod: "mensual" as const, reducedAmount: 10, companyMin: 50, minAmount: 5, flexibleAmounts: [5, 10, 25, 30, 50, 100] };
 
 /** One-off donation quick amounts. Amounts up to SMALL_MAX are offered only by Bizum or bank transfer (card fees). */
 export const QUICK_AMOUNTS = [1, 2, 5, 10, 25, 30, 50, 100];
