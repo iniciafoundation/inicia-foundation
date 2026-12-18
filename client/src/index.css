@@ -187,3 +187,9 @@
     }
   }
 }
+/* Dock effect for the social icons: the hovered icon rises and grows, the neighbours follow in a soft wave. */
+.dock-item { transition: transform .24s cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 100%; will-change: transform; }
+.dock-item:hover, .dock-item:focus-visible { transform: translateY(-12px) scale(1.35); z-index: 3; }
+.dock-item:hover + .dock-item, .dock-item:has(+ .dock-item:hover) { transform: translateY(-6px) scale(1.16); z-index: 2; }
+.dock-item:hover + .dock-item + .dock-item, .dock-item:has(+ .dock-item + .dock-item:hover) { transform: translateY(-2px) scale(1.05); }
+@media (prefers-reduced-motion: reduce) { .dock-item, .dock-item:hover, .dock-item:focus-visible, .dock-item:hover + .dock-item, .dock-item:has(+ .dock-item:hover), .dock-item:hover + .dock-item + .dock-item, .dock-item:has(+ .dock-item + .dock-item:hover) { transform: none; transition: none; } }

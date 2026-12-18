@@ -32,7 +32,7 @@ export default function Contact() {
       <div className="relative"><RequestForm initialType={isRequestType(tipo) ? tipo : undefined} project={proyecto} /></div>
       <aside className="space-y-5 lg:pt-0">
         <div className="rounded-3xl bg-[#0A1424] p-6 text-white shadow-sm ring-1 ring-[#D6B25E]/25"><p className="text-xs font-bold uppercase tracking-[.16em] text-[#D6B25E]">{t.direct}</p>
-          <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D6B25E] px-4 text-sm font-bold text-[#120D05]"><MessageCircle className="h-4 w-4" />{t.whatsapp}</a>
+          <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D6B25E] px-4 text-sm font-bold text-[#120D05] transition duration-200 hover:-translate-y-1 hover:bg-[#25D366] hover:text-[#06210F] hover:shadow-lg hover:shadow-black/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0"><MessageCircle className="h-4 w-4" />{t.whatsapp}</a>
           <a href={CONTACT.phoneHref} className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-4 text-sm font-bold"><Phone className="h-4 w-4 text-[#D6B25E]" />{CONTACT.phone}</a>
           <a href={`mailto:${CONTACT.email}`} className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 px-4 text-sm font-bold"><Mail className="h-4 w-4 text-[#D6B25E]" />{CONTACT.email}</a>
         </div>
