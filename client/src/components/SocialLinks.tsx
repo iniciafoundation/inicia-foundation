@@ -12,6 +12,6 @@ const ICONS: Record<string, typeof Facebook> = {
 export function SocialLinks({ light = false }: { light?: boolean }) {
   const { social } = useSettings();
   return <div className="flex flex-wrap items-center gap-3" aria-label="Redes sociales oficiales de INICIA Foundation">
-    {social.map(({ key, label, href }) => { const Icon = ICONS[key] ?? AtSign; return <a key={key} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} style={brandVars(key)} className={`group grid h-10 w-10 place-items-center rounded-full border transition duration-200 hover:-translate-y-1 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--ink)] hover:shadow-lg hover:shadow-black/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${light ? "border-white/35 text-white" : "border-[#D6B25E]/20 text-[#EEE7D7]"}`}><NetworkIcon netKey={key} Icon={Icon} /></a>; })}
+    {social.map(({ key, label, href }) => { const Icon = ICONS[key] ?? AtSign; return <a key={key} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} style={brandVars(key)} className={`group grid h-10 w-10 place-items-center rounded-full border transition duration-200 hover:-translate-y-1 hover:border-[var(--brand)] hover:text-[var(--brand)] hover:shadow-lg hover:shadow-black/40 focus-visible:text-[var(--brand)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${light ? "border-white/35 text-white" : "border-[#D6B25E]/20 text-[#EEE7D7]"}`}><NetworkIcon netKey={key} Icon={Icon} /></a>; })}
   </div>;
 }
