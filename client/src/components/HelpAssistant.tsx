@@ -100,7 +100,7 @@ export function HelpAssistant() {
             : <div className="flex flex-wrap gap-2">{answers.map(item => <button key={item.q} type="button" onClick={() => setPicked(item)} className="rounded-full border border-[#D6B25E]/30 px-3 py-1.5 text-left text-xs font-semibold hover:border-[#D6B25E] hover:text-[#F0D893]">{item.q}</button>)}</div>}
         </>}
       </div>
-      <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 border-t border-[#D6B25E]/20 px-5 py-3 text-xs font-bold text-[#F0D893] hover:bg-white/5"><MessageCircle className="h-4 w-4" />{t.whatsapp}</a>
+      <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 border-t border-[#D6B25E]/20 px-5 py-3 text-xs font-bold text-[#F0D893] hover:bg-white/5"><MessageCircle className="h-4 w-4 text-[#25D366]" />{t.whatsapp}</a>
     </div>}
     {!open && <button type="button" onClick={() => setOpen(true)} className="flex min-h-12 items-center gap-2 rounded-full border border-[#D6B25E]/50 bg-[#0A1120] px-5 text-sm font-bold text-[#F0D893] shadow-xl transition hover:bg-[#111C30]"><Sparkles className="h-4 w-4 text-[#D6B25E]" />{t.open}</button>}
   </div>;
