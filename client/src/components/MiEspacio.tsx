@@ -17,6 +17,33 @@ type Dash = { requests: Req[]; hours: Hour[]; referrals: number; ref_code: strin
 type U = { email: string; display_name: string; phone: string; city: string; skills: string; bio: string; areas: string[]; networks: string[]; member_no: number | null; consents: Record<string, boolean>; age_band: string; created_at?: string };
 
 type Lang = "es" | "en" | "ru" | "uk";
+
+/** «Espacio Inicia»: donations by personal code, volunteer points and rewards, time bank and draws.
+ *  Separate app of the organisation; opens already signed in through «Entrar con Inicia» (no second account). */
+const ESPACIO = "https://inicia-bank.onrender.com/v1/auth/sso/start?to=";
+const ESPACIO_COPY: Record<Lang, { title: string; intro: string; cards: [string, string, string][] }> = {
+  es: { title: "Más en tu espacio", intro: "Con tu misma cuenta, sin registrarte otra vez.", cards: [
+    ["donate", "Donar", "Tu código de donante para Bizum o transferencia y el historial de tus donaciones."],
+    ["volunteer", "Puntos y recompensas", "Cada hora validada suma 10 puntos. Canjéalos por formación, certificados y más."],
+    ["time", "Banco de tiempo", "Ofrece lo que sabes hacer y pide ayuda: una hora vale una hora."],
+    ["draws", "Sorteos", "Participa en los sorteos de Inicia Foundation."]] },
+  en: { title: "More in your space", intro: "Same account, no need to sign up again.", cards: [
+    ["donate", "Donate", "Your donor code for Bizum or bank transfer and your donation history."],
+    ["volunteer", "Points and rewards", "Each validated hour adds 10 points. Exchange them for training, certificates and more."],
+    ["time", "Time bank", "Offer what you can do and ask for help: one hour is worth one hour."],
+    ["draws", "Draws", "Take part in Inicia Foundation draws."]] },
+  ru: { title: "Ещё в вашем пространстве", intro: "Тот же аккаунт, без новой регистрации.", cards: [
+    ["donate", "Пожертвовать", "Ваш код донора для Bizum или перевода и история пожертвований."],
+    ["volunteer", "Баллы и награды", "Каждый подтверждённый час — 10 баллов. Обменивайте их на обучение, сертификаты и другое."],
+    ["time", "Банк времени", "Предлагайте то, что умеете, и просите помощи: час равен часу."],
+    ["draws", "Розыгрыши", "Участвуйте в розыгрышах Inicia Foundation."]] },
+  uk: { title: "Ще у вашому просторі", intro: "Той самий акаунт, без нової реєстрації.", cards: [
+    ["donate", "Пожертвувати", "Ваш код донора для Bizum або переказу та історія пожертв."],
+    ["volunteer", "Бали й нагороди", "Кожна підтверджена година — 10 балів. Обмінюйте їх на навчання, сертифікати тощо."],
+    ["time", "Банк часу", "Пропонуйте те, що вмієте, і просіть допомоги: година дорівнює годині."],
+    ["draws", "Розіграші", "Беріть участь у розіграшах Inicia Foundation."]] },
+};
+const ESPACIO_ICONS: Record<string, typeof HandCoins> = { donate: HandCoins, volunteer: Medal, time: Clock, draws: Gift };
 const C = {
   es: { title: "Mi espacio", level: "Nivel", next: (n: string, h: number) => `Te faltan ${h} h validadas para «${n}»`, top: "Has alcanzado el nivel más alto. ¡Gracias!",
     levels: ["Recién llegado/a", "Colaborador/a", "Activista", "Embajador/a Inicia"], badges: "Insignias", locked: "Por conseguir",
@@ -175,6 +202,15 @@ export function MiEspacio({ user, locale, onUser, telegram }: { user: U; locale:
       </div>
       <p className="mt-6 text-xs font-bold uppercase tracking-[.16em] text-[#D6B25E]">{t.badges}</p>
       <ul className="mt-3 flex flex-wrap gap-2">{badges.map(([k, on, Icon]) => <li key={k} title={on ? t.badgeNames[k] : `${t.badgeNames[k]} · ${t.locked}`} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${on ? "bg-[#D6B25E]/15 text-[#F0D893] ring-[#D6B25E]/60" : "text-slate-400 ring-slate-700 grayscale"}`}><Icon className="h-3.5 w-3.5" />{t.badgeNames[k]}</li>)}</ul>
+    </div>
+
+    {/* «Espacio Inicia» — same account, opens signed in */}
+    <div className={box}>
+      <p className="text-xs font-bold uppercase tracking-[.16em] text-[#D6B25E]">{ESPACIO_COPY[lang].title}</p>
+      <p className="mt-1 text-sm text-slate-400">{ESPACIO_COPY[lang].intro}</p>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">{ESPACIO_COPY[lang].cards.map(([k, name, text]) => { const Icon = ESPACIO_ICONS[k];
+        return <li key={k}><a href={ESPACIO + k} className="flex h-full gap-3 rounded-2xl bg-[#0A1424] p-4 ring-1 ring-[#D6B25E]/20 transition hover:ring-[#D6B25E]">
+          <Icon className="mt-0.5 h-6 w-6 shrink-0 text-[#F0D893]" /><span><span className="block font-bold text-slate-100">{name}</span><span className="mt-1 block text-sm text-slate-400">{text}</span></span></a></li>; })}</ul>
     </div>
 
     <div role="tablist" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">

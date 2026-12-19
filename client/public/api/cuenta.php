@@ -374,6 +374,13 @@ function action_sso_exchange(): void {
   $u = $st->fetch();
   if (!$u) out(['ok' => false, 'error' => 'gone'], 404);
   // Only what a partner site of ours needs: no phone, CV, motivations or other profile data.
-  out(['ok' => true, 'site' => $t['next'], 'user' => ['id' => 'inicia-' . $u['id'], 'email' => $u['email'], 'name' => $u['display_name'], 'member_no' => $u['member_no'],
-    'age_band' => $u['age_band'], 'lang' => $u['lang'], 'map_point' => !empty(consents_of((int)$u['id'])['map_point'])]]);
+  $user = ['id' => 'inicia-' . $u['id'], 'email' => $u['email'], 'name' => $u['display_name'], 'member_no' => $u['member_no'],
+    'age_band' => $u['age_band'], 'lang' => $u['lang'], 'map_point' => !empty(consents_of((int)$u['id'])['map_point'])];
+  // «Espacio Inicia» (donations, points, time bank, draws) turns the volunteer hours the team has validated into points.
+  if ($t['next'] === 'inicia-bank.onrender.com') {
+    $h = $db->prepare("SELECT COALESCE(SUM(hours), 0) FROM hours WHERE user_id = ? AND status = 'validada'");
+    $h->execute([$u['id']]);
+    $user['hours_validated'] = (float)$h->fetchColumn();
+  }
+  out(['ok' => true, 'site' => $t['next'], 'user' => $user]);
 }
