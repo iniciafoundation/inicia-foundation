@@ -81,7 +81,7 @@ function Tick({ checked, onChange, children }: { checked: boolean; onChange: (v:
 }
 
 /** «Entrar con Inicia»: only our own sites (same list as the server). */
-const SSO_HOSTS = ["iniciaworld.com", "www.iniciaworld.com", "iniciajoven.org", "www.iniciajoven.org"];
+const SSO_HOSTS = ["iniciaworld.com", "www.iniciaworld.com", "iniciajoven.org", "www.iniciajoven.org", "inicia-bank.onrender.com"];
 function ssoTarget(search: string): string | null {
   const ret = new URLSearchParams(search).get("return");
   try { const u = new URL(ret ?? ""); return u.protocol === "https:" && SSO_HOSTS.includes(u.hostname) ? u.toString() : null; } catch { return null; }
