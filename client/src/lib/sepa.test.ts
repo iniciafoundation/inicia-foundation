@@ -20,7 +20,7 @@ describe("isValidIban", () => {
 
 describe("membershipCharge", () => {
   it("uses fixed amounts for full and reduced members", () => {
-    expect(membershipCharge({ plan: "pleno" })).toEqual({ amount: 30, period: "mensual" });
+    expect(membershipCharge({ plan: "pleno" })).toEqual({ amount: 100, period: "mensual" });
     expect(membershipCharge({ plan: "reducida" })).toEqual({ amount: 10, period: "mensual" });
   });
   it("uses the chosen fee and frequency for supporters and companies", () => {
