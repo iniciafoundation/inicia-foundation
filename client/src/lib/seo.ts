@@ -76,6 +76,10 @@ const publicPages: Record<string, Omit<SiteMetadata, "robots">> = {
     title: `Síguenos en redes | ${brand}`,
     description: "Todas las redes oficiales de Inicia Foundation en un solo lugar: Instagram, Facebook, LinkedIn, YouTube, TikTok, X, Telegram, Threads y Bluesky.",
   },
+  "/ucrania": {
+    title: `Ucrania: protección temporal hasta 2028 | ${brand}`,
+    description: "Información en español, inglés, ruso y ucraniano sobre la prórroga de la protección temporal hasta el 4 de marzo de 2028, la tarjeta TIE y dónde pedir ayuda.",
+  },
   "/noticias": {
     title: `Noticias | ${brand}`,
     description: "Novedades de INICIA Foundation: actividades, proyectos, convocatorias y resultados.",
