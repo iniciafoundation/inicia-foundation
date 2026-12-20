@@ -70,3 +70,4 @@
 /proyectos/iniciativa-oportunidad-social
 /areas/inicia-lab
 /areas/cooperacion-internacional
+/ucrania

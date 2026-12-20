@@ -73,7 +73,7 @@ const plainText = value => String(value).replace(/<[^>]+>/g, " ").replace(/\s+/g
 
 const routes = [
   "/", "/mision", "/fines", "/ideologia", "/proyectos", "/alianzas", "/colaborar", "/contacto", "/donar",
-  "/noticias", "/laboratorio", "/economia-social", "/ideas", "/altavoz", "/redes", "/red", "/cuenta", "/convenios", "/transparencia", "/identidad", "/aviso-legal", "/privacidad", "/cookies",
+  "/noticias", "/laboratorio", "/economia-social", "/ideas", "/altavoz", "/redes", "/ucrania", "/red", "/cuenta", "/convenios", "/transparencia", "/identidad", "/aviso-legal", "/privacidad", "/cookies",
   ...projects.map(p => `/proyectos/${p.slug}`),
   ...AREA_ROUTES,
 ];
