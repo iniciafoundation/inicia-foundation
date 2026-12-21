@@ -1,12 +1,45 @@
-import { useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { showsMobileBar } from "@/components/MobileActionBar";
-import { ArrowLeft, ArrowRight, MessageCircle, Search, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass, MessageCircle, Moon, Search, Sparkles, Sun, X } from "lucide-react";
 import { forLocale, useSiteContent } from "@/lib/content";
-import { type Locale, useLocale } from "@/lib/i18n";
+import { findDestinations, normalize, queryWords, type Destination } from "@/lib/destinations";
+import { type Locale, stripLocale, useLocale } from "@/lib/i18n";
 import { CONTACT } from "@/lib/siteConfig";
+import { toggleSiteTheme, useSiteTheme } from "@/lib/siteTheme";
 
 type Answer = { q: string; a: string; href?: string; cta?: string; keys: string };
+
+/** Smart search: besides answers, the same box takes visitors to a page or section, and switches the theme. */
+const extra: Record<Locale, { goto: string; hint: string; theme: string }> = {
+  es: { goto: "Ir a", hint: "Atajo: pulsa / en cualquier página", theme: "Cambiar tema claro / oscuro" },
+  en: { goto: "Go to", hint: "Shortcut: press / on any page", theme: "Switch light / dark theme" },
+  ru: { goto: "Перейти", hint: "Быстро: нажмите / на любой странице", theme: "Светлая / тёмная тема" },
+  uk: { goto: "Перейти", hint: "Швидко: натисніть / на будь-якій сторінці", theme: "Світла / темна тема" },
+  ast: { goto: "Dir a", hint: "Atayu: calca / en cualquier páxina", theme: "Camudar tema claru / escuru" },
+};
+
+/** Marks the part of a text that matches the query. */
+function mark(text: string, query: string): ReactNode {
+  const words = queryWords(query);
+  if (!words.length) return text;
+  const folded = normalize(text);
+  if (folded.length !== text.length) return text; // accents or symbols changed the length: do not guess the position
+  const hits = words.map(w => folded.indexOf(w.slice(0, Math.max(4, w.length - 2)))).filter(i => i > -1);
+  if (!hits.length) return text;
+  const start = Math.min(...hits);
+  const end = folded.indexOf(" ", start) === -1 ? text.length : folded.indexOf(" ", start);
+  return <Fragment>{text.slice(0, start)}<b className="text-[#F0D893]">{text.slice(start, end)}</b>{text.slice(end)}</Fragment>;
+}
+
+/** Scrolls to a section of the current page and makes it glow for a moment. */
+function showSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return false;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.setTimeout(() => { el.classList.remove("ini-pulse"); void el.offsetWidth; el.classList.add("ini-pulse"); window.setTimeout(() => el.classList.remove("ini-pulse"), 1900); }, 450);
+  return true;
+}
 
 const ui: Record<Locale, { open: string; title: string; hello: string; search: string; none: string; whatsapp: string; back: string; close: string }> = {
   es: { open: "Pregúntanos", title: "Asistente INICIA", hello: "Hola. ¿En qué podemos ayudarte? Elige un tema o escribe tu pregunta.", search: "Escribe tu pregunta…", none: "No hemos encontrado una respuesta. Escríbenos y te contestamos personalmente.", whatsapp: "Hablar con una persona (WhatsApp)", back: "Volver", close: "Cerrar" },
@@ -77,17 +110,56 @@ export function HelpAssistant() {
   const t = ui[locale];
   const { data } = useSiteContent();
   const answers = useMemo(() => [...base[locale], ...forLocale(data?.faq ?? [], locale).map(f => ({ q: f.pregunta, a: f.respuesta, href: f.enlace || undefined, cta: f.enlace ? "→" : undefined, keys: f.palabras_clave }))], [locale, data?.faq]);
+  const x = extra[locale];
   const [open, setOpen] = useState(false);
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Answer>();
+  const [cursor, setCursor] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const theme = useSiteTheme();
   const results = query ? findAnswers(query, answers) : [];
+  const places = query ? findDestinations(query, locale) : [];
   const internal = (href?: string) => Boolean(href && href.startsWith("/"));
   const close = () => { setOpen(false); setPicked(undefined); setQuery(""); };
 
+  // «/» or Ctrl/⌘+K opens the assistant from anywhere; Escape closes it.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target instanceof HTMLElement ? e.target : null;
+      const typing = Boolean(el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)));
+      if ((e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); setOpen(true); }
+      else if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => { if (open && !picked) input.current?.focus(); }, [open, picked]);
+  useEffect(() => setCursor(0), [query]);
+
+  const goTo = (place: Destination, at?: { x: number; y: number }) => {
+    close();
+    if (place.action === "theme") { toggleSiteTheme(at); return; }
+    const href = place.href ?? "/";
+    const [path, hash] = href.split("#");
+    if (hash && (path === "" || path === "/") && stripLocale(window.location.pathname) === "/" && showSection(hash)) return;
+    navigate(href);
+  };
+  const onSearchKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    const total = places.length + results.length;
+    if (!total) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setCursor(c => (c + 1) % total); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setCursor(c => (c - 1 + total) % total); }
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      if (cursor < places.length) { const box = e.currentTarget.getBoundingClientRect(); goTo(places[cursor], { x: box.left + box.width / 2, y: box.top }); }
+      else setPicked(results[cursor - places.length]);
+    }
+  };
+
   return <div className={`fixed right-4 z-40 lg:bottom-4 ${showsMobileBar(location) ? "bottom-20" : "bottom-4"}`}>
     {open && <div role="dialog" aria-label={t.title} className="mb-3 flex max-h-[70vh] w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl border border-[#D6B25E]/30 bg-[#0A1120] text-[#EEE7D7] shadow-[0_30px_80px_rgba(0,0,0,.6)]">
-      <div className="flex items-center justify-between border-b border-[#D6B25E]/20 px-5 py-4"><p className="flex items-center gap-2 font-serif text-xl text-[#F0D893]"><Sparkles className="h-4 w-4 text-[#D6B25E]" />{t.title}</p><button type="button" onClick={close} aria-label={t.close} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10"><X className="h-4 w-4" /></button></div>
+      <div className="flex items-center justify-between border-b border-[#D6B25E]/20 px-5 py-4"><p className="flex items-center gap-2 font-serif text-xl text-[#F0D893]"><Sparkles className="h-4 w-4 text-[#D6B25E]" />{t.title}</p><div className="flex items-center gap-1"><button type="button" onClick={e => toggleSiteTheme({ x: e.clientX, y: e.clientY })} aria-label={x.theme} title={x.theme} className="grid h-9 w-9 place-items-center rounded-full text-[#D6B25E] hover:bg-white/10">{theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}</button><button type="button" onClick={close} aria-label={t.close} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10"><X className="h-4 w-4" /></button></div></div>
       <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 text-sm leading-6">
         {picked ? <>
           <button type="button" onClick={() => setPicked(undefined)} className="inline-flex items-center gap-1 text-xs font-bold text-[#D6B25E]"><ArrowLeft className="h-3 w-3" />{t.back}</button>
@@ -95,9 +167,12 @@ export function HelpAssistant() {
           {picked.href && (internal(picked.href) ? <Link href={picked.href} onClick={close} className="inline-flex min-h-10 items-center rounded-full bg-[#D6B25E] px-4 text-xs font-bold text-[#120D05]">{picked.cta}<ArrowRight className="ml-1 h-3 w-3" /></Link> : <a href={picked.href} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-full bg-[#D6B25E] px-4 text-xs font-bold text-[#120D05]">{picked.cta}<ArrowRight className="ml-1 h-3 w-3" /></a>)}
         </> : <>
           <p className="text-slate-200">{t.hello}</p>
-          <div className="flex items-center gap-2 rounded-full border border-[#D6B25E]/30 bg-[#060A12] px-3"><Search className="h-4 w-4 text-[#D6B25E]" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} className="min-h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-500" /></div>
-          {query ? (results.length ? results.map(item => <button key={item.q} type="button" onClick={() => setPicked(item)} className="block w-full rounded-2xl border border-[#D6B25E]/20 px-4 py-3 text-left hover:border-[#D6B25E]">{item.q}</button>) : <p className="text-slate-300">{t.none}</p>)
-            : <div className="flex flex-wrap gap-2">{answers.map(item => <button key={item.q} type="button" onClick={() => setPicked(item)} className="rounded-full border border-[#D6B25E]/30 px-3 py-1.5 text-left text-xs font-semibold hover:border-[#D6B25E] hover:text-[#F0D893]">{item.q}</button>)}</div>}
+          <div className="flex items-center gap-2 rounded-full border border-[#D6B25E]/30 bg-[#060A12] px-3"><Search className="h-4 w-4 text-[#D6B25E]" /><input ref={input} value={query} onChange={e => setQuery(e.target.value)} onKeyDown={onSearchKey} placeholder={t.search} aria-label={t.search} className="min-h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-500" /></div>
+          {query ? (places.length || results.length ? <>
+            {places.length > 0 && <div className="space-y-2"><p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.14em] text-[#D6B25E]"><Compass className="h-3.5 w-3.5" />{x.goto}</p>{places.map((place, i) => <button key={place.href ?? place.action} type="button" onClick={e => goTo(place, { x: e.clientX, y: e.clientY })} onMouseEnter={() => setCursor(i)} className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left transition ${cursor === i ? "border-[#D6B25E] bg-[#D6B25E]/10" : "border-[#D6B25E]/20"}`}><span>{mark(place.label[locale], query)}</span><ArrowRight className="h-4 w-4 text-[#D6B25E]" /></button>)}</div>}
+            {results.length > 0 && <div className="space-y-2">{places.length > 0 && <p className="pt-1 text-[11px] font-bold uppercase tracking-[.14em] text-[#D6B25E]">{t.title}</p>}{results.map((item, i) => <button key={item.q} type="button" onClick={() => setPicked(item)} onMouseEnter={() => setCursor(places.length + i)} className={`block w-full rounded-2xl border px-4 py-3 text-left transition ${cursor === places.length + i ? "border-[#D6B25E] bg-[#D6B25E]/10" : "border-[#D6B25E]/20"}`}>{mark(item.q, query)}</button>)}</div>}
+          </> : <p className="text-slate-300">{t.none}</p>)
+            : <><div className="flex flex-wrap gap-2">{answers.map(item => <button key={item.q} type="button" onClick={() => setPicked(item)} className="rounded-full border border-[#D6B25E]/30 px-3 py-1.5 text-left text-xs font-semibold hover:border-[#D6B25E] hover:text-[#F0D893]">{item.q}</button>)}</div><p className="hidden pt-1 text-[11px] text-slate-400 lg:block">{x.hint}</p></>}
         </>}
       </div>
       <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 border-t border-[#D6B25E]/20 px-5 py-3 text-xs font-bold text-[#F0D893] hover:bg-white/5"><MessageCircle className="h-4 w-4" />{t.whatsapp}</a>

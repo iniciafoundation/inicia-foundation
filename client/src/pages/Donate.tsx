@@ -128,6 +128,8 @@ function CopyRow({ label, value, copyLabel, copiedLabel, onCopy }: { label: stri
     try { await navigator.clipboard.writeText(value.replace(/\s/g, label === "IBAN" ? "" : " ")); }
     catch { const area = document.createElement("textarea"); area.value = value; document.body.appendChild(area); area.select(); document.execCommand("copy"); area.remove(); }
     onCopy?.(); setDone(true); setTimeout(() => setDone(false), 1800);
+    const box = document.activeElement?.getBoundingClientRect();
+    window.dispatchEvent(new CustomEvent("inicia:gracias", { detail: box ? { x: box.left + box.width / 2, y: box.top } : undefined }));
   };
   return <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#D6B25E]/20 bg-[#060A12] px-4 py-3"><div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#D6B25E]">{label}</p><p className="mt-0.5 break-all font-mono text-base font-semibold text-[#EEE7D7]">{value}</p></div><button type="button" onClick={copyValue} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#D6B25E] px-4 text-xs font-bold text-[#120D05]">{done ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{done ? copiedLabel : copyLabel}</button></div>;
 }

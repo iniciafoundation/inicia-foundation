@@ -9,6 +9,8 @@ import { SiteMetadata } from "./components/SiteMetadata";
 import { ThemeProvider } from "./contexts/ThemeContext";
 // The help assistant is loaded separately so it does not delay the page itself.
 const HelpAssistant = lazy(() => import("./components/HelpAssistant").then(m => ({ default: m.HelpAssistant })));
+// Background ripples, donation confetti: also loaded after the page, and idle until needed.
+const SiteEffects = lazy(() => import("./components/SiteEffects").then(m => ({ default: m.SiteEffects })));
 const Contact = lazy(() => import("./pages/Contact"));
 const Agreements = lazy(() => import("./pages/Agreements"));
 const Transparency = lazy(() => import("./pages/Transparency"));
@@ -42,7 +44,7 @@ import { ScrollToTop } from "./components/ScrollToTop";
 import { BackToTop } from "./components/BackToTop";
 
 function Router() { return <Switch><Route path="/" component={Home} /><Route path="/mision" component={Mission} /><Route path="/ideologia" component={Ideology} /><Route path="/ideologia/ensayos" component={Essays} /><Route path="/ideologia/ensayos/:slug" component={Essays} /><Route path="/fines" component={Fines} /><Route path="/cuenta" component={Cuenta} /><Route path="/alianzas" component={Alliances} /><Route path="/galeria">{() => <Redirect to="/alianzas" />}</Route><Route path="/colaborar" component={Collaboration} /><Route path="/contacto" component={Contact} /><Route path="/proyectos" component={Projects} /><Route path="/donar" component={Donate} /><Route path="/laboratorio" component={Laboratory} /><Route path="/formacion-digital-cyl">{() => <Redirect to="/proyectos/competencias-digitales-castilla-y-leon" />}</Route><Route path="/economia-social" component={SocialEconomy} /><Route path="/ideas" component={Ideas} /><Route path="/altavoz" component={Altavoz} /><Route path="/redes" component={Redes} /><Route path="/ucrania" component={Ucrania} /><Route path="/red" component={Network} /><Route path="/privacidad" component={PrivacyPolicy} /><Route path="/cookies" component={CookiePolicy} /><Route path="/aviso-legal" component={LegalNotice} /><Route path="/noticias" component={News} /><Route path="/convenios" component={Agreements} /><Route path="/transparencia" component={Transparency} /><Route path="/solicitud/socio">{() => <Redirect to="/contacto?tipo=donar" />}</Route><Route path="/solicitud/voluntariado">{() => <Redirect to="/contacto?tipo=voluntariado" />}</Route><Route path="/proyectos/:slug" component={ProjectDetail} /><Route path="/areas/:slug" component={AreaPage} /><Route path="/identidad" component={LegalIdentity} /><Route path="/404" component={NotFound} /><Route component={NotFound} /></Switch>; }
-function PublicAssistant() { return <Suspense fallback={null}><HelpAssistant /></Suspense>; }
+function PublicAssistant() { return <Suspense fallback={null}><HelpAssistant /><SiteEffects /></Suspense>; }
 /** /en/…, /ru/…, /uk/… are the same pages in that language: the language prefix is the router base.
  * Everything that renders links (pages, bottom action bar, cookie banner, help assistant) sits inside it,
  * so a link written as "/contacto" becomes "/ru/contacto" for a Russian visitor. */
