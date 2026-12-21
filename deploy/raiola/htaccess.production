@@ -1,4 +1,4 @@
-# INICIA Foundation — Apache/LiteSpeed config (Raiola). Equivalent of netlify.toml.
+# INICIA Foundation — Apache/LiteSpeed config for the web server.
 # PRODUCTION (iniciafoundation.org on Raiola).
 
 Options -Indexes -MultiViews
@@ -57,7 +57,7 @@ AddType application/manifest+json .webmanifest
     </If>
   </IfModule>
 
-  # Established public paths (from netlify.toml)
+  # Established public paths
   RewriteRule ^galeria/?$ /alianzas [R=301,L]
   RewriteRule ^quienes-somos/?$ /#quienes-somos [R=308,NE,L]
   RewriteRule ^proyectos/coopastur/?$ /proyectos/coopastur-agrosocial [R=308,L]

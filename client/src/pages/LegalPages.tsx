@@ -104,7 +104,7 @@ const privacyCopy: Record<Locale, PageCopy> = {
         "Conservamos los datos durante el tiempo necesario para gestionar la solicitud y, después, durante un máximo de 2 años, salvo que una obligación legal exija un plazo mayor (por ejemplo, los registros contables de las donaciones).",
       ] },
       { h: "7. Destinatarios y transferencias internacionales", paragraphs: [
-        "No vendemos ni cedemos datos personales a terceros. Para prestar el servicio trabajamos con los siguientes encargados del tratamiento: Google (Google Workspace), Netlify (alojamiento web) y, en su caso, Cloudflare (alojamiento o analítica).",
+        "No vendemos ni cedemos datos personales a terceros. Para prestar el servicio trabajamos con los siguientes encargados del tratamiento: Google (Google Workspace), un proveedor de alojamiento web y, en su caso, Cloudflare (alojamiento o analítica).",
         "Cuando estos proveedores tratan datos fuera del Espacio Económico Europeo, las transferencias están amparadas por las cláusulas contractuales tipo de la Comisión Europea o por el Marco de Privacidad de Datos UE-EE. UU.",
       ] },
       { h: "8. Sus derechos", paragraphs: [
@@ -151,7 +151,7 @@ const privacyCopy: Record<Locale, PageCopy> = {
         "We keep the data for as long as needed to handle the request and then for up to 2 years, unless a legal obligation requires a longer period (for example, accounting records for donations).",
       ] },
       { h: "7. Recipients and international transfers", paragraphs: [
-        "We do not sell or pass personal data on to third parties. To provide the service we work with the following data processors: Google (Google Workspace), Netlify (web hosting) and, where applicable, Cloudflare (hosting or analytics).",
+        "We do not sell or pass personal data on to third parties. To provide the service we work with the following data processors: Google (Google Workspace), a web hosting provider and, where applicable, Cloudflare (hosting or analytics).",
         "Where these providers process data outside the European Economic Area, transfers are covered by the European Commission's standard contractual clauses or by the EU-US Data Privacy Framework.",
       ] },
       { h: "8. Your rights", paragraphs: [
@@ -198,7 +198,7 @@ const privacyCopy: Record<Locale, PageCopy> = {
         "Мы храним данные столько, сколько необходимо для рассмотрения обращения, а затем не более 2 лет, если только закон не требует более длительного срока (например, для бухгалтерских записей о пожертвованиях).",
       ] },
       { h: "7. Получатели и международная передача данных", paragraphs: [
-        "Мы не продаём и не передаём персональные данные третьим лицам. Для работы сервиса мы привлекаем следующих обработчиков данных: Google (Google Workspace), Netlify (хостинг сайта) и, при использовании, Cloudflare (хостинг или аналитика).",
+        "Мы не продаём и не передаём персональные данные третьим лицам. Для работы сервиса мы привлекаем следующих обработчиков данных: Google (Google Workspace), поставщик хостинга сайта и, при использовании, Cloudflare (хостинг или аналитика).",
         "Если эти поставщики обрабатывают данные за пределами Европейской экономической зоны, передача осуществляется на основании стандартных договорных условий Европейской комиссии или Рамочного соглашения ЕС–США о конфиденциальности данных (EU-US Data Privacy Framework).",
       ] },
       { h: "8. Ваши права", paragraphs: [
@@ -245,7 +245,7 @@ const privacyCopy: Record<Locale, PageCopy> = {
         "Ми зберігаємо дані стільки, скільки потрібно для розгляду звернення, а потім не довше 2 років, якщо закон не вимагає довшого строку (наприклад, для бухгалтерських записів про пожертви).",
       ] },
       { h: "7. Одержувачі та міжнародна передача даних", paragraphs: [
-        "Ми не продаємо й не передаємо персональні дані третім особам. Для роботи сервісу ми залучаємо таких розпорядників даних: Google (Google Workspace), Netlify (хостинг сайту) та, у разі використання, Cloudflare (хостинг або аналітика).",
+        "Ми не продаємо й не передаємо персональні дані третім особам. Для роботи сервісу ми залучаємо таких розпорядників даних: Google (Google Workspace), постачальник хостингу сайту та, у разі використання, Cloudflare (хостинг або аналітика).",
         "Якщо ці постачальники обробляють дані за межами Європейської економічної зони, передача здійснюється на підставі стандартних договірних умов Європейської комісії або Рамкової угоди ЄС–США про конфіденційність даних (EU-US Data Privacy Framework).",
       ] },
       { h: "8. Ваші права", paragraphs: [
@@ -292,7 +292,7 @@ const privacyCopy: Record<Locale, PageCopy> = {
         "Caltenemos los datos el tiempu necesariu pa xestionar la solicitú y, depués, un máximu de 2 años, sacante qu'una obligación llegal esixa un plazu mayor (por exemplu, los rexistros contables de les donaciones).",
       ] },
       { h: "7. Destinatarios y tresferencies internacionales", paragraphs: [
-        "Nun vendemos nin cedemos datos personales a terceros. Pa prestar el serviciu trabayamos colos siguientes encargaos del tratamientu: Google (Google Workspace), Netlify (aloxamientu web) y, si ye'l casu, Cloudflare (aloxamientu o analítica).",
+        "Nun vendemos nin cedemos datos personales a terceros. Pa prestar el serviciu trabayamos colos siguientes encargaos del tratamientu: Google (Google Workspace), un proveedor d'aloxamientu web y, si ye'l casu, Cloudflare (aloxamientu o analítica).",
         "Cuando estos fornidores traten datos fuera del Espaciu Económicu Européu, les tresferencies tán amparaes poles cláusules contractuales tipu de la Comisión Europea o pol Marcu de Privacidá de Datos UE-EE. XX.",
       ] },
       { h: "8. Los sos derechos", paragraphs: [
