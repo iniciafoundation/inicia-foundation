@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Volume2, VolumeX, X } from "lucide-react";
+import { pauseMusic, resumeMusic, startMusic } from "@/components/festiveMusic";
+import { Garland, Greeting, isFestive, Snow } from "@/components/Festive";
 import { useLocale, type Locale } from "@/lib/i18n";
 
 /** Planned opening of the exchange market (Europe/Madrid). Change only this line to move the countdown. */
@@ -36,8 +38,11 @@ export function IntercambioOverlay() {
   const t = intercambioCopy[locale];
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [music, setMusic] = useState(true);
+  useEffect(() => { if (!open) pauseMusic(); }, [open]);
+  useEffect(() => () => { pauseMusic(); }, []);
   useEffect(() => {
-    const show = () => { setNow(Date.now()); setOpen(true); };
+    const show = () => { setNow(Date.now()); setOpen(true); setMusic(true); if (isFestive()) startMusic(); };
     window.addEventListener(EVENT, show);
     return () => window.removeEventListener(EVENT, show);
   }, []);
@@ -55,8 +60,12 @@ export function IntercambioOverlay() {
   const parts = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
   return <div role="dialog" aria-modal="true" aria-label={t.menu} className="fixed inset-0 z-[70] overflow-y-auto bg-[radial-gradient(circle_at_50%_30%,#1B2A47,#060A12_70%)] text-[#EEE7D7]">
     <style>{CSS}</style>
-    <button type="button" autoFocus onClick={() => setOpen(false)} aria-label={t.close} className="absolute right-4 top-4 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full ring-1 ring-[#D6B25E]/50"><X className="h-6 w-6" /></button>
+    <Snow />
+    <Garland />
+    <button type="button" autoFocus onClick={() => setOpen(false)} aria-label={t.close} className="absolute right-4 top-8 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full ring-1 ring-[#D6B25E]/50"><X className="h-6 w-6" /></button>
+    {isFestive() && <button type="button" onClick={() => { if (music) pauseMusic(); else resumeMusic(); setMusic(!music); }} aria-pressed={music} aria-label="Música" className="absolute left-4 top-8 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full ring-1 ring-[#D6B25E]/50">{music ? <Volume2 className="h-6 w-6" /> : <VolumeX className="h-6 w-6" />}</button>}
     <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center px-5 py-20 text-center">
+      <Greeting />
       <p className="text-xs font-bold uppercase tracking-[.3em] text-[#D6B25E]">{t.menu}</p>
       <h2 className="mt-6 font-serif text-6xl leading-tight md:text-8xl" style={{ perspective: 600 }}><Letters key={locale} text={t.soon} /></h2>
       <p className="mt-6 font-serif text-2xl md:text-3xl">{t.title}</p>

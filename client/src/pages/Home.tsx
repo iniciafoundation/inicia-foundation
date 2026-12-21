@@ -1,4 +1,5 @@
 import { ArrowRight, Building2, HandHeart, HeartHandshake, LifeBuoy, Lightbulb, MapPin, MessageCircle, Phone, ShieldCheck, Target, UsersRound } from "lucide-react";
+import { Garland, Snow } from "@/components/Festive";
 import { IntercambioCard } from "@/components/Intercambio";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -160,6 +161,8 @@ export default function Home() {
 
   return <main className="min-h-screen bg-[#060A12] text-[#EEE7D7]">
     <OriginalSiteNavigation />
+    <Garland />
+    <Snow count={30} />
 
     <section className="relative isolate overflow-hidden bg-[#060A12]">
       <img src={EARTH.src} srcSet={EARTH.srcSet} sizes="100vw" alt="La Tierra vista desde el espacio con redes de luz: INICIA Foundation conecta personas y comunidades" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center] opacity-90" />
