@@ -1,6 +1,6 @@
 # Build the site and publish the static output to branch "deploy-raiola".
-# The Raiola server (cron, every 5 min) pulls that branch with a read-only
-# deploy key and syncs it into the web folder. No Netlify credits used.
+# The web server pulls that branch on a schedule and syncs it into the web folder.
+# Server details are kept in the private INICIA documentation, not in this repository.
 name: Build for Raiola
 
 on:
@@ -27,8 +27,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build + prerender + SEO guard
-        env:
-          VITE_DEPLOY_TARGET: netlify
         run: pnpm exec vite build && node scripts/prerender.mjs && node scripts/seo-guard.mjs
       - name: Add server config
         run: |

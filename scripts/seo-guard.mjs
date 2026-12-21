@@ -1,17 +1,17 @@
 // SEO guardian: blocks a publish that would lose search positions.
-// Runs after prerender (netlify.toml build command and GitHub Actions).
+// Runs after prerender (build command and GitHub Actions).
 // Usage: node scripts/seo-guard.mjs   (from the repository root, after the build)
 //
 // Checks:
-// 1. Every URL in seo/baseline-urls.txt still exists as a page, or has a 301/308 redirect in netlify.toml.
+// 1. Every URL in seo/baseline-urls.txt still exists as a page, or has a 301/308 redirect in deploy/raiola/htaccess.production.
 // 2. Every prerendered page has a title, a meta description, a canonical pointing to itself and exactly one <h1>.
 // 3. No public page carries "noindex" by accident.
 // 4. robots.txt still allows crawling and names the sitemap; the sitemap lists every prerendered page.
 // 5. The home page keeps its structured data (JSON-LD with an NGO).
-// Any error -> exit code 1, so Netlify does not publish and the pull request shows a red check.
+// Any error -> exit code 1, so the site is not published and the pull request shows a red check.
 //
 // When a page is intentionally added, add its URL to seo/baseline-urls.txt in the same change.
-// When a page is intentionally removed, add a 301 redirect in netlify.toml (never just delete it).
+// When a page is intentionally removed, add a 301 redirect in deploy/raiola/htaccess.production (never just delete it).
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -25,13 +25,11 @@ const readOr = async (file, fallback = null) => {
   try { return await fs.readFile(file, "utf8"); } catch { return fallback; }
 };
 
-// --- redirects declared in netlify.toml (301/308 keep the ranking) ---
-const toml = await readOr(path.join(root, "netlify.toml"), "");
+// --- permanent redirects declared in the web-server rules (301/308 keep the ranking) ---
+const rules = await readOr(path.join(root, "deploy/raiola/htaccess.production"), "");
 const permanentRedirects = new Set();
-for (const block of toml.split("[[redirects]]").slice(1)) {
-  const from = block.match(/from\s*=\s*"([^"]+)"/)?.[1];
-  const status = block.match(/status\s*=\s*(\d+)/)?.[1];
-  if (from && (status === "301" || status === "308")) permanentRedirects.add(from);
+for (const m of rules.matchAll(/^\s*RewriteRule\s+\^(\S+?)(?:\/\?)?\$\s+\S+\s+\[[^\]]*R=(?:301|308)[^\]]*\]/gm)) {
+  permanentRedirects.add("/" + m[1].replace(/\\(.)/g, "$1"));
 }
 
 const pageFile = route => (route === "/" ? path.join(outDir, "index.html") : path.join(outDir, `${route.slice(1)}.html`));
@@ -43,7 +41,7 @@ if (!baseline.length) fail("seo/baseline-urls.txt is missing or empty");
 for (const route of baseline) {
   const html = await readOr(pageFile(route));
   if (html === null && !permanentRedirects.has(route)) {
-    fail(`URL lost: ${route} — no page and no 301/308 redirect in netlify.toml`);
+    fail(`URL lost: ${route} — no page and no 301/308 redirect in htaccess.production`);
   }
 }
 

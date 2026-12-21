@@ -2,7 +2,7 @@
 # INICIA Foundation — pull the built site from GitHub branch "deploy-raiola"
 # and sync it into the web folder. Run by cPanel cron every 5 minutes.
 # Server copy: $HOME/deploy/deploy.sh   Config: $HOME/deploy/target.conf
-#   TARGET=/home/nwawszxn/prueba.iniciaworld.com   (web folder)
+#   TARGET=<web folder on this server>             (web folder)
 #   MODE=staging | production                     (which htaccess to use)
 set -u
 CONF=$HOME/deploy/target.conf
