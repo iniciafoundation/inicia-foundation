@@ -10,16 +10,16 @@ type Story = { id: string; fecha: string; imagen: string; enlace?: string; text:
 
 const stories: Story[] = [
   {
-    id: "mercado-intercambio-pronto", fecha: "2026-12-21", imagen: "/assets/photos/community-960.webp",
+    id: "mercado-intercambio-pronto", fecha: "2026-12-21", imagen: "/assets/photos/mercado-intercambio-960.webp",
     text: {
       es: { titulo: "Pronto: el mercado de intercambio y regalo de INICIA", resumen: "Estamos preparando un espacio para cambiar o regalar cosas entre personas, sin dinero.",
-        texto: "Estamos preparando un mercado de intercambio: un lugar para que las cosas que ya no usas sirvan a otra persona: cambiándolas o regalándolas, sin dinero.\nSerá para mayores de 18 años y se podrá entrar con la Cuenta Inicia. Avisaremos cuando abra." },
+        texto: "Estamos preparando un mercado de intercambio: un lugar para que las cosas que ya no usas sirvan a otra persona: cambiándolas o regalándolas, sin dinero.\nSerá para mayores de 18 años y se podrá entrar con la Cuenta Inicia. Avisaremos cuando abra.\nImagen generada con IA." },
       en: { titulo: "Coming soon: the INICIA swap and gift market", resumen: "We are preparing a place to swap or give away things, without money.",
-        texto: "We are preparing a swap market: a place where things you no longer use can serve someone else: swap them or give them away, without money.\nIt will be for people aged 18 and over, with sign-in through Cuenta Inicia. We will tell you when it opens." },
+        texto: "We are preparing a swap market: a place where things you no longer use can serve someone else: swap them or give them away, without money.\nIt will be for people aged 18 and over, with sign-in through Cuenta Inicia. We will tell you when it opens.\nImage generated with AI." },
       ru: { titulo: "Скоро: маркет обмена и дарения INICIA", resumen: "Готовим площадку чтобы обмениваться вещами и дарить их, без денег.",
-        texto: "Мы готовим маркет обмена и дарения: место, где вещи, которыми вы больше не пользуетесь, пригодятся другому человеку: их можно обменять или подарить. Без денег.\nОн будет для людей от 18 лет, вход через Cuenta Inicia. Мы сообщим, когда он откроется." },
+        texto: "Мы готовим маркет обмена и дарения: место, где вещи, которыми вы больше не пользуетесь, пригодятся другому человеку: их можно обменять или подарить. Без денег.\nОн будет для людей от 18 лет, вход через Cuenta Inicia. Мы сообщим, когда он откроется.\nИзображение создано с помощью ИИ." },
       uk: { titulo: "Скоро: маркет обміну та дарування INICIA", resumen: "Готуємо майданчик щоб обмінюватися речами й дарувати їх, без грошей.",
-        texto: "Ми готуємо маркет обміну та дарування: місце, де речі, якими ви більше не користуєтесь, стануть у пригоді іншій людині: їх можна обміняти або подарувати. Без грошей.\nВін буде для людей від 18 років, вхід через Cuenta Inicia. Ми повідомимо, коли він відкриється." },
+        texto: "Ми готуємо маркет обміну та дарування: місце, де речі, якими ви більше не користуєтесь, стануть у пригоді іншій людині: їх можна обміняти або подарувати. Без грошей.\nВін буде для людей від 18 років, вхід через Cuenta Inicia. Ми повідомимо, коли він відкриється.\nЗображення створено за допомогою ШІ." },
     },
   },
   {
