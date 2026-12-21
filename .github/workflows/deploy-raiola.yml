@@ -27,8 +27,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build + prerender + SEO guard
-        env:
-          VITE_DEPLOY_TARGET: netlify
         run: pnpm exec vite build && node scripts/prerender.mjs && node scripts/seo-guard.mjs
       - name: Add server config
         run: |

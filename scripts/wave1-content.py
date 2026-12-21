@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Wave 1 (04.12.2026): richer texts for 8 projects + 2 new projects. Facts only from Drive sources
 («INICIA — Banco de textos para solicitudes» v1.0, memorias 2024/2025, project files). Run once:
-python3 scripts/wave1-content.py  → updates netlify/database/seed/public-catalog.json"""
+python3 scripts/wave1-content.py  → updates scripts/data/public-catalog.json"""
 import json, pathlib
 
-P = pathlib.Path("netlify/database/seed/public-catalog.json")
+P = pathlib.Path("scripts/data/public-catalog.json")
 cat = json.loads(P.read_text(encoding="utf-8"))
 
 def body(title, sections):

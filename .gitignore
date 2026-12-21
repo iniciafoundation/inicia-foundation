@@ -113,8 +113,6 @@ temp/
 client/public/__manus__/version.json
 .project-config.json
 
-# Local Netlify folder
-.netlify
 
 # Служебные файлы Manus и локальные секреты — никогда не публиковать
 .manus/

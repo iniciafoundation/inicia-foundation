@@ -25,8 +25,8 @@ await build({
 
 const { render, getSiteMetadata, fitTitle, SHEETS_ENDPOINT, AREA_ROUTES, ESSAY_ROUTES } = await import(pathToFileURL(path.join(serverDir, "entry-server.mjs")).href);
 
-// 2) Public project catalogue (same fallback the Netlify function serves), in Spanish.
-const seed = JSON.parse(await fs.readFile(path.resolve(root, "netlify/database/seed/public-catalog.json"), "utf8"));
+// 2) Public project catalogue, in Spanish.
+const seed = JSON.parse(await fs.readFile(path.resolve(root, "scripts/data/public-catalog.json"), "utf8"));
 const statusEs = { development: "En desarrollo", preparation: "En preparación", implemented: "Programa implementado" };
 const translationsEs = new Map(seed.translations.filter(t => t.locale === "es").map(t => [t.projectId, t]));
 const projects = seed.projects
@@ -151,7 +151,7 @@ for (const lang of LANGS) {
   }
 }
 
-// Real "page not found": Netlify serves 404.html with HTTP status 404 for unknown addresses.
+// Real "page not found": The web server serves 404.html with HTTP status 404 for unknown addresses.
 {
   const body = await render("/404", { projects, content });
   const meta = getSiteMetadata("/404");

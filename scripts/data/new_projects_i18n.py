@@ -2,7 +2,7 @@
 # Run: python3 scripts/data/new_projects_i18n.py  → adds/updates their translations in the public catalogue.
 import json, pathlib
 
-CAT = pathlib.Path(__file__).resolve().parents[2] / "netlify/database/seed/public-catalog.json"
+CAT = pathlib.Path(__file__).resolve().parents[1] / "public-catalog.json"
 
 L = {
  "en": dict(status={"development": "In development", "preparation": "In preparation"}, st="Status", area="Area", why="Why", what="What we are preparing", who="Who it is for", how="How to help",

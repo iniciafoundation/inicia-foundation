@@ -14,4 +14,3 @@ Merging to `main` builds and publishes the site automatically (see `.github/work
 
 ## Rules
 - Secrets (passwords, keys, tokens), account names and server paths never go into this repository. They live in the private INICIA documentation.
-- `netlify/`, `netlify.toml` and `server/` are legacy tracks that do not run on the public site; they are kept until their removal is approved.
