@@ -1,4 +1,5 @@
 import { ArrowRight, Building2, HandHeart, HeartHandshake, LifeBuoy, Lightbulb, MapPin, MessageCircle, Phone, ShieldCheck, Target, UsersRound } from "lucide-react";
+import { IntercambioCard } from "@/components/Intercambio";
 import { useState } from "react";
 import { Link } from "wouter";
 import { OriginalSiteNavigation } from "@/components/OriginalSiteNavigation";
@@ -181,6 +182,8 @@ export default function Home() {
     </section>
 
     <section className="relative z-10 mx-auto -mt-24 max-w-6xl px-5"><dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-[#D6B25E]/25 bg-[#D6B25E]/15 shadow-[0_30px_80px_rgba(0,0,0,.5)] backdrop-blur md:grid-cols-4">{t.stats.map(([rawValue, label], statIndex) => { const value = statIndex === 2 && projects.length ? String(projects.length) : rawValue; return <div key={label} className="bg-[#0A1120]/90 p-6 md:p-8"><dd className="font-serif text-5xl text-[#F0D893] md:text-6xl">{value}</dd><dt className="mt-2 text-xs uppercase leading-5 tracking-[.12em] text-slate-300">{label}</dt></div>; })}</dl></section>
+
+    <IntercambioCard />
 
     <section className="mx-auto max-w-7xl px-5 py-24"><p className="text-[11px] font-semibold uppercase tracking-[.3em] text-[#D6B25E]">INICIA</p><h2 className="mt-3 font-serif text-5xl md:text-6xl">{t.routeTitle}</h2>
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{t.routes.map(([title, text, href], index) => { const Icon = ROUTE_ICONS[index]; const img = photo(ROUTE_PHOTOS[index]); return <Link key={href} href={href} className="group relative isolate flex min-h-[340px] flex-col justify-end overflow-hidden rounded-3xl border border-[#D6B25E]/20 p-6 transition duration-300 hover:-translate-y-1 hover:border-[#D6B25E]/60 hover:shadow-[0_20px_60px_rgba(0,0,0,.55)]"><img src={img.src} srcSet={img.srcSet} sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" alt={title} loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-105" /><div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#060A12] via-[#060A12]/70 to-[#060A12]/10" /><Icon className="h-8 w-8 text-[#D6B25E]" /><span className="mt-4 font-serif text-3xl leading-tight text-white">{title}</span><span className="mt-2 text-sm leading-6 text-slate-200">{text}</span><span className="mt-5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D6B25E]/50 text-[#F0D893] transition group-hover:bg-[#D6B25E] group-hover:text-[#120D05]"><ArrowRight className="h-4 w-4" /></span></Link>; })}</div>

@@ -18,6 +18,8 @@ const copy: Record<Locale, { items: readonly [string, string][]; donate: string;
 /** Each language written in itself (tooltip of the language buttons). */
 const LANGUAGE_NAMES: Record<Locale, string> = { es: "Español", en: "English", ru: "Русский", uk: "Українська", ast: "Asturianu" };
 
+import { IntercambioOverlay, intercambioCopy, openIntercambio } from "./Intercambio";
+
 function BrandLogo({ compact = false }: { compact?: boolean }) {
   return <>
     <img src={HORIZONTAL_LOGO} srcSet={`/assets/inicia/inicia-foundation-horizontal-logo-320.webp 320w, ${HORIZONTAL_LOGO} 640w`} sizes="256px" width={256} height={114} alt="INICIA Foundation" className={`hidden object-contain object-left ${compact ? "h-12 w-48 sm:block" : "h-16 w-64 sm:block"}`} />
@@ -44,7 +46,7 @@ export function OriginalSiteNavigation({ dark = false, locale: localeProp, onLoc
     return () => window.removeEventListener("inicia-cuenta", read);
   }, []);
   const accountLabel = signedIn ? strings.myAccount : strings.signIn;
-  return <div className="sticky top-0 z-40">
+  return <><IntercambioOverlay /><div className="sticky top-0 z-40">
     {banner && <div className="bg-[#D6B25E] px-4 py-2 text-center text-xs font-bold text-[#120D05]">{banner}</div>}
     {/* Top bar: the ecosystem (INICIA World, INICIA Joven), one call to action and a clearly visible language switch. */}
     <div className="border-b border-[#D6B25E]/20 bg-gradient-to-r from-[#04070D] via-[#0A1220] to-[#04070D] text-[#EEE7D7]">
@@ -68,6 +70,7 @@ export function OriginalSiteNavigation({ dark = false, locale: localeProp, onLoc
         <div className="flex items-center gap-3">
           <nav className={`hidden items-center gap-4 text-[13px] font-medium xl:flex ${text}`}>
             {strings.items.map(([label, href]) => <a key={href} href={href} className="transition hover:text-[#F0D893]">{label}</a>)}
+            <button type="button" onClick={openIntercambio} className="font-bold text-[#F0D893] transition hover:text-white">{intercambioCopy[locale].menu} ✦</button>
             <a href="/donar" className="rounded-full bg-[#D6B25E] px-4 py-2 font-bold text-[#120D05] shadow-[0_6px_18px_rgba(214,178,94,.25)] transition hover:bg-[#F0D893]">{strings.donate}</a>
           </nav>
           <a href="/cuenta" aria-label={accountLabel} title={accountLabel} className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-xs font-bold ring-1 ring-[#D6B25E]/50 transition hover:bg-[#D6B25E]/10 xl:text-[13px] ${text}`}><UserRound className="h-5 w-5 text-[#F0D893]" /><span className="hidden sm:inline">{accountLabel}</span></a>
@@ -76,13 +79,13 @@ export function OriginalSiteNavigation({ dark = false, locale: localeProp, onLoc
         </div>
       </div>
     </header>
-    {open && <div className="fixed inset-0 z-50 bg-[#08101E] p-6 text-white">
+    {open && <div className="fixed inset-0 z-50 overflow-y-auto bg-[#08101E] p-6 text-white">
       <div className="flex items-center justify-between">
         <Link href="/" className="shrink-0" onClick={() => setOpen(false)} aria-label="INICIA Foundation"><BrandLogo compact /></Link>
         <button className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6B25E]" onClick={() => setOpen(false)} aria-label={strings.close}><X className="h-7 w-7" /></button>
       </div>
-      <nav className="mt-14 flex flex-col gap-6 text-3xl font-serif">{strings.items.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}<a href="/red" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 text-[#F0D893]"><Handshake className="h-7 w-7" />{strings.network}</a><a href="/ideas" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 text-[#5EE0B8]"><Lightbulb className="h-7 w-7" />{strings.idea}</a><a href="/cuenta?modo=crear" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 text-[#F0D893]"><Sparkles className="h-7 w-7" />{strings.join}</a><a href="/cuenta" onClick={() => setOpen(false)} className="inline-flex items-center gap-3"><UserRound className="h-7 w-7 text-[#F0D893]" />{accountLabel}</a><a href="/donar" onClick={() => setOpen(false)} className="mt-3 inline-flex w-fit rounded-full bg-[#D6B25E] px-5 py-3 text-lg font-bold text-[#120D05]">{strings.donate}</a></nav>
-      <p className="absolute bottom-8 text-xs text-slate-300">{strings.place}</p>
+      <nav className="mt-14 flex flex-col gap-6 text-3xl font-serif"><button type="button" onClick={() => { setOpen(false); openIntercambio(); }} className="w-fit text-left text-[#F0D893]">{intercambioCopy[locale].menu} ✦</button>{strings.items.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}<a href="/red" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 text-[#F0D893]"><Handshake className="h-7 w-7" />{strings.network}</a><a href="/ideas" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 text-[#5EE0B8]"><Lightbulb className="h-7 w-7" />{strings.idea}</a><a href="/cuenta?modo=crear" onClick={() => setOpen(false)} className="inline-flex items-center gap-3 text-[#F0D893]"><Sparkles className="h-7 w-7" />{strings.join}</a><a href="/cuenta" onClick={() => setOpen(false)} className="inline-flex items-center gap-3"><UserRound className="h-7 w-7 text-[#F0D893]" />{accountLabel}</a><a href="/donar" onClick={() => setOpen(false)} className="mt-3 inline-flex w-fit rounded-full bg-[#D6B25E] px-5 py-3 text-lg font-bold text-[#120D05]">{strings.donate}</a></nav>
+      <p className="mt-10 text-xs text-slate-300">{strings.place}</p>
     </div>}
-  </div>;
+  </div></>;
 }
