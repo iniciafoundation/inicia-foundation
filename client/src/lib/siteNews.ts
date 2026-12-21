@@ -10,6 +10,19 @@ type Story = { id: string; fecha: string; imagen: string; enlace?: string; text:
 
 const stories: Story[] = [
   {
+    id: "mercado-intercambio-pronto", fecha: "2026-12-21", imagen: "/assets/photos/community-960.webp",
+    text: {
+      es: { titulo: "Pronto: el mercado de intercambio de INICIA", resumen: "Estamos preparando un espacio para cambiar cosas entre personas, sin dinero.",
+        texto: "Estamos preparando un mercado de intercambio: un lugar para que las cosas que ya no usas sirvan a otra persona, sin dinero.\nSerá para mayores de 18 años y se podrá entrar con la Cuenta Inicia. Avisaremos cuando abra." },
+      en: { titulo: "Coming soon: the INICIA swap market", resumen: "We are preparing a place to swap things between people, without money.",
+        texto: "We are preparing a swap market: a place where things you no longer use can serve someone else, without money.\nIt will be for people aged 18 and over, with sign-in through Cuenta Inicia. We will tell you when it opens." },
+      ru: { titulo: "Скоро: обменный маркет INICIA", resumen: "Готовим площадку для обмена вещами между людьми, без денег.",
+        texto: "Мы готовим обменный маркет: место, где вещи, которыми вы больше не пользуетесь, пригодятся другому человеку. Без денег.\nОн будет для людей от 18 лет, вход через Cuenta Inicia. Мы сообщим, когда он откроется." },
+      uk: { titulo: "Скоро: обмінний маркет INICIA", resumen: "Готуємо майданчик для обміну речами між людьми, без грошей.",
+        texto: "Ми готуємо обмінний маркет: місце, де речі, якими ви більше не користуєтесь, стануть у пригоді іншій людині. Без грошей.\nВін буде для людей від 18 років, вхід через Cuenta Inicia. Ми повідомимо, коли він відкриється." },
+    },
+  },
+  {
     id: "proteccion-temporal-2028", fecha: "2026-12-20", imagen: "/assets/photos/community-960.webp", enlace: "/ucrania",
     text: {
       es: { titulo: "Protección temporal para personas ucranianas: prorrogada hasta el 4 de marzo de 2028", resumen: "El Consejo de la UE ha prorrogado un año más la protección temporal. Hemos preparado una guía en cuatro idiomas.",
