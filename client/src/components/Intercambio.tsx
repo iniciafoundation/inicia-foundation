@@ -24,32 +24,28 @@ const CSS = `
 @keyframes ic-wave{0%,100%{translate:0 0}50%{translate:0 -.16em}}
 @keyframes ic-shine{to{background-position:-200% 0}}
 .ic-l{display:inline-block;animation:ic-in .8s cubic-bezier(.2,.9,.25,1.3) both,ic-wave 2.4s ease-in-out infinite;background:linear-gradient(100deg,#D6B25E 20%,#FFF6DC 40%,#D6B25E 60%,#F0D893 80%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
-.ic-card{position:relative;height:6rem;perspective:420px;border-radius:14px;box-shadow:0 14px 28px -10px #000c}
-.ic-half{position:absolute;left:0;right:0;height:50%;overflow:hidden;border:1px solid #D6B25E55;backface-visibility:hidden}
-.ic-half>span{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center}
-.ic-top{top:0;border-radius:14px 14px 0 0;border-bottom:0;background:linear-gradient(#1F2E4E,#162340);transform-origin:bottom}
-.ic-top>span{top:0}
-.ic-bot{bottom:0;border-radius:0 0 14px 14px;border-top:0;background:linear-gradient(#101B31,#18264400 160%),#101B31;transform-origin:top}
-.ic-bot>span{bottom:0}
-.ic-card:after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:#04070D;z-index:3}
-.ic-fold{z-index:2;animation:ic-fold .32s cubic-bezier(.55,0,1,.45) both}
-.ic-unfold{z-index:2;animation:ic-unfold .38s .32s cubic-bezier(.2,.9,.3,1.25) both}
-@keyframes ic-fold{to{transform:rotateX(-90deg);filter:brightness(.55)}}
-@keyframes ic-unfold{from{transform:rotateX(90deg);filter:brightness(1.7)}}
+.ic-card{position:relative;height:6rem;perspective:600px}
+.ic-turn{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(180deg)}
+.ic-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;border:1px solid #D6B25E88;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(160deg,#24365C,#101B31 65%);box-shadow:inset 0 0 0 4px #101B31,inset 0 0 0 5px #D6B25E40}
+.ic-new{transform:rotateY(180deg)}
+.ic-face:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#FFF6DC55 50%,transparent 70%);transform:translateX(-120%)}
+.ic-spin{animation:ic-spin .8s cubic-bezier(.45,.05,.25,1.15) both}
+.ic-spin .ic-new:after{animation:ic-glint .6s .45s ease-out both}
+@keyframes ic-spin{0%{transform:rotateY(0) translateY(0) scale(1)}50%{transform:rotateY(90deg) translateY(-10px) scale(1.12)}100%{transform:rotateY(180deg) translateY(0) scale(1)}}
+@keyframes ic-glint{to{transform:translateX(120%)}}
 @media (min-width:640px){.ic-card{height:7.5rem}}
-@media (prefers-reduced-motion:reduce){.ic-l{animation:none}.ic-fold{display:none}.ic-unfold{animation:none}}
+@media (prefers-reduced-motion:reduce){.ic-l{animation:none}.ic-spin,.ic-spin .ic-new:after{animation:none}}
 `;
 
-/** Split-flap card: when the value changes, the upper half folds down and reveals the new number. */
-function Flip({ value }: { value: string }) {
-  const [v, setV] = useState({ cur: value, prev: "00" });
-  if (value !== v.cur) setV({ cur: value, prev: v.cur });
-  const moving = v.cur !== v.prev;
-  return <div className="ic-card font-serif text-5xl lining-nums tabular-nums text-[#F0D893] sm:text-6xl" aria-label={v.cur}>
-    <div aria-hidden className="ic-half ic-top"><span>{v.cur}</span></div>
-    <div aria-hidden className="ic-half ic-bot"><span>{v.prev}</span></div>
-    {moving && <div aria-hidden key={`f${v.cur}`} className="ic-half ic-top ic-fold"><span>{v.prev}</span></div>}
-    <div aria-hidden key={`u${v.cur}`} className={`ic-half ic-bot${moving ? " ic-unfold" : ""}`}><span>{v.cur}</span></div>
+/** When the value changes the whole card turns over: old number on the front, new one on the back. */
+function Flip({ value, delay }: { value: string; delay: number }) {
+  const [v, setV] = useState({ cur: value, prev: "00", turns: 0 });
+  if (value !== v.cur) setV({ cur: value, prev: v.cur, turns: v.turns + 1 });
+  return <div className="ic-card font-serif text-5xl lining-nums tabular-nums text-[#F0D893] sm:text-6xl" role="text" aria-label={v.cur}>
+    <div aria-hidden key={v.cur} className={`ic-turn${v.cur !== v.prev ? " ic-spin" : ""}`} style={{ animationDelay: v.turns ? "0s" : `${delay}s` }}>
+      <span className="ic-face">{v.prev}</span>
+      <span className="ic-face ic-new">{v.cur}</span>
+    </div>
   </div>;
 }
 
@@ -97,7 +93,7 @@ export function IntercambioOverlay() {
       <p className="mt-6 font-serif text-2xl md:text-3xl">{t.title}</p>
       <p className="mt-2 text-slate-300">{t.text}</p>
       {s > 0 && <><p className="mt-10 text-xs font-bold uppercase tracking-[.2em] text-slate-400">{t.left}</p>
-        <div role="timer" className="mt-4 grid w-full max-w-md grid-cols-4 gap-2 sm:gap-3">{parts.map((value, i) => <div key={t.units[i]}><Flip value={String(value).padStart(2, "0")} /><div className="mt-2 text-[10px] uppercase tracking-[.14em] text-slate-300">{t.units[i]}</div></div>)}</div></>}
+        <div role="timer" className="mt-4 grid w-full max-w-md grid-cols-4 gap-2 sm:gap-3">{parts.map((value, i) => <div key={t.units[i]}><Flip delay={0.3 + i * 0.18} value={String(value).padStart(2, "0")} /><div className="mt-2 text-[10px] uppercase tracking-[.14em] text-slate-300">{t.units[i]}</div></div>)}</div></>}
       <p className="mt-10 text-sm text-slate-300">{t.follow}</p>
     </div>
   </div>;
