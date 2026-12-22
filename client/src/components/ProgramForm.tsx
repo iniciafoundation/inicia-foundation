@@ -76,7 +76,7 @@ export function ProgramForm({ config, project, contactFirst = false }: { config:
     event.preventDefault();
     if (Object.keys(errors).length) {
       setShown(true);
-      setTimeout(() => formRef.current?.querySelector<HTMLElement>('[data-error="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+      setTimeout(() => formRef.current?.querySelector<HTMLElement>('[data-error="true"]')?.scrollIntoView({ behavior: "instant", block: "center" }), 50);
       return;
     }
     if (values.website) return; // honeypot
@@ -111,8 +111,8 @@ export function ProgramForm({ config, project, contactFirst = false }: { config:
     {started && <>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" onChange={e => set("website", e.target.value)} />
       <div className="space-y-3 border-t border-[#D6B25E]/15 pt-5">
-        <Check name="consentimiento" error={err("consentimiento")} checked={values.consentimiento === true} onChange={value => set("consentimiento", value)}>{tr("He leído y acepto la")} <Link href="/privacidad" className="underline decoration-[#D6B25E] underline-offset-4">{tr("política de privacidad")}</Link>. {tr("Inicia Foundation tratará mis datos para gestionar esta solicitud.")} *</Check>
-        {config.adult && <Check name="mayor_18" error={err("mayor_18")} checked={values.mayor_18 === true} onChange={value => set("mayor_18", value)}>{tr("Declaro ser mayor de 18 años.")} *</Check>}
+        <Check jump={!config.adult} name="consentimiento" error={err("consentimiento")} checked={values.consentimiento === true} onChange={value => set("consentimiento", value)}>{tr("He leído y acepto la")} <Link href="/privacidad" className="underline decoration-[#D6B25E] underline-offset-4">{tr("política de privacidad")}</Link>. {tr("Inicia Foundation tratará mis datos para gestionar esta solicitud.")} *</Check>
+        {config.adult && <Check jump name="mayor_18" error={err("mayor_18")} checked={values.mayor_18 === true} onChange={value => set("mayor_18", value)}>{tr("Declaro ser mayor de 18 años.")} *</Check>}
         <Check name="novedades" checked={values.novedades === true} onChange={value => set("novedades", value)}>{tr("Quiero recibir por email novedades del proyecto (opcional).")}</Check>
         <p className="text-xs leading-5 text-slate-400">{tr("Responsable: Inicia Foundation (NIF G05426242). Finalidad: gestionar tu participación y contactar contigo. Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a")} {CONTACT.email}.</p>
       </div>
@@ -136,7 +136,7 @@ function FieldInput({ field, locale, value, error, onChange }: { field: ProgramF
     const isOn = (option: string) => (field.kind === "many" ? list.includes(option) : value === option);
     const toggle = (option: string) => field.kind === "many" ? onChange(list.includes(option) ? list.filter(item => item !== option) : [...list, option]) : onChange(option);
     return <fieldset data-error={error ? "true" : undefined}><legend className="text-sm font-semibold text-[#EEE7D7]">{label}</legend>{field.hint && <p className="mt-1 text-xs text-slate-400">{tr(field.hint)}</p>}
-      <div className={`mt-3 flex flex-wrap gap-2 ${error ? "rounded-2xl p-2 ring-2 ring-red-400/60" : ""}`}>{field.options?.map(option => <button key={option} type="button" aria-pressed={isOn(option)} onClick={() => toggle(option)} className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition ${isOn(option) ? "border-[#D6B25E] bg-[#D6B25E] text-[#120D05]" : "border-[#D6B25E]/25 bg-[#060A12] text-[#EEE7D7] hover:border-[#D6B25E]"}`}>{tr(option)}</button>)}</div>{errorText}</fieldset>;
+      <div className={`mt-3 flex flex-wrap gap-2 ${error ? "rounded-2xl p-2 ring-2 ring-red-400/60" : ""}`}>{field.options?.map(option => <button key={option} type="button" data-jump={field.kind === "one" ? "next" : undefined} aria-pressed={isOn(option)} onClick={() => toggle(option)} className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition ${isOn(option) ? "border-[#D6B25E] bg-[#D6B25E] text-[#120D05]" : "border-[#D6B25E]/25 bg-[#060A12] text-[#EEE7D7] hover:border-[#D6B25E]"}`}>{tr(option)}</button>)}</div>{errorText}</fieldset>;
   }
   const text = typeof value === "string" ? value : "";
   return <label data-error={error ? "true" : undefined} className="block text-sm font-semibold text-[#EEE7D7]">{label}{field.hint && <span className="mt-1 block text-xs font-normal text-slate-400">{tr(field.hint)}</span>}
@@ -146,6 +146,6 @@ function FieldInput({ field, locale, value, error, onChange }: { field: ProgramF
     {errorText}</label>;
 }
 
-function Check({ name, checked, onChange, error, children }: { name: string; checked: boolean; onChange: (value: boolean) => void; error?: string; children: React.ReactNode }) {
-  return <label data-error={error ? "true" : undefined} className="flex items-start gap-3 text-sm leading-6 text-slate-200"><input type="checkbox" name={name} checked={checked} onChange={e => onChange(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#D6B25E]" /><span>{children}{error && <span className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-red-300"><AlertCircle className="h-3.5 w-3.5" />{error}</span>}</span></label>;
+function Check({ name, checked, onChange, error, children, jump }: { name: string; checked: boolean; onChange: (value: boolean) => void; error?: string; children: React.ReactNode; jump?: boolean }) {
+  return <label data-error={error ? "true" : undefined} className="flex items-start gap-3 text-sm leading-6 text-slate-200"><input type="checkbox" data-jump={jump ? "submit" : undefined} name={name} checked={checked} onChange={e => onChange(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#D6B25E]" /><span>{children}{error && <span className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-red-300"><AlertCircle className="h-3.5 w-3.5" />{error}</span>}</span></label>;
 }

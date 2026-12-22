@@ -3,11 +3,13 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import { initSiteTheme } from "./lib/siteTheme";
+import { initTeleport } from "./lib/teleport";
 import { contentLocale, getLocale, type Locale } from "./lib/i18n";
 import { SHEETS_ENDPOINT } from "./lib/siteConfig";
 import { projectsKey } from "./lib/projects";
 
 initSiteTheme();
+initTeleport();
 const queryClient = new QueryClient();
 
 // Pages are prerendered to static HTML at build time (scripts/prerender.mjs).

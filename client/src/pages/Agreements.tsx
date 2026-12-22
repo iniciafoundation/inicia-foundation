@@ -140,7 +140,7 @@ export default function Agreements() {
           <textarea className={`${input} min-h-24 py-3 md:col-span-2`} placeholder={t.notes} aria-label={t.notes} value={v.mensaje || ""} onChange={set("mensaje")} />
         </div>
         <div className="mt-6 rounded-2xl bg-white/95 p-4 text-[#0B1E3A]"><SignaturePad label={t.sign} hint={t.signHint} clearLabel={t.clear} onChange={setFirma} /></div>
-        <label className="mt-5 flex items-start gap-3 text-sm leading-6 text-slate-200"><input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} className="mt-1 h-5 w-5 accent-[#D6B25E]" />{t.accept}</label>
+        <label className="mt-5 flex items-start gap-3 text-sm leading-6 text-slate-200"><input type="checkbox" data-jump="submit" checked={ok} onChange={e => setOk(e.target.checked)} className="mt-1 h-5 w-5 accent-[#D6B25E]" />{t.accept}</label>
         {error && <p role="alert" className="mt-4 rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">{error}</p>}
         <button type="submit" disabled={state === "sending"} className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#D6B25E] px-7 font-bold text-[#120D05] disabled:opacity-60">{state === "sending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSignature className="h-4 w-4" />}{state === "sending" ? t.sending : t.send}</button>
         <p className="mt-6 text-sm leading-6 text-slate-400">{t.publicNote} <a className="font-semibold text-[#F0D893] underline" href={`mailto:${mail}?subject=Convenio%20de%20colaboraci%C3%B3n`}>{mail}</a></p>

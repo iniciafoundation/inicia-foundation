@@ -42,7 +42,7 @@ function Chips({ label, options, value, onChange, multiple = false, required, er
     onChange(list.includes(key) ? list.filter(item => item !== key) : [...list, key]);
   };
   return <fieldset data-error={error ? "true" : undefined} className="scroll-mt-32"><legend className="text-sm font-semibold text-[#EEE7D7]">{label}{required && <span className="text-[#D6B25E]"> *</span>}</legend>
-    <div className={`mt-3 flex flex-wrap gap-2 ${error ? "rounded-2xl p-2 ring-2 ring-red-400/60" : ""}`}>{options.map(([key, text]) => <button key={key} type="button" aria-pressed={selected(key)} onClick={() => toggle(key)} className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition ${selected(key) ? "border-[#D6B25E] bg-[#D6B25E] text-[#120D05]" : "border-[#D6B25E]/20 bg-[#0C1320] text-[#EEE7D7] hover:border-[#D6B25E]"}`}>{text}</button>)}</div>
+    <div className={`mt-3 flex flex-wrap gap-2 ${error ? "rounded-2xl p-2 ring-2 ring-red-400/60" : ""}`}>{options.map(([key, text]) => <button key={key} type="button" data-jump={multiple ? undefined : "next"} aria-pressed={selected(key)} onClick={() => toggle(key)} className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition ${selected(key) ? "border-[#D6B25E] bg-[#D6B25E] text-[#120D05]" : "border-[#D6B25E]/20 bg-[#0C1320] text-[#EEE7D7] hover:border-[#D6B25E]"}`}>{text}</button>)}</div>
     <ErrorText text={error} />
   </fieldset>;
 }
@@ -75,10 +75,13 @@ export function RequestForm({ initialType, project, compact = false, network = f
   const [reference, setReference] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);
   const firstRender = useRef(true);
+  const doneRef = useRef<HTMLDivElement>(null);
+  // After sending, the confirmation appears at once where the visitor is looking.
+  useEffect(() => { if (reference) doneRef.current?.scrollIntoView({ behavior: "instant", block: "start" }); }, [reference]);
   useEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
     const top = formRef.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (top < 0) formRef.current?.scrollIntoView({ behavior: "instant", block: "start" });
   }, [step, reference]);
 
   const v = (key: string) => values[key];
@@ -145,7 +148,7 @@ export function RequestForm({ initialType, project, compact = false, network = f
   };
   const focusFirstError = () => setTimeout(() => {
     const first = formRef.current?.querySelector<HTMLElement>('[data-error="true"]');
-    first?.scrollIntoView({ behavior: "smooth", block: "center" });
+    first?.scrollIntoView({ behavior: "instant", block: "center" });
     first?.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
   }, 50);
   const errorLabels = (errs: Record<string, ErrKind>, labels: Record<string, string>) => Object.keys(errs).map(key => labels[key]).filter(Boolean);
@@ -189,7 +192,7 @@ export function RequestForm({ initialType, project, compact = false, network = f
 
   const reset = () => { setValues({ canal: "whatsapp", sepa_pais: "España", ...(network ? { red: "si" } : {}) }); setReference(undefined); setType(initialType); setStep(initialType ? 2 : 1); setShowRequired(false); setTouched({}); };
 
-  if (reference) return <div className="scroll-mt-28 rounded-3xl bg-[#0C1320] p-8 text-center shadow-sm ring-1 ring-[#D6B25E]/20">
+  if (reference) return <div ref={doneRef} className="scroll-mt-28 rounded-3xl bg-[#0C1320] p-8 text-center shadow-sm ring-1 ring-[#D6B25E]/20">
     <CheckCircle2 className="mx-auto h-14 w-14 text-[#D6B25E]" />
     <h2 className="mt-4 font-serif text-4xl text-[#EEE7D7]">{t.done.title}</h2>
     <p className="mt-4 text-sm text-slate-300">{t.done.reference}</p>
@@ -263,7 +266,7 @@ export function RequestForm({ initialType, project, compact = false, network = f
         </>}
         {v("modo") === "socio" && <>
           <fieldset data-error={err("plan") ? "true" : undefined} className="scroll-mt-32"><legend className="text-sm font-semibold text-[#EEE7D7]">{t.donar.planLabel}<span className="text-[#D6B25E]"> *</span></legend>
-            <div className={`mt-3 grid gap-3 sm:grid-cols-2 ${err("plan") ? "rounded-2xl p-2 ring-2 ring-red-400/60" : ""}`}>{t.donar.plans.map(plan => { const active = v("plan") === plan.key; return <button key={plan.key} type="button" aria-pressed={active} onClick={() => setValues(current => ({ ...current, plan: plan.key, cuota: undefined as unknown as string, cuota_otra: "" }))} className={`flex flex-col items-start rounded-2xl border p-5 text-left transition ${active ? "border-[#D6B25E] bg-[#D6B25E]/10" : "border-[#D6B25E]/20 bg-[#060A12] hover:border-[#D6B25E]"}`}><span className="font-serif text-2xl text-[#EEE7D7]">{plan.title}</span><span className="mt-1 text-sm font-bold text-[#F0D893]">{plan.price}</span><span className="mt-2 text-sm leading-6 text-slate-300">{plan.text}</span></button>; })}</div>
+            <div className={`mt-3 grid gap-3 sm:grid-cols-2 ${err("plan") ? "rounded-2xl p-2 ring-2 ring-red-400/60" : ""}`}>{t.donar.plans.map(plan => { const active = v("plan") === plan.key; return <button key={plan.key} type="button" data-jump="next" aria-pressed={active} onClick={() => setValues(current => ({ ...current, plan: plan.key, cuota: undefined as unknown as string, cuota_otra: "" }))} className={`flex flex-col items-start rounded-2xl border p-5 text-left transition ${active ? "border-[#D6B25E] bg-[#D6B25E]/10" : "border-[#D6B25E]/20 bg-[#060A12] hover:border-[#D6B25E]"}`}><span className="font-serif text-2xl text-[#EEE7D7]">{plan.title}</span><span className="mt-1 text-sm font-bold text-[#F0D893]">{plan.price}</span><span className="mt-2 text-sm leading-6 text-slate-300">{plan.text}</span></button>; })}</div>
             <ErrorText text={err("plan")} />
           </fieldset>
           {v("plan") === "empresa" && <>
@@ -328,7 +331,7 @@ export function RequestForm({ initialType, project, compact = false, network = f
       </section>}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={s("website")} onChange={e => set("website")(e.target.value)} />
       <p className="text-xs leading-5 text-slate-400">{t.contact.sensitive}</p>
-      <div data-error={err("consentimiento") ? "true" : undefined} className={`scroll-mt-32 rounded-xl ${err("consentimiento") ? "p-3 ring-2 ring-red-400/60" : ""}`}><label className="flex items-start gap-3 text-sm leading-6 text-slate-200"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[#D6B25E]" checked={v("consentimiento") === true} onChange={e => set("consentimiento")(e.target.checked)} /><span>{t.contact.consent} <Link className="underline" href="/privacidad">{t.contact.privacyLink}</Link></span></label><ErrorText text={err("consentimiento")} /></div>
+      <div data-error={err("consentimiento") ? "true" : undefined} className={`scroll-mt-32 rounded-xl ${err("consentimiento") ? "p-3 ring-2 ring-red-400/60" : ""}`}><label className="flex items-start gap-3 text-sm leading-6 text-slate-200"><input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[#D6B25E]" data-jump="submit" checked={v("consentimiento") === true} onChange={e => set("consentimiento")(e.target.checked)} /><span>{t.contact.consent} <Link className="underline" href="/privacidad">{t.contact.privacyLink}</Link></span></label><ErrorText text={err("consentimiento")} /></div>
       {showRequired && !step3Valid && <Summary title={t.errors.summary} items={errorLabels(errors3, labels3)} />}
       {state === "error" && <div className="rounded-xl bg-red-500/10 p-4 text-sm text-red-200"><p>{t.error}</p><div className="mt-3 flex flex-wrap gap-2">{failedMail && <a className="inline-flex min-h-10 items-center rounded-full bg-[#D6B25E] px-4 text-xs font-bold text-[#120D05]" href={failedMail}>{t.sendByEmail}</a>}<a className="inline-flex min-h-10 items-center rounded-full border border-[#D6B25E]/50 px-4 text-xs font-bold text-[#F0D893]" href={CONTACT.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a></div></div>}
       <div className="flex flex-wrap justify-between gap-3"><button type="button" onClick={() => setStep(2)} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-[#EEE7D7]"><ArrowLeft className="mr-1 h-4 w-4" />{t.back}</button><button type="submit" disabled={state === "sending"} className="inline-flex min-h-12 items-center rounded-full bg-[#D6B25E] px-7 text-sm font-bold text-[#120D05] shadow-[0_8px_22px_rgba(214,178,94,.35)] disabled:opacity-60">{state === "sending" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t.sending}</> : <><Send className="mr-2 h-4 w-4" />{t.send}</>}</button></div>
