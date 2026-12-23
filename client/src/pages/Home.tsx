@@ -1,5 +1,6 @@
 import { ArrowRight, Building2, HandHeart, HeartHandshake, LifeBuoy, Lightbulb, MapPin, MessageCircle, Phone, ShieldCheck, Target, UsersRound } from "lucide-react";
 import { Garland, Snow } from "@/components/Festive";
+import { SnowGlobe } from "@/components/SnowGlobe";
 import { IntercambioCard } from "@/components/Intercambio";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -173,6 +174,7 @@ export default function Home() {
         <div className="max-w-2xl text-white">
           <p className="text-[11px] font-semibold uppercase tracking-[.34em] text-[#D6B25E]">{TAGLINE[locale]}</p>
           <h1 className="mt-6 font-serif text-6xl leading-[0.98] md:text-8xl">{t.heroTitle} <span className="italic text-[#F0D893]">{t.heroAccent}</span></h1>
+          <SnowGlobe className="mx-auto mt-10 w-full max-w-[300px] xl:absolute xl:right-[6%] xl:top-6 xl:mt-0 xl:w-[340px] xl:max-w-none" />
           <p className="mt-7 max-w-xl text-lg leading-8 text-slate-200">{t.heroText}</p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/contacto?tipo=ayuda" className="inline-flex min-h-12 items-center rounded-full bg-[#D6B25E] px-7 text-sm font-bold text-[#120D05] shadow-[0_10px_40px_rgba(214,178,94,.35)] transition hover:bg-[#F0D893]">{t.ctaHelp}<ArrowRight className="ml-2 h-4 w-4" /></Link>
