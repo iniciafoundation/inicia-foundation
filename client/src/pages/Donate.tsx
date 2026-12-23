@@ -1,4 +1,5 @@
 import { FollowUs } from "@/components/FollowUs";
+import { GREETING, isFestive } from "@/components/Festive";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
@@ -195,16 +196,11 @@ export default function Donate() {
 
   return <main className="min-h-screen bg-[#060A12] text-[#EEE7D7]">
     <OriginalSiteNavigation dark />
-    <section className="relative isolate overflow-hidden bg-[#060A12] bg-[#08101E] px-5 pb-32 pt-8 text-white"><img src="/assets/photos/seedling-1920.webp" srcSet="/assets/photos/seedling-480.webp 480w, /assets/photos/seedling-720.webp 720w, /assets/photos/seedling-960.webp 960w, /assets/photos/seedling-1920.webp 1920w" sizes="100vw" alt="Manos sosteniendo una planta: tu donación hace crecer los proyectos de INICIA Foundation" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#060A12] via-[#060A12]/80 to-[#060A12]/25" /><div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-[#060A12] to-transparent" />
-      <SpiralMark className="pointer-events-none absolute -right-20 top-0 -z-10 hidden h-[460px] w-[460px] opacity-40 md:block" />
-      <div className="relative mx-auto max-w-6xl"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#D6B25E]">{t.eyebrow}</p><h1 className="mt-3 max-w-3xl font-serif text-4xl leading-[1.02] md:text-5xl">{t.title} <span className="italic text-[#F0D893]">{t.accent}</span></h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-200">{t.intro}</p>
-        <dl className="mt-6 hidden max-w-3xl grid-cols-3 gap-4 border-t border-[#D6B25E]/30 pt-6">{t.stats.map(([value, label]) => <div key={label} className="flex flex-col-reverse"><dt className="mt-1 text-xs leading-5 text-slate-300 md:text-sm">{label}</dt><dd className="font-serif text-4xl text-[#F0D893] md:text-5xl">{value}</dd></div>)}</dl>
-      </div>
-    </section>
-
-    <section className="relative z-10 mx-auto -mt-24 max-w-6xl px-5">
+    <section className="mx-auto max-w-6xl px-5 pt-5">
+      <p className="text-xs font-bold uppercase tracking-[.2em] text-[#D6B25E]">{isFestive() ? `🎄 ${GREETING[locale]}` : t.eyebrow}</p><h1 className="mb-4 mt-1 font-serif text-2xl leading-tight md:text-4xl">{t.title} <span className="italic text-[#F0D893]">{t.accent}</span></h1>
       {project && <div className="mb-4 flex flex-col gap-3 rounded-3xl bg-[#0C1320] p-5 ring-2 ring-[#D6B25E] sm:flex-row sm:items-center sm:justify-between sm:p-6"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#D6B25E]">{t.projectFor}</p><p className="mt-1 font-serif text-2xl text-[#EEE7D7] sm:text-3xl">{project.title}</p><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{t.projectRule}</p></div><button type="button" onClick={() => setProjectSlug("")} className="min-h-11 shrink-0 rounded-full border border-[#D6B25E]/50 px-4 text-sm font-bold text-[#F0D893] hover:bg-[#D6B25E]/10">{t.projectGeneral}</button></div>}
-      <div className="grid gap-8 rounded-3xl bg-[#0C1320] p-6 shadow-xl ring-1 ring-[#D6B25E]/20 sm:p-9 lg:grid-cols-[.9fr_1.1fr]">
+      <div className="relative grid gap-8 rounded-3xl bg-[#0C1320] p-6 shadow-xl ring-1 ring-[#D6B25E]/20 sm:p-9 lg:grid-cols-[.9fr_1.1fr]">
+        {isFestive() && <img src="/assets/inicia/navidad-lazo.webp" alt="" aria-hidden className="pointer-events-none absolute -right-3 -top-6 w-12 rotate-12 drop-shadow-[0_6px_10px_rgba(0,0,0,.5)] sm:-right-6 sm:w-14" />}
         <div>
           <p className="text-sm font-bold text-[#EEE7D7]">{t.amountLabel}</p>
           <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">{QUICK_AMOUNTS.map(value => <button key={value} type="button" data-jump="#donar-metodos" aria-pressed={!custom && amount === value} onClick={() => { setAmount(value); setCustom(""); }} className={`min-h-14 rounded-2xl border text-lg font-bold transition ${!custom && amount === value ? "border-[#D6B25E] bg-[#D6B25E] text-[#120D05]" : "border-[#D6B25E]/20 hover:border-[#D6B25E]"}`}>{value} €</button>)}
@@ -226,6 +222,13 @@ export default function Donate() {
         </div>
       </div>
       <p className="mt-5 text-center text-xs leading-5 text-slate-400">{t.trust}</p>
+    </section>
+
+    <section className="relative isolate overflow-hidden bg-[#060A12] bg-[#08101E] mt-12 px-5 py-14 text-white"><img src="/assets/photos/seedling-1920.webp" srcSet="/assets/photos/seedling-480.webp 480w, /assets/photos/seedling-720.webp 720w, /assets/photos/seedling-960.webp 960w, /assets/photos/seedling-1920.webp 1920w" sizes="100vw" alt="Manos sosteniendo una planta: tu donación hace crecer los proyectos de INICIA Foundation" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#060A12] via-[#060A12]/80 to-[#060A12]/25" /><div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-[#060A12] to-transparent" />
+      <SpiralMark className="pointer-events-none absolute -right-20 top-0 -z-10 hidden h-[460px] w-[460px] opacity-40 md:block" />
+      <div className="relative mx-auto max-w-6xl"><p className="max-w-2xl text-lg leading-8 text-slate-200">{t.intro}</p>
+        <dl className="mt-6 hidden max-w-3xl grid-cols-3 gap-4 border-t border-[#D6B25E]/30 pt-6">{t.stats.map(([value, label]) => <div key={label} className="flex flex-col-reverse"><dt className="mt-1 text-xs leading-5 text-slate-300 md:text-sm">{label}</dt><dd className="font-serif text-4xl text-[#F0D893] md:text-5xl">{value}</dd></div>)}</dl>
+      </div>
     </section>
 
     <section id="socios" className="mx-auto max-w-6xl scroll-mt-28 px-5 pt-20"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#D6B25E]">{t.membersEyebrow}</p><h2 className="mt-3 font-serif text-4xl md:text-5xl">{t.membersTitle}</h2><p className="mt-4 max-w-2xl leading-7 text-slate-300">{t.membersIntro}</p>
