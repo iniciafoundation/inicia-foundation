@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { isFestive } from "@/components/Festive";
 import { useLocale, type Locale } from "@/lib/i18n";
 
-/** Christmas snow globe on the home page. Hidden together with the other decorations (see Festive). */
+/** Christmas snow globe on the home page, with invisible walls: only the tree, the snow and a soft drift show. Hidden together with the other decorations (see Festive). */
 const SHAKE: Record<Locale, string> = { es: "Agitar la bola de nieve", en: "Shake the snow globe", ru: "Потрясти снежный шар", uk: "Струсити снігову кулю", ast: "Axitar la bola de ñeve" };
 const GIFT: Record<Locale, string> = { es: "Tu regalo de Navidad: donar", en: "Your Christmas gift: donate", ru: "Ваш рождественский подарок: пожертвовать", uk: "Ваш різдвяний подарунок: пожертвувати", ast: "El to regalu de Navidá: donar" };
 const LIGHTS = [[.5, .17], [.42, .38], [.6, .36], [.3, .6], [.52, .56], [.7, .61], [.2, .86], [.43, .82], [.64, .87], [.8, .83]];
@@ -28,10 +28,9 @@ export function SnowGlobe({ className = "" }: { className?: string }) {
       const k = Math.min(2, (t - last) / 16.7 || 1); last = t;
       x.clearRect(0, 0, S, S);
       x.save(); x.beginPath(); x.arc(C, C, R, 0, 7); x.clip();
-      let g = x.createRadialGradient(C, C + 20, 20, C, C, R);
-      g.addColorStop(0, "#cfe6f2"); g.addColorStop(.55, "#4f7fa8"); g.addColorStop(1, "#0d1f3a");
-      x.fillStyle = g; x.fillRect(0, 0, S, S);
-      x.fillStyle = "#eef6ff"; x.beginPath(); x.moveTo(0, 510); x.quadraticCurveTo(200, 430, 330, 480); x.quadraticCurveTo(460, 525, 600, 465); x.lineTo(S, S); x.lineTo(0, S); x.fill();
+      x.save(); x.translate(C, 492); x.scale(1, .22);
+      const g = x.createRadialGradient(0, -40, 10, 0, 0, 210); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(.5, "rgba(232,243,255,.7)"); g.addColorStop(1, "rgba(190,215,245,0)");
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 210, 0, 7); x.fill(); x.restore();
       if (tree.complete && tree.width) {
         const w = 350, h = w * tree.height / tree.width, tx = C - w / 2, ty = 488 - h;
         const p = calm ? 1 : Math.min(1, (t - start) / 1800);
@@ -58,8 +57,6 @@ export function SnowGlobe({ className = "" }: { className?: string }) {
         x.globalAlpha = .55 + f.r / 10; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill();
       }
       x.restore(); x.globalAlpha = 1;
-      x.strokeStyle = "rgba(220,240,255,.55)"; x.lineWidth = 4; x.beginPath(); x.arc(C, C, R, 0, 7); x.stroke();
-      x.lineCap = "round"; x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = 14; x.beginPath(); x.arc(C, C, R - 30, 3.55, 4.35); x.stroke();
       if (!calm && visible) frame = requestAnimationFrame(draw);
     };
 
@@ -85,7 +82,7 @@ export function SnowGlobe({ className = "" }: { className?: string }) {
 
   if (!isFestive()) return null;
   return <div className={`relative aspect-[100/130] ${className}`}>
-    <button type="button" onClick={() => shake.current()} aria-label={SHAKE[locale]} className="block w-full touch-manipulation rounded-full drop-shadow-[0_0_45px_rgba(143,216,255,.25)]">
+    <button type="button" onClick={() => shake.current()} aria-label={SHAKE[locale]} className="block w-full touch-manipulation rounded-full">
       <canvas ref={canvas} width={S} height={S} className="block aspect-square w-full" />
     </button>
     <Link href="/donar" aria-label={GIFT[locale]} title={GIFT[locale]} className="absolute bottom-0 left-1/2 block w-[30%] -translate-x-1/2 transition hover:scale-105">
