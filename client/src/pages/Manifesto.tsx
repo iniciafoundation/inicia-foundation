@@ -1,5 +1,6 @@
 import { Mail } from "lucide-react";
 import { OriginalSiteNavigation } from "@/components/OriginalSiteNavigation";
+import { ManifestoVideo } from "@/components/ManifestoVideo";
 import { ShareButtons } from "@/components/Share";
 import { SiteFooter } from "@/components/SiteFooter";
 import { localeBase, useLocale } from "@/lib/i18n";
@@ -23,6 +24,7 @@ export default function Manifesto() {
       <section className="mx-auto max-w-3xl px-5 py-16 md:py-24">
         {t.scenes.map(s => <p key={s} className="mb-10 font-serif text-2xl leading-snug text-white md:text-4xl md:leading-snug">{s}</p>)}
         <p className="mt-14 text-lg text-slate-300">{t.noAnswer}</p>
+        <div className="mt-14"><ManifestoVideo locale={locale} /></div>
       </section>
 
       <section className="border-y border-[#D6B25E]/20 bg-[#0A1424]"><div className="mx-auto max-w-3xl px-5 py-16 md:py-20">

@@ -11,6 +11,7 @@ import { SocialLinks } from "@/components/SocialLinks";
 import { SpiralMark } from "@/components/SpiralMark";
 import { forLocale, formatDate, useSettings, useSiteContent } from "@/lib/content";
 import { YouTubeLite } from "@/components/YouTubeLite";
+import { ManifestoFeature } from "@/components/ManifestoVideo";
 import { AREAS } from "@/lib/areas";
 const AREAS_HEADING: Record<Locale, string> = {"es": "Todas nuestras áreas de trabajo", "en": "All our areas of work", "ru": "Все направления нашей работы", "uk": "Усі напрями нашої роботи", "ast": "Toles nueses árees de trabayu"};
 import { type Locale, useLocale, contentLocale } from "@/lib/i18n";
@@ -187,6 +188,8 @@ export default function Home() {
     </section>
 
     <section className="relative z-10 mx-auto -mt-24 max-w-6xl px-5"><dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-[#D6B25E]/25 bg-[#D6B25E]/15 shadow-[0_30px_80px_rgba(0,0,0,.5)] backdrop-blur md:grid-cols-4">{t.stats.map(([rawValue, label], statIndex) => { const value = statIndex === 2 && projects.length ? String(projects.length) : rawValue; return <div key={label} className="bg-[#0A1120]/90 p-6 md:p-8"><dd className="font-serif text-5xl text-[#F0D893] md:text-6xl">{value}</dd><dt className="mt-2 text-xs uppercase leading-5 tracking-[.12em] text-slate-300">{label}</dt></div>; })}</dl></section>
+
+    <ManifestoFeature locale={locale} />
 
     <IntercambioCard />
 
