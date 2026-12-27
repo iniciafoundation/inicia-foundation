@@ -10,6 +10,19 @@ type Story = { id: string; fecha: string; imagen: string; enlace?: string; text:
 
 const stories: Story[] = [
   {
+    id: "humanity-forward-manifiesto", fecha: "2026-12-27", imagen: "/assets/manifesto/tierra-960.webp", enlace: "/humanity-forward",
+    text: {
+      es: { titulo: "Humanity Forward: nuestro manifiesto por una IA para la vida", resumen: "Pedimos a quienes crean la inteligencia artificial que unan una parte de sus fuerzas por la salud, el conocimiento y la vida.",
+        texto: "Un niño pregunta: «¿Y por qué la gente no puede simplemente hacerlo junta?». No tenemos una buena respuesta para él. Por eso hemos escrito un manifiesto.\nNo decide la máquina. Decidimos nosotros.\nLéelo, mira el vídeo y cuéntanos qué piensas. ¿Quieres mejorar algo? Únete." },
+      en: { titulo: "Humanity Forward: our manifesto for AI that serves life", resumen: "We call on those who create artificial intelligence to join part of their strength for health, knowledge and life.",
+        texto: "A child is asking: “Why can’t people just do it together?” We have no good answer for that child. That is why we have written a manifesto.\nThe machine does not decide. We do.\nRead it, watch the video and tell us what you think. Want to make something better? Join us." },
+      ru: { titulo: "Humanity Forward: наш манифест об ИИ ради жизни людей", resumen: "Мы просим тех, кто создаёт искусственный интеллект, объединить часть своих сил ради здоровья, знаний и жизни.",
+        texto: "Ребёнок спрашивает: «А почему люди не могут просто сделать это вместе?» У нас нет для него хорошего ответа. Поэтому мы написали манифест.\nРешает не машина. Решаем мы.\nПрочитайте, посмотрите видео и расскажите, что вы думаете. Хотите сделать что-то лучше — вы с нами." },
+      uk: { titulo: "Humanity Forward: наш маніфест про ШІ заради життя людей", resumen: "Ми просимо тих, хто створює штучний інтелект, об’єднати частину своїх сил заради здоров’я, знань і життя.",
+        texto: "Дитина питає: «А чому люди не можуть просто зробити це разом?» У нас немає для неї доброї відповіді. Тому ми написали маніфест.\nВирішує не машина. Вирішуємо ми.\nПрочитайте, подивіться відео та розкажіть, що ви думаєте. Хочете зробити щось краще — ви з нами." },
+    },
+  },
+  {
     id: "mercado-intercambio-pronto", fecha: "2026-12-21", imagen: "/assets/photos/mercado-intercambio-960.webp",
     text: {
       es: { titulo: "Pronto: el mercado de intercambio y regalo de INICIA", resumen: "Estamos preparando un espacio para cambiar o regalar cosas entre personas, sin dinero.",
