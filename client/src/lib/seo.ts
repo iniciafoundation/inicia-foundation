@@ -2,6 +2,7 @@ import { areaBySlug } from "./areas";
 import { localizeArea } from "./areas.i18n";
 import { essayBySlug, essayLang } from "./essays";
 import type { Locale } from "./i18n";
+import { MANIFESTO_ROUTE, manifestoCopy } from "./manifesto";
 
 export type SiteMetadata = {
   title: string;
@@ -120,6 +121,10 @@ export function getSiteMetadata(pathname: string, locale: Locale = "es"): SiteMe
   }
   if (pathname.startsWith("/solicitud/")) {
     return { title: `Socios y voluntariado | ${brand}`, description: "Solicitud de participación en INICIA Foundation sujeta a documentos jurídicos y consentimientos activados.", robots: "noindex,follow" };
+  }
+  if (pathname === MANIFESTO_ROUTE) {
+    const c = manifestoCopy(locale);
+    return { title: c.seoTitle, description: c.seoDescription, robots: "index,follow" };
   }
   if (pathname === "/ideologia/ensayos") {
     const m = { es: ["Ensayos e ideas | INICIA Foundation", "Ensayos de INICIA Foundation sobre sociedad, tecnología, inteligencia artificial y futuro: preguntas incómodas dichas sin rodeos."], en: ["Essays and ideas | INICIA Foundation", "Essays by INICIA Foundation on society, technology, artificial intelligence and the future: uncomfortable questions asked plainly."], ru: ["Эссе и идеи | INICIA Foundation", "Эссе INICIA Foundation об обществе, технологиях, искусственном интеллекте и будущем: неудобные вопросы, сказанные прямо."], uk: ["Есе та ідеї | INICIA Foundation", "Есе INICIA Foundation про суспільство, технології, штучний інтелект і майбутнє: незручні питання, сказані прямо."] }[essayLang(locale)];

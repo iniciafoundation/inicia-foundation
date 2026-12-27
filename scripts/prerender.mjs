@@ -23,7 +23,7 @@ await build({
   ssr: { noExternal: true },
 });
 
-const { render, getSiteMetadata, fitTitle, SHEETS_ENDPOINT, AREA_ROUTES, ESSAY_ROUTES } = await import(pathToFileURL(path.join(serverDir, "entry-server.mjs")).href);
+const { render, getSiteMetadata, fitTitle, SHEETS_ENDPOINT, AREA_ROUTES, ESSAY_ROUTES, MANIFESTO_ROUTE } = await import(pathToFileURL(path.join(serverDir, "entry-server.mjs")).href);
 
 // 2) Public project catalogue, in Spanish.
 const seed = JSON.parse(await fs.readFile(path.resolve(root, "scripts/data/public-catalog.json"), "utf8"));
@@ -77,6 +77,7 @@ const routes = [
   ...projects.map(p => `/proyectos/${p.slug}`),
   ...AREA_ROUTES,
   ...ESSAY_ROUTES,
+  MANIFESTO_ROUTE,
 ];
 
 // 3) Keep the empty app shell for routes that are not prerendered (login, admin, 404).
@@ -119,8 +120,8 @@ for (const lang of LANGS) {
     if (project) {
       meta.title = fitTitle(project.title);
       meta.description = plainText(project.shortDescription).slice(0, 300);
-    } else if (lang !== "es" && !route.startsWith("/areas/")) {
-      // (Area pages have their own translated title and description in areas.i18n.ts.)
+    } else if (lang !== "es" && !route.startsWith("/areas/") && route !== MANIFESTO_ROUTE) {
+      // (Area pages and the manifesto have their own translated title and description.)
       // Title and description in the page's own language: its main heading and first paragraph.
       const h1 = firstMatch(body, /<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
       const afterH1 = body.split(/<\/h1>/i)[1] ?? "";

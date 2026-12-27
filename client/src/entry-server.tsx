@@ -44,3 +44,4 @@ export { getSiteMetadata, fitTitle } from "./lib/seo";
 export { SHEETS_ENDPOINT };
 export { AREA_ROUTES } from "./lib/areas";
 export { ESSAY_ROUTES } from "./lib/essays";
+export { MANIFESTO_ROUTE } from "./lib/manifesto";
