@@ -71,3 +71,7 @@
 /areas/inicia-lab
 /areas/cooperacion-internacional
 /ucrania
+/humanity-forward
+/en/humanity-forward
+/ru/humanity-forward
+/uk/humanity-forward
