@@ -4,23 +4,31 @@ import { Link } from "wouter";
 import type { Locale } from "@/lib/i18n";
 import { MANIFESTO_ROUTE, manifestoCopy } from "@/lib/manifesto";
 
-/** YouTube Shorts of the manifesto. Spanish and English exist; Russian and Ukrainian visitors get the English one. */
-const VIDEOS = { es: { id: "OY6umpGwId8", poster: "/assets/manifesto/video-es.webp" }, en: { id: "_OeYmWiIB40", poster: "/assets/manifesto/video-en.webp" } };
+/** Spanish and English are YouTube Shorts; Russian and Ukrainian are served from this site. */
+type Video = { id?: string; src?: string; poster: string };
+const ES: Video = { id: "OY6umpGwId8", poster: "/assets/manifesto/video-es.webp" };
+const VIDEOS: Record<Locale, Video> = {
+  es: ES, ast: ES,
+  en: { id: "_OeYmWiIB40", poster: "/assets/manifesto/video-en.webp" },
+  ru: { src: "/assets/manifesto/humanity-forward-ru.mp4", poster: "/assets/manifesto/video-ru.webp" },
+  uk: { src: "/assets/manifesto/humanity-forward-uk.mp4", poster: "/assets/manifesto/video-uk.webp" },
+};
 const copy: Record<Locale, { ask: string; read: string; play: string }> = {
   es: { ask: "Un niño pregunta: «¿Y por qué la gente no puede simplemente hacerlo junta?»", read: "Lee el manifiesto", play: "Ver el vídeo de Humanity Forward (34 segundos)" },
   en: { ask: "A child is asking: “Why can’t people just do it together?”", read: "Read the manifesto", play: "Play the Humanity Forward video (34 seconds)" },
-  ru: { ask: "Ребёнок спрашивает: «А почему люди не могут просто сделать это вместе?»", read: "Прочитать манифест", play: "Смотреть видео Humanity Forward (34 секунды, на английском)" },
-  uk: { ask: "Дитина питає: «А чому люди не можуть просто зробити це разом?»", read: "Прочитати маніфест", play: "Дивитися відео Humanity Forward (34 секунди, англійською)" },
+  ru: { ask: "Ребёнок спрашивает: «А почему люди не могут просто сделать это вместе?»", read: "Прочитать манифест", play: "Смотреть видео Humanity Forward (34 секунды)" },
+  uk: { ask: "Дитина питає: «А чому люди не можуть просто зробити це разом?»", read: "Прочитати маніфест", play: "Дивитися відео Humanity Forward (34 секунди)" },
   ast: { ask: "Un neñu pregunta: «¿Y por qué la xente nun pue facelo xunta?»", read: "Llei'l manifiestu", play: "Ver el videu de Humanity Forward (34 segundos)" },
 };
 
-/** Vertical video: the player (youtube-nocookie) loads only on click. */
+/** Vertical video: the player loads only on click. */
 export function ManifestoVideo({ locale }: { locale: Locale }) {
   const [play, setPlay] = useState(false);
-  const v = locale === "es" || locale === "ast" ? VIDEOS.es : VIDEOS.en;
+  const v = VIDEOS[locale];
   const label = copy[locale].play;
   return <div className="relative mx-auto aspect-[9/16] w-full max-w-[300px] overflow-hidden rounded-3xl bg-[#060A12] shadow-[0_30px_80px_rgba(0,0,0,.6)] ring-1 ring-[#D6B25E]/40">
-    {play ? <iframe className="absolute inset-0 h-full w-full" src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1`} title={label} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+    {play && v.src ? <video className="absolute inset-0 h-full w-full" src={v.src} poster={v.poster} controls autoPlay playsInline aria-label={label} />
+      : play ? <iframe className="absolute inset-0 h-full w-full" src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1`} title={label} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
       : <button type="button" onClick={() => setPlay(true)} aria-label={label} className="group absolute inset-0"><img src={v.poster} width={720} height={1280} alt="" loading="lazy" className="h-full w-full object-cover" /><span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#D6B25E] text-[#0B1E3A] shadow-2xl transition group-hover:scale-105"><Play className="ml-1 h-7 w-7" /></span></button>}
   </div>;
 }
