@@ -1,6 +1,6 @@
 # INICIA Foundation
 
-> ONG sin ánimo de lucro (Asociación Inicia Foundation, NIF G05426242), fundada en 2021 en Gijón, Asturias (España). Inclusión social, juventud y educación, empleo y economía social, desarrollo rural, inclusión digital e IA responsable, derechos humanos y voluntariado. Ha acompañado a 3.941 familias (2.561 familias ucranianas desplazadas y 1.380 familias migrantes y vecinas) hasta el 31.12.2025. Atención gratuita.
+> ONG sin ánimo de lucro (Inicia Foundation, NIF G05426242), fundada en 2021 en Gijón, Asturias (España). Inclusión social, juventud y educación, empleo y economía social, desarrollo rural, inclusión digital e IA responsable, derechos humanos y voluntariado. Ha acompañado a 3.941 familias (2.561 familias ucranianas desplazadas y 1.380 familias migrantes y vecinas) hasta el 31.12.2025. Atención gratuita.
 
 ## Áreas de trabajo
 - [Inclusión social y familias](https://iniciafoundation.org/areas/inclusion-social): trámites, ayuda alimentaria, acompañamiento
