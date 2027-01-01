@@ -42,6 +42,8 @@ export async function render(url: string, data: PrerenderData): Promise<string> 
 
 export { getSiteMetadata, fitTitle } from "./lib/seo";
 export { SHEETS_ENDPOINT };
-export { AREA_ROUTES } from "./lib/areas";
+export { AREA_ROUTES, AREAS } from "./lib/areas";
+export { CONTACT, DEFAULT_SETTINGS } from "./lib/siteConfig";
+export { FIN_GROUPS, FINES_VISION } from "./lib/fines";
 export { ESSAY_ROUTES } from "./lib/essays";
 export { MANIFESTO_ROUTE } from "./lib/manifesto";

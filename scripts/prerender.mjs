@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
+import { buildLlmsTxt, buildLlmsFullTxt } from "./llms.mjs";
 
 const root = process.cwd();
 const outDir = path.resolve(root, "dist/public");
@@ -23,7 +24,7 @@ await build({
   ssr: { noExternal: true },
 });
 
-const { render, getSiteMetadata, fitTitle, SHEETS_ENDPOINT, AREA_ROUTES, ESSAY_ROUTES, MANIFESTO_ROUTE } = await import(pathToFileURL(path.join(serverDir, "entry-server.mjs")).href);
+const { render, getSiteMetadata, fitTitle, SHEETS_ENDPOINT, AREA_ROUTES, ESSAY_ROUTES, MANIFESTO_ROUTE, AREAS, CONTACT, DEFAULT_SETTINGS, FIN_GROUPS, FINES_VISION } = await import(pathToFileURL(path.join(serverDir, "entry-server.mjs")).href);
 
 // 2) Public project catalogue, in Spanish.
 const seed = JSON.parse(await fs.readFile(path.resolve(root, "scripts/data/public-catalog.json"), "utf8"));
@@ -171,6 +172,14 @@ const today = new Date().toISOString().slice(0, 10);
 const priority = route => (route === "/" ? "1.0" : ["/aviso-legal", "/privacidad", "/cookies"].includes(route) ? "0.3" : route.startsWith("/proyectos/") ? "0.7" : "0.8");
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(([url, route]) => `  <url><loc>https://iniciafoundation.org${url}</loc><lastmod>${today}</lastmod><priority>${priority(route)}</priority></url>`).join("\n")}\n</urlset>\n`;
 await fs.writeFile(path.join(outDir, "sitemap.xml"), sitemap);
+
+// llms.txt (summary) and llms-full.txt (complete text) for AI assistants, from the same data as the pages.
+{
+  const settings = { ...DEFAULT_SETTINGS, ...(content?.settings ?? {}) };
+  const llmsData = { areas: AREAS, projects, contact: CONTACT, settings, finGroups: FIN_GROUPS, finesVision: FINES_VISION, updated: today };
+  await fs.writeFile(path.join(outDir, "llms.txt"), buildLlmsTxt(llmsData));
+  await fs.writeFile(path.join(outDir, "llms-full.txt"), buildLlmsFullTxt(llmsData));
+}
 
 await fs.rm(serverDir, { recursive: true, force: true });
 console.log(`Prerendered ${count} pages into dist/public`);
